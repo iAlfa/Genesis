@@ -1,4 +1,4 @@
-# SPY Mean Reversion Bot (Alpaca Paper Trading)
+# Personal Alpaca (Alpaca Paper Trading)
 
 A production-grade, fault-tolerant, cash-only algorithmic trading system engineered in Python 3.11+ using the official `alpaca-py` SDK (`alpaca.trading` and `alpaca.data`).
 
@@ -61,21 +61,21 @@ spy_mean_reversion_bot/
 - **Rolling Z-Score (20-period)**:
   $$Z_t = \frac{C_t - \mu_{20}}{\sigma_{20}}$$
 - **Internal Bar Strength (IBS)**:
-  $$\text{IBS}_t = \frac{C_t - L_t}{H_t - L_t} \quad (\text{if } H_t == L_t \implies 0.5)$$
+  $$\text{IBS}_t = \frac{C_t - L_t}{H_t - L_t} \quad (\text{if } H_t = L_t \implies 0.5)$$
 - **Macro Regime Filter**:
   $$\text{close} \ge 0.98 \times \text{SMA}_{200} \quad \text{and} \quad \frac{\text{ATR}_{14}}{\text{close}} \le 0.015$$
 
 ### Deterministic Signal Hierarchy
 
 1. **Priority 1 — Stop-Loss Exit (When Long)**:
-   - Dynamic Volatility Stop: $\text{entry\_price} - (4.0 \times \text{entry\_ATR}_{14})$
-   - Hard Catastrophe Floor: $\text{entry\_price} \times 0.98$ (max 2% drop)
-   - Active Stop Price = $\max(\text{Dynamic Stop}, \text{Catastrophe Floor})$
-   - Exit if $\text{current\_price} \le \text{Active Stop Price}$.
+   - Dynamic Volatility Stop: $\text{entry price} - (4.0 \times \text{entry ATR}_{14})$
+   - Hard Catastrophe Floor: $\text{entry price} \times 0.98$ (max 2% drop)
+   - Active Stop Price: $\max(\text{Dynamic Stop}, \text{Catastrophe Floor})$
+   - Exit if $\text{current price} \le \text{Active Stop Price}$.
 2. **Priority 2 — Time-Based Decay Stop (When Long)**:
-   - Exit if $\text{bars\_held} \ge 35$ (5 full trading days of 7 hourly bars).
+   - Exit if $\text{bars held} \ge 35$ (5 full trading days of 7 hourly bars).
 3. **Priority 3 — Mean-Reversion Profit Exit (When Long)**:
-   - Exit if $\text{current\_price} \ge \text{entry\_price} + 1.5 \times \text{entry\_ATR}_{14}$ AND $(\text{RSI}_{14} \ge 55.0 \text{ OR } Z_{20} \ge 0.5)$.
+   - Exit if $\text{current price} \ge \text{entry price} + 1.5 \times \text{entry ATR}_{14}$ AND $(\text{RSI}_{14} \ge 55.0 \text{ OR } Z_{20} \ge 0.5)$.
 4. **Priority 4 — Long Entry Signal (When Flat)**:
    - $\text{RSI}_{14} < 38.0$ AND $Z_{20} < -1.15$ AND $\text{IBS} \le 0.30$ AND $\text{close} \ge 0.98 \times \text{SMA}_{200}$ AND Regime Filter is True.
 
@@ -84,14 +84,14 @@ spy_mean_reversion_bot/
 ## 4. Risk Engine & Kill Switches
 
 - **Volatility Sizing**:
-  $$\text{max\_risk\_dollars} = \text{account\_equity} \times 0.01$$
-  $$\text{risk\_per\_share} = \text{entry\_price} - \text{active\_stop\_price}$$
-  $$\text{shares} = \min\left(\frac{\text{max\_risk\_dollars}}{\text{risk\_per\_share}}, \frac{0.95 \times \text{available\_cash}}{\text{entry\_price}}\right)$$
+  $$\text{max risk dollars} = \text{account equity} \times 0.01$$
+  $$\text{risk per share} = \text{entry price} - \text{active stop price}$$
+  $$\text{shares} = \min\left(\frac{\text{max risk dollars}}{\text{risk per share}}, \frac{0.95 \times \text{available cash}}{\text{entry price}}\right)$$
   Shares are rounded down to 4 decimal places (`floor(shares * 10000) / 10000.0`).
 - **Daily Loss Circuit Breaker (3.0% Intraday)**:
-  - If $(\text{last\_equity} - \text{current\_equity}) / \text{last\_equity} \ge 0.03$: cancels orders, liquidates positions, locks trading for the rest of the day.
+  - If $(\text{last equity} - \text{current equity}) / \text{last equity} \ge 0.03$: cancels orders, liquidates positions, locks trading for the rest of the day.
 - **Total Drawdown Kill Switch (10.0% High-Water Mark)**:
-  - If $(\text{peak\_equity} - \text{current\_equity}) / \text{peak\_equity} \ge 0.10$: sets `"kill_switch_engaged": true` in `state/bot_state.json`, liquidates positions, sends alert, and exits with code 1.
+  - If $(\text{peak equity} - \text{current equity}) / \text{peak equity} \ge 0.10$: sets `"kill_switch_engaged": true` in `state/bot_state.json`, liquidates positions, sends alert, and exits with code 1.
   - Startup check refuses to run while `kill_switch_engaged` is active.
 
 ---
@@ -120,7 +120,7 @@ Edit `.env`:
 APCA_API_KEY_ID=PK********************
 APCA_API_SECRET_KEY=****************************************
 APCA_PAPER_MODE=true
-ALERT_WEBHOOK_URL=https://discord.com/api/webhooks/...
+ALERT_WEBHOOK_URL=[https://discord.com/api/webhooks/](https://discord.com/api/webhooks/)...
 ```
 
 ### Step 3: Run the Verification Test Suite
