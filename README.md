@@ -56,42 +56,56 @@ spy_mean_reversion_bot/
 ## 3. Mathematical Models & Indicators
 
 - **Wilder's RSI (14-period)**: Exact recursive exponential smoothing:
-  $$\text{AvgGain}_t = \frac{\text{AvgGain}_{t-1} \times 13 + \text{Gain}_t}{14}, \quad \text{AvgLoss}_t = \frac{\text{AvgLoss}_{t-1} \times 13 + \text{Loss}_t}{14}$$
+
+$$\text{AvgGain}_t = \frac{\text{AvgGain}_{t-1} \times 13 + \text{Gain}_t}{14}, \quad \text{AvgLoss}_t = \frac{\text{AvgLoss}_{t-1} \times 13 + \text{Loss}_t}{14}$$
+
 - **Average True Range (14-period)**: Wilder's smoothed True Range measuring dollar volatility.
+
 - **Rolling Z-Score (20-period)**:
-  $$Z_t = \frac{C_t - \mu_{20}}{\sigma_{20}}$$
+
+$$Z_t = \frac{C_t - \mu_{20}}{\sigma_{20}}$$
+
 - **Internal Bar Strength (IBS)**:
-  $$\text{IBS}_t = \frac{C_t - L_t}{H_t - L_t} \quad (\text{if } H_t = L_t \implies 0.5)$$
+
+$$\text{IBS}_t = \frac{C_t - L_t}{H_t - L_t} \quad (\text{if } H_t = L_t \implies 0.5)$$
+
 - **Macro Regime Filter**:
-  $$\text{close} \ge 0.98 \times \text{SMA}_{200} \quad \text{and} \quad \frac{\text{ATR}_{14}}{\text{close}} \le 0.015$$
+
+$$C_t \ge 0.98 \times \text{SMA}_{200} \quad \text{and} \quad \frac{\text{ATR}_{14}}{C_t} \le 0.015$$
 
 ### Deterministic Signal Hierarchy
 
 1. **Priority 1 — Stop-Loss Exit (When Long)**:
-   - Dynamic Volatility Stop: $\text{entry price} - (4.0 \times \text{entry ATR}_{14})$
-   - Hard Catastrophe Floor: $\text{entry price} \times 0.98$ (max 2% drop)
-   - Active Stop Price: $\max(\text{Dynamic Stop}, \text{Catastrophe Floor})$
-   - Exit if $\text{current price} \le \text{Active Stop Price}$.
+   - Dynamic Volatility Stop: `entry_price - (4.0 * entry_ATR_14)`
+   - Hard Catastrophe Floor: `entry_price * 0.98` (max 2% drop)
+   - Active Stop Price: `max(Dynamic Stop, Catastrophe Floor)`
+   - Exit Condition: `current_price <= Active Stop Price`
 2. **Priority 2 — Time-Based Decay Stop (When Long)**:
-   - Exit if $\text{bars held} \ge 35$ (5 full trading days of 7 hourly bars).
+   - Exit Condition: `bars_held >= 35` (5 full trading days of 7 hourly bars)
 3. **Priority 3 — Mean-Reversion Profit Exit (When Long)**:
-   - Exit if $\text{current price} \ge \text{entry price} + 1.5 \times \text{entry ATR}_{14}$ AND $(\text{RSI}_{14} \ge 55.0 \text{ OR } Z_{20} \ge 0.5)$.
+   - Exit Condition: `current_price >= entry_price + (1.5 * entry_ATR_14)` AND (`RSI_14 >= 55.0` OR `Z_20 >= 0.5`)
 4. **Priority 4 — Long Entry Signal (When Flat)**:
-   - $\text{RSI}_{14} < 38.0$ AND $Z_{20} < -1.15$ AND $\text{IBS} \le 0.30$ AND $\text{close} \ge 0.98 \times \text{SMA}_{200}$ AND Regime Filter is True.
+   - Entry Condition: `RSI_14 < 38.0` AND `Z_20 < -1.15` AND `IBS <= 0.30` AND `close >= 0.98 * SMA_200` AND `Regime Filter is True`
 
 ---
 
 ## 4. Risk Engine & Kill Switches
 
 - **Volatility Sizing**:
-  $$\text{max risk dollars} = \text{account equity} \times 0.01$$
-  $$\text{risk per share} = \text{entry price} - \text{active stop price}$$
-  $$\text{shares} = \min\left(\frac{\text{max risk dollars}}{\text{risk per share}}, \frac{0.95 \times \text{available cash}}{\text{entry price}}\right)$$
-  Shares are rounded down to 4 decimal places (`floor(shares * 10000) / 10000.0`).
+
+$$\text{Max Risk} = \text{Account Equity} \times 0.01$$
+
+$$\text{Risk Per Share} = P_{\text{entry}} - P_{\text{stop}}$$
+
+$$\text{Shares} = \min\left(\frac{\text{Max Risk}}{\text{Risk Per Share}}, \frac{0.95 \times \text{Available Cash}}{P_{\text{entry}}}\right)$$
+
+Shares are rounded down to 4 decimal places (`floor(shares * 10000) / 10000.0`).
+
 - **Daily Loss Circuit Breaker (3.0% Intraday)**:
-  - If $(\text{last equity} - \text{current equity}) / \text{last equity} \ge 0.03$: cancels orders, liquidates positions, locks trading for the rest of the day.
+  - If `(last_equity - current_equity) / last_equity >= 0.03`: cancels orders, liquidates positions, and locks trading for the rest of the day.
+
 - **Total Drawdown Kill Switch (10.0% High-Water Mark)**:
-  - If $(\text{peak equity} - \text{current equity}) / \text{peak equity} \ge 0.10$: sets `"kill_switch_engaged": true` in `state/bot_state.json`, liquidates positions, sends alert, and exits with code 1.
+  - If `(peak_equity - current_equity) / peak_equity >= 0.10`: sets `"kill_switch_engaged": true` in `state/bot_state.json`, liquidates positions, sends alert, and exits with code 1.
   - Startup check refuses to run while `kill_switch_engaged` is active.
 
 ---
