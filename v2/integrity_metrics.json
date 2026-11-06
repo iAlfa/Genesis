@@ -1,0 +1,348 @@
+{
+  "generation_timestamp": "2026-11-06T18:54:00.684977+00:00",
+  "source_provider": "Yahoo via yfinance",
+  "yfinance_version": "1.8.0",
+  "manifest_file": "/home/antigravity/iAlfa/Genesis/v2/data/MANIFEST.json",
+  "metrics_file_relative": "v2/integrity_metrics.json",
+  "metrics_file_absolute": "/home/antigravity/iAlfa/Genesis/v2/integrity_metrics.json",
+  "report_file_relative": "v2/integrity_report.md",
+  "report_file_absolute": "/home/antigravity/iAlfa/Genesis/v2/integrity_report.md",
+  "manifest": {
+    "source_name": "Yahoo via yfinance",
+    "fetch_timestamp_utc": "2026-11-06T18:54:00.684977+00:00",
+    "yfinance_version": "1.8.0",
+    "tickers": {
+      "SPY": {
+        "first_date": "1993-01-29",
+        "last_date": "2026-11-05",
+        "row_count": 8501,
+        "raw_file": "spy_daily_raw.csv",
+        "raw_sha256": "093160977ab5fea41c13f8132788635dca32657597003c10715c27e380b40d94",
+        "adj_file": "spy_daily_adj.csv",
+        "adj_sha256": "1677615cea69692646410e1503aea23061dde4952906347a818f8089838710bd"
+      },
+      "SHY": {
+        "first_date": "2002-07-30",
+        "last_date": "2026-11-05",
+        "row_count": 6108,
+        "raw_file": "shy_daily_raw.csv",
+        "raw_sha256": "a23a5b4038981a163259c27b996d8fb05dfcea744e4e4243d8c8acf53595bb4b",
+        "adj_file": "shy_daily_adj.csv",
+        "adj_sha256": "ae521e42ef054f462abe22cbdc5c8534551d0db16dc8cede61fa40da12804ab0"
+      }
+    },
+    "files": {
+      "spy_daily_raw.csv": {
+        "ticker": "SPY",
+        "series_type": "raw_unadjusted_with_actions",
+        "row_count": 8501,
+        "first_date": "1993-01-29",
+        "last_date": "2026-11-05",
+        "sha256": "093160977ab5fea41c13f8132788635dca32657597003c10715c27e380b40d94",
+        "dividends_sum": 113.375,
+        "stock_splits_sum": 0.0
+      },
+      "spy_daily_adj.csv": {
+        "ticker": "SPY",
+        "series_type": "total_return_adjusted",
+        "row_count": 8501,
+        "first_date": "1993-01-29",
+        "last_date": "2026-11-05",
+        "sha256": "1677615cea69692646410e1503aea23061dde4952906347a818f8089838710bd"
+      },
+      "shy_daily_raw.csv": {
+        "ticker": "SHY",
+        "series_type": "raw_unadjusted_with_actions",
+        "row_count": 6108,
+        "first_date": "2002-07-30",
+        "last_date": "2026-11-05",
+        "sha256": "a23a5b4038981a163259c27b996d8fb05dfcea744e4e4243d8c8acf53595bb4b",
+        "dividends_sum": 38.34,
+        "stock_splits_sum": 0.0
+      },
+      "shy_daily_adj.csv": {
+        "ticker": "SHY",
+        "series_type": "total_return_adjusted",
+        "row_count": 6108,
+        "first_date": "2002-07-30",
+        "last_date": "2026-11-05",
+        "sha256": "ae521e42ef054f462abe22cbdc5c8534551d0db16dc8cede61fa40da12804ab0"
+      }
+    }
+  },
+  "tickers": {
+    "SPY": {
+      "raw_csv_path": "/home/antigravity/iAlfa/Genesis/v2/data/spy_daily_raw.csv",
+      "adj_csv_path": "/home/antigravity/iAlfa/Genesis/v2/data/spy_daily_adj.csv",
+      "first_date": "1993-01-29",
+      "last_date": "2026-11-05",
+      "row_count": 8501,
+      "dividends_sum": 113.375,
+      "stock_splits_sum": 0.0,
+      "calendar_business_days_count": 8810,
+      "missing_calendar_business_days_count": 309,
+      "nyse_scheduled_trading_days_count": 8501,
+      "missing_nyse_scheduled_trading_days_count": 0,
+      "missing_nyse_scheduled_dates": [],
+      "extra_nyse_dates": [],
+      "duplicate_dates_count": 0,
+      "duplicate_dates": [],
+      "non_positive_prices_raw_count": 0,
+      "non_positive_prices_adj_count": 0,
+      "non_positive_volume_raw_count": 0,
+      "non_positive_volume_adj_count": 0,
+      "daily_moves_over_10pct_count": 4,
+      "daily_moves_over_10pct_events": [
+        {
+          "date": "2008-10-13",
+          "prior_date": "2008-10-10",
+          "prior_close": 63.875,
+          "close": 73.1495,
+          "pct_change": 14.5198,
+          "direction": "UP"
+        },
+        {
+          "date": "2008-10-28",
+          "prior_date": "2008-10-27",
+          "prior_close": 60.591,
+          "close": 67.6714,
+          "pct_change": 11.6856,
+          "direction": "UP"
+        },
+        {
+          "date": "2020-03-16",
+          "prior_date": "2020-03-13",
+          "prior_close": 244.8823,
+          "close": 218.0863,
+          "pct_change": -10.9424,
+          "direction": "DOWN"
+        },
+        {
+          "date": "2025-04-09",
+          "prior_date": "2025-04-08",
+          "prior_close": 488.3791,
+          "close": 539.6683,
+          "pct_change": 10.5019,
+          "direction": "UP"
+        }
+      ],
+      "adjusted_vs_raw": {
+        "differs": true,
+        "total_bars": 8501,
+        "bars_differing_count": 8466,
+        "bars_differing_pct": 99.5883,
+        "max_abs_diff_dollars": 57.333,
+        "max_abs_diff_date": "2000-03-24",
+        "mean_abs_diff_dollars": 30.8915,
+        "sample_comparisons": [
+          {
+            "date": "1993-01-29",
+            "raw_close": 43.9375,
+            "adj_close": 24.0535,
+            "diff_dollars": 19.884,
+            "diff_pct": 45.2551
+          },
+          {
+            "date": "2001-06-29",
+            "raw_close": 122.6,
+            "adj_close": 77.8675,
+            "diff_dollars": 44.7325,
+            "diff_pct": 36.4866
+          },
+          {
+            "date": "2009-12-11",
+            "raw_close": 111.11,
+            "adj_close": 82.2733,
+            "diff_dollars": 28.8367,
+            "diff_pct": 25.9533
+          },
+          {
+            "date": "2018-05-23",
+            "raw_close": 273.36,
+            "adj_close": 240.3482,
+            "diff_dollars": 33.0118,
+            "diff_pct": 12.0763
+          },
+          {
+            "date": "2026-11-05",
+            "raw_close": 733.0,
+            "adj_close": 733.0,
+            "diff_dollars": 0.0,
+            "diff_pct": 0.0
+          }
+        ]
+      },
+      "independent_adjustment_check": {
+        "formula": "Factor_i = (1 / Split_i) * (1 - Div_i / Close_{i-1}); AdjClose_t = Close_t * prod_{i > t} Factor_i",
+        "max_abs_diff_dollars": 0.000165,
+        "max_abs_diff_date": "2019-11-11",
+        "mean_abs_diff_dollars": 2.3e-05,
+        "tolerance_dollars": 0.001,
+        "within_tolerance": true,
+        "methodology_disclosure": "Proves internal mathematical consistency with Yahoo's recorded dividend/split table; does not independently verify external correctness of dividend figures.",
+        "sample_reconstructed_comparisons": [
+          {
+            "date": "1993-01-29",
+            "raw_close": 43.9375,
+            "dividend": 0.0,
+            "downloaded_adj_close": 24.0535,
+            "reconstructed_adj_close": 24.0535,
+            "abs_diff_dollars": 5e-06
+          },
+          {
+            "date": "2001-06-29",
+            "raw_close": 122.6,
+            "dividend": 0.0,
+            "downloaded_adj_close": 77.8675,
+            "reconstructed_adj_close": 77.8675,
+            "abs_diff_dollars": 1e-05
+          },
+          {
+            "date": "2009-12-11",
+            "raw_close": 111.11,
+            "dividend": 0.0,
+            "downloaded_adj_close": 82.2733,
+            "reconstructed_adj_close": 82.2734,
+            "abs_diff_dollars": 4.1e-05
+          },
+          {
+            "date": "2018-05-23",
+            "raw_close": 273.36,
+            "dividend": 0.0,
+            "downloaded_adj_close": 240.3482,
+            "reconstructed_adj_close": 240.3482,
+            "abs_diff_dollars": 2.6e-05
+          },
+          {
+            "date": "2026-11-05",
+            "raw_close": 733.0,
+            "dividend": 0.0,
+            "downloaded_adj_close": 733.0,
+            "reconstructed_adj_close": 733.0,
+            "abs_diff_dollars": 0.0
+          }
+        ]
+      }
+    },
+    "SHY": {
+      "raw_csv_path": "/home/antigravity/iAlfa/Genesis/v2/data/shy_daily_raw.csv",
+      "adj_csv_path": "/home/antigravity/iAlfa/Genesis/v2/data/shy_daily_adj.csv",
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "row_count": 6108,
+      "dividends_sum": 38.34,
+      "stock_splits_sum": 0.0,
+      "calendar_business_days_count": 6333,
+      "missing_calendar_business_days_count": 225,
+      "nyse_scheduled_trading_days_count": 6108,
+      "missing_nyse_scheduled_trading_days_count": 0,
+      "missing_nyse_scheduled_dates": [],
+      "extra_nyse_dates": [],
+      "duplicate_dates_count": 0,
+      "duplicate_dates": [],
+      "non_positive_prices_raw_count": 0,
+      "non_positive_prices_adj_count": 0,
+      "non_positive_volume_raw_count": 0,
+      "non_positive_volume_adj_count": 0,
+      "daily_moves_over_10pct_count": 0,
+      "daily_moves_over_10pct_events": [],
+      "adjusted_vs_raw": {
+        "differs": true,
+        "total_bars": 6108,
+        "bars_differing_count": 6061,
+        "bars_differing_pct": 99.2305,
+        "max_abs_diff_dollars": 30.4525,
+        "max_abs_diff_date": "2002-09-30",
+        "mean_abs_diff_dollars": 16.4907,
+        "sample_comparisons": [
+          {
+            "date": "2002-07-30",
+            "raw_close": 81.01,
+            "adj_close": 50.8714,
+            "diff_dollars": 30.1386,
+            "diff_pct": 37.2036
+          },
+          {
+            "date": "2008-08-21",
+            "raw_close": 83.14,
+            "adj_close": 62.4689,
+            "diff_dollars": 20.6711,
+            "diff_pct": 24.863
+          },
+          {
+            "date": "2014-09-16",
+            "raw_close": 84.53,
+            "adj_close": 67.9731,
+            "diff_dollars": 16.5569,
+            "diff_pct": 19.5871
+          },
+          {
+            "date": "2020-10-08",
+            "raw_close": 86.42,
+            "adj_close": 74.5615,
+            "diff_dollars": 11.8585,
+            "diff_pct": 13.7219
+          },
+          {
+            "date": "2026-11-05",
+            "raw_close": 81.67,
+            "adj_close": 81.67,
+            "diff_dollars": 0.0,
+            "diff_pct": 0.0
+          }
+        ]
+      },
+      "independent_adjustment_check": {
+        "formula": "Factor_i = (1 / Split_i) * (1 - Div_i / Close_{i-1}); AdjClose_t = Close_t * prod_{i > t} Factor_i",
+        "max_abs_diff_dollars": 9.7e-05,
+        "max_abs_diff_date": "2012-03-27",
+        "mean_abs_diff_dollars": 1.7e-05,
+        "tolerance_dollars": 0.001,
+        "within_tolerance": true,
+        "methodology_disclosure": "Proves internal mathematical consistency with Yahoo's recorded dividend/split table; does not independently verify external correctness of dividend figures.",
+        "sample_reconstructed_comparisons": [
+          {
+            "date": "2002-07-30",
+            "raw_close": 81.01,
+            "dividend": 0.0,
+            "downloaded_adj_close": 50.8714,
+            "reconstructed_adj_close": 50.8714,
+            "abs_diff_dollars": 7e-06
+          },
+          {
+            "date": "2008-08-21",
+            "raw_close": 83.14,
+            "dividend": 0.0,
+            "downloaded_adj_close": 62.4689,
+            "reconstructed_adj_close": 62.4688,
+            "abs_diff_dollars": 4.6e-05
+          },
+          {
+            "date": "2014-09-16",
+            "raw_close": 84.53,
+            "dividend": 0.0,
+            "downloaded_adj_close": 67.9731,
+            "reconstructed_adj_close": 67.9731,
+            "abs_diff_dollars": 2.4e-05
+          },
+          {
+            "date": "2020-10-08",
+            "raw_close": 86.42,
+            "dividend": 0.0,
+            "downloaded_adj_close": 74.5615,
+            "reconstructed_adj_close": 74.5615,
+            "abs_diff_dollars": 1.9e-05
+          },
+          {
+            "date": "2026-11-05",
+            "raw_close": 81.67,
+            "dividend": 0.0,
+            "downloaded_adj_close": 81.67,
+            "reconstructed_adj_close": 81.67,
+            "abs_diff_dollars": 0.0
+          }
+        ]
+      }
+    }
+  }
+}
