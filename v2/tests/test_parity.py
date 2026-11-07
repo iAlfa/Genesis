@@ -3,6 +3,8 @@
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import sys
+import types
 import numpy as np
 import pandas as pd
 import pytest
@@ -12,6 +14,7 @@ from v2.parity_check import (
     convert_to_ny_date,
     evaluate_close_diffs,
     evaluate_sma_signals,
+    fetch_alpaca_bars,
     main,
     sanitize_message,
 )
@@ -205,6 +208,108 @@ def test_cli_argument_feed_validation():
         main(["--feed", "unsupported_feed"])
 
 
+def _setup_synthetic_repo(tmp_path: Path, n: int = 300) -> None:
+    data_dir = tmp_path / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    dates = make_synthetic_dates(n)
+    base_prices = np.linspace(100.0, 200.0, n)
+
+    raw_df = pd.DataFrame(
+        {
+            "date": dates,
+            "open": base_prices,
+            "high": base_prices,
+            "low": base_prices,
+            "close": base_prices,
+            "adj_close": base_prices,
+            "volume": 1000000,
+            "dividends": 0.0,
+            "stock_splits": 0.0,
+        }
+    )
+    adj_df = pd.DataFrame(
+        {
+            "date": dates,
+            "open": base_prices,
+            "high": base_prices,
+            "low": base_prices,
+            "close": base_prices,
+            "volume": 1000000,
+        }
+    )
+
+    raw_df.to_csv(data_dir / "spy_daily_raw.csv", index=False)
+    adj_df.to_csv(data_dir / "spy_daily_adj.csv", index=False)
+    raw_df.to_csv(data_dir / "shy_daily_raw.csv", index=False)
+    adj_df.to_csv(data_dir / "shy_daily_adj.csv", index=False)
+
+    manifest_data = {
+        "source_name": "Yahoo via yfinance",
+        "fetch_timestamp_utc": "2026-11-06T18:54:00.684977+00:00",
+        "yfinance_version": "1.8.0",
+        "tickers": {
+            "SPY": {
+                "first_date": dates[0],
+                "last_date": dates[-1],
+                "row_count": len(dates),
+                "raw_file": "spy_daily_raw.csv",
+                "raw_sha256": "fake_sha_spy_raw",
+                "adj_file": "spy_daily_adj.csv",
+                "adj_sha256": "fake_sha_spy_adj",
+            },
+            "SHY": {
+                "first_date": dates[0],
+                "last_date": dates[-1],
+                "row_count": len(dates),
+                "raw_file": "shy_daily_raw.csv",
+                "raw_sha256": "fake_sha_shy_raw",
+                "adj_file": "shy_daily_adj.csv",
+                "adj_sha256": "fake_sha_shy_adj",
+            },
+        },
+        "files": {
+            "spy_daily_raw.csv": {
+                "ticker": "SPY",
+                "series_type": "raw_unadjusted_with_actions",
+                "row_count": len(dates),
+                "first_date": dates[0],
+                "last_date": dates[-1],
+                "sha256": "fake_sha_spy_raw",
+                "dividends_sum": 0.0,
+                "stock_splits_sum": 0.0,
+            },
+            "spy_daily_adj.csv": {
+                "ticker": "SPY",
+                "series_type": "total_return_adjusted",
+                "row_count": len(dates),
+                "first_date": dates[0],
+                "last_date": dates[-1],
+                "sha256": "fake_sha_spy_adj",
+            },
+            "shy_daily_raw.csv": {
+                "ticker": "SHY",
+                "series_type": "raw_unadjusted_with_actions",
+                "row_count": len(dates),
+                "first_date": dates[0],
+                "last_date": dates[-1],
+                "sha256": "fake_sha_shy_raw",
+                "dividends_sum": 0.0,
+                "stock_splits_sum": 0.0,
+            },
+            "shy_daily_adj.csv": {
+                "ticker": "SHY",
+                "series_type": "total_return_adjusted",
+                "row_count": len(dates),
+                "first_date": dates[0],
+                "last_date": dates[-1],
+                "sha256": "fake_sha_shy_adj",
+            },
+        },
+    }
+    with open(data_dir / "MANIFEST.json", "w", encoding="utf-8") as f:
+        json.dump(manifest_data, f, indent=2)
+
+
 def test_fake_keys_never_appear_in_stdout_stderr_or_json_normal_run(monkeypatch, capsys, tmp_path):
     """Test (b): Set fake keys, run main() with mocked client, assert fake values never appear."""
     fake_key = "FAKE_KEY_ID_ALPHA_77777777"
@@ -212,6 +317,9 @@ def test_fake_keys_never_appear_in_stdout_stderr_or_json_normal_run(monkeypatch,
 
     monkeypatch.setenv("APCA_API_KEY_ID", fake_key)
     monkeypatch.setenv("APCA_API_SECRET_KEY", fake_secret)
+
+    monkeypatch.setattr("v2.parity_check.__file__", str(tmp_path / "parity_check.py"))
+    _setup_synthetic_repo(tmp_path, n=300)
 
     dates = make_synthetic_dates(300)
     prices = np.linspace(100.0, 200.0, 300)
@@ -223,37 +331,41 @@ def test_fake_keys_never_appear_in_stdout_stderr_or_json_normal_run(monkeypatch,
         lambda *args, **kwargs: mock_df.copy(),
     )
 
-    metrics_file = tmp_path / "parity_metrics.json"
-    monkeypatch.setattr("v2.parity_check.Path.resolve", lambda self: tmp_path)
-
+    exit_code = 0
     try:
         main(["--feed", "iex"])
-    except SystemExit:
-        pass
+    except SystemExit as exc:
+        exit_code = exc.code
+
+    assert exit_code == 0
+
+    metrics_file = tmp_path / "parity_metrics.json"
+    assert metrics_file.exists()
+    content = metrics_file.read_text(encoding="utf-8")
+    parsed_json = json.loads(content)
+    assert isinstance(parsed_json, dict)
 
     captured = capsys.readouterr()
+    assert "P1=" in captured.out
+
     assert fake_key not in captured.out
     assert fake_key not in captured.err
+    assert fake_key not in content
     assert fake_secret not in captured.out
     assert fake_secret not in captured.err
-
-    # Check metrics file if created
-    written_metrics = Path("v2/parity_metrics.json")
-    if written_metrics.exists():
-        content = written_metrics.read_text(encoding="utf-8")
-        assert fake_key not in content
-        assert fake_secret not in content
-        # Clean up file created by test
-        written_metrics.unlink(missing_ok=True)
+    assert fake_secret not in content
 
 
-def test_fake_keys_never_appear_when_client_raises_exception_with_key(monkeypatch, capsys):
+def test_fake_keys_never_appear_when_client_raises_exception_with_key(monkeypatch, capsys, tmp_path):
     """Test (c): Mocked client raises exception containing fake key; assert fake key never leaks."""
     fake_key = "FAKE_KEY_LEAK_TEST_999999"
     fake_secret = "FAKE_SECRET_LEAK_TEST_000000"
 
     monkeypatch.setenv("APCA_API_KEY_ID", fake_key)
     monkeypatch.setenv("APCA_API_SECRET_KEY", fake_secret)
+
+    monkeypatch.setattr("v2.parity_check.__file__", str(tmp_path / "parity_check.py"))
+    _setup_synthetic_repo(tmp_path, n=300)
 
     def mock_fetch_leak(*args, **kwargs):
         raise RuntimeError(
@@ -262,11 +374,100 @@ def test_fake_keys_never_appear_when_client_raises_exception_with_key(monkeypatc
 
     monkeypatch.setattr("v2.parity_check.fetch_alpaca_bars", mock_fetch_leak)
 
-    with pytest.raises(SystemExit):
+    with pytest.raises(SystemExit) as exc_info:
         main(["--feed", "sip"])
 
+    assert exc_info.value.code == 1
+
     captured = capsys.readouterr()
+    assert "[REDACTED]" in captured.err
     assert fake_key not in captured.out
     assert fake_key not in captured.err
     assert fake_secret not in captured.out
     assert fake_secret not in captured.err
+    assert not (tmp_path / "parity_metrics.json").exists()
+
+
+def test_fetch_alpaca_bars_sanitizes_exception_and_clears_cause(monkeypatch):
+    """Test unit isolation of fetch_alpaca_bars: raises RuntimeError with scrubbed keys, no cause, and suppressed context."""
+    fake_key = "FAKE_KEY_UNIT_111111"
+    fake_secret = "FAKE_SECRET_UNIT_222222"
+
+    class FakeClient:
+        def __init__(self, api_key: str, secret_key: str):
+            self.api_key = api_key
+            self.secret_key = secret_key
+
+        def get_stock_bars(self, request):
+            raise Exception(f"Connection failed for key {self.api_key} and secret {self.secret_key}")
+
+    class FakeStockBarsRequest:
+        def __init__(
+            self,
+            symbol_or_symbols,
+            timeframe,
+            start,
+            end,
+            adjustment,
+            feed,
+        ):
+            self.symbol_or_symbols = symbol_or_symbols
+            self.timeframe = timeframe
+            self.start = start
+            self.end = end
+            self.adjustment = adjustment
+            self.feed = feed
+
+    class FakeTimeFrame:
+        Day = "day"
+
+    class FakeAdjustment:
+        RAW = "raw"
+        ALL = "all"
+
+    class FakeDataFeed:
+        IEX = "iex"
+        SIP = "sip"
+
+    alpaca_mod = types.ModuleType("alpaca")
+    data_mod = types.ModuleType("alpaca.data")
+    historical_mod = types.ModuleType("alpaca.data.historical")
+    requests_mod = types.ModuleType("alpaca.data.requests")
+    timeframe_mod = types.ModuleType("alpaca.data.timeframe")
+    enums_mod = types.ModuleType("alpaca.data.enums")
+
+    historical_mod.StockHistoricalDataClient = FakeClient
+    requests_mod.StockBarsRequest = FakeStockBarsRequest
+    timeframe_mod.TimeFrame = FakeTimeFrame
+    enums_mod.Adjustment = FakeAdjustment
+    enums_mod.DataFeed = FakeDataFeed
+
+    data_mod.historical = historical_mod
+    data_mod.requests = requests_mod
+    data_mod.timeframe = timeframe_mod
+    data_mod.enums = enums_mod
+    alpaca_mod.data = data_mod
+
+    monkeypatch.setitem(sys.modules, "alpaca", alpaca_mod)
+    monkeypatch.setitem(sys.modules, "alpaca.data", data_mod)
+    monkeypatch.setitem(sys.modules, "alpaca.data.historical", historical_mod)
+    monkeypatch.setitem(sys.modules, "alpaca.data.requests", requests_mod)
+    monkeypatch.setitem(sys.modules, "alpaca.data.timeframe", timeframe_mod)
+    monkeypatch.setitem(sys.modules, "alpaca.data.enums", enums_mod)
+
+    with pytest.raises(RuntimeError) as exc_info:
+        fetch_alpaca_bars(
+            ticker="SPY",
+            feed="iex",
+            start_date="2024-01-01",
+            end_date="2024-01-02",
+            adjustment="raw",
+            key_id=fake_key,
+            secret_key=fake_secret,
+        )
+
+    err_str = str(exc_info.value)
+    assert fake_key not in err_str
+    assert fake_secret not in err_str
+    assert exc_info.value.__cause__ is None
+    assert exc_info.value.__suppress_context__ is True
