@@ -103,3 +103,12 @@ flowchart LR
 | 2026-11-09 | Add | B5 | OP-1 opened and decided: the in-progress 2000 to 2002 episode counts, marked truncated (DEC-6) | Owner confirmed | Fills a gap; no frozen number changed |
 | 2026-11-09 | Add | A5, A6 | T1 completed: new adjusted-open test, 8 of 9 outstanding mutation proofs, 4 extra mutations on adjusted_vs_raw_mechanics | Owner approved the extras | No |
 | 2026-11-09 | Note | A5 | T1 agent read its own transcript log, outside the allowed commands (breach of rule 13). Add "do not read any transcript or log, including this session's" to future prompts. | n/a | No |
+
+## r4 (2026-11-09) Engine Session 1 complete
+
+- Commit c8fe85c on v2-core-portfolio: v2/data_loader.py, v2/vol_signal.py, v2/portfolio_engine.py, v2/tests/test_engine_s1.py. Suite: 38 passed (30 + 8 new). No kill switch, no real-data returns, no result exists yet.
+- SHA256 (cloud, as pasted by the agent): data_loader 20d8fa43ed43b38fde2c15be6d6df5bca6b598f5b3538a1f40ebe2dd244ccedf ; vol_signal 790701d46d1685882c5c94d61f629fcf6371bfdb34ac0a9713c419f04e385243 ; portfolio_engine d95ebc008ad6196cb9de574dd13b7d83450ad06b768b1f1bd233f56a2c6bfa62 ; test_engine_s1 65708da20915c0a22b7df5dde414aef6e1ad2fb8134e54f55f1ce9f8cf6639fc.
+- Sabotage-control repair: the engine look-ahead control did not raise because opens were identical at index half in both worlds. Fixed in the test file only; the real-engine assertion (check_exact=True, rows up to half-1) was untouched. Engine look-ahead at fixture level: PASS.
+- Review findings carried forward (none blocked the commit): (1) docstring fill-delay wording, see the SPEC addendum; (2) CL-1 for Session 2; (3) T2 mutations to add: peek at the trade-date close via .loc[curr_date]; day-2 expected values reuse engine formulas (only day 1 is independent); pytest.raises(AssertionError) does not check the message.
+- UNCERTAIN (low): the agent's pasted output was formatted, not raw; Mac hash comparison skipped by owner decision. Git output (push line, level status, 4-file commit) is consistent.
+- Pending: A13 (weak tests), A14 (manifest_exists re-run in T2), compare the frozen block with Part 6.

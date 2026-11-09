@@ -51,3 +51,11 @@ All frozen numbers and criteria. Diagnostics C1 to C5 and the outcome rule C7 re
 2. Commit this record, the plan text and the updated ROADMAP.md (one Flash session, no push to main).
 3. T1 (Flash): 9 unproven mutation tests, plus the adjusted-open consistency test with its tolerance.
 4. Engine prompt (Argon), new session, carrying DEC-1 to DEC-6 and CL-1 to CL-4.
+
+## Addendum 2026-11-09 (Engine Session 1)
+
+- DEC-7 Cost convention. Day one: cost = c x 1.0 of notional (V0 = 1.0 before cost). Later rebalances: cost = 2 x c x delta-w x equity at the open, deducted from equity, then the net equity is split at the target weights. Second-order effect about 9e-9, negligible.
+- DEC-8 The 5 pp comparison uses the target from the close of day t against the pre-trade drifted weight at the open of day t+1.
+- DEC-9 A 1e-12 guard on the strict "> 5 pp" test, because 0.65 - 0.60 evaluates to 0.050000000000000044 in floating point (ASSUMPTION, labeled in code).
+- CL-1 (carried to Session 2) Under late fills, the 21-day pause counts from the first day actually held in SHY.
+- Session 2 note: the docstring in v2/portfolio_engine.py says a two-day fill delay is "a single line" change (d_idx - 1 to d_idx - fill_delay). That is misleading, because prev_date also feeds the overnight close. Session 2 must use a separate signal_date variable.
