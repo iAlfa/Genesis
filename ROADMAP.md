@@ -1,0 +1,101 @@
+# Genesis v2 Roadmap
+
+Roadmap revision: r2, 2026-11-09. Educational analysis only, not financial advice.
+
+This file tracks what is done, what is next, and what we propose to add or remove.
+It is NOT the strategy spec. Editing this file never changes a frozen item.
+
+## How to use this file
+
+- Status words: **DONE (SEEN)** raw output or a file showed it. **CLAIMED** someone said it, no raw proof. **UNCERTAIN** evidence not seen. **PROPOSED** suggested, not approved. **APPROVED** the owner replied "approved". **ON HOLD** waiting on the owner. **REMOVED** kept for history, with a reason.
+- Nothing is deleted. A removed item is marked REMOVED, with a date and a reason.
+- Changing a frozen item means a NEW spec version, written down before any result exists. Log it in the change log below.
+- No API keys, tokens or secrets in this file or anywhere in the repo.
+
+## Map
+
+```mermaid
+flowchart LR
+  A[A Data] --> B[B Strategy v2]
+  B --> C[C Paper trading]
+  D[D Research and hypotheses] -.new spec only.-> B
+  E[E Repo and housekeeping] --- A
+  E --- B
+  F[F Broker and real money] -.after C.-> C
+```
+
+## Track A: Data and checks
+
+| ID | Item | Status |
+|----|------|--------|
+| A1 | Dataset frozen, 4 CSVs with SHA256 in MANIFEST (Yahoo, fetched 2026-11-06) | DONE (SEEN) |
+| A2 | Integrity report (hygiene record only, not an independent check) | DONE (SEEN) |
+| A3 | 17 data tests + 11 parity tests, 28 passed in the cloud | DONE (SEEN) |
+| A4 | Mutation proof: 8 of 17 data tests shown able to fail | DONE (SEEN) |
+| A5 | T1 (Flash): mutation tests for the 9 unproven data tests | PROPOSED, prompt not written |
+| A6 | T1 addition: new test that adjusted open = raw open x (adj close / raw close) | PROPOSED |
+| A7 | Alpaca parity, feed IEX: SPY pass, SHY fail (adjusted close) | DONE (SEEN) |
+| A8 | SHY dividend comparison with the issuer table: 288 ex-dates match, 3 only at the issuer, 1 only at Yahoo; the 2026-10-01 and 2026-11-02 payments are missing from Yahoo's dividends column | DONE (SEEN, files compared) |
+| A9 | Explanation of A7 by the two missing 2026 dividends: consistent with sizes and with the 4 passing days, not proven | UNCERTAIN |
+| A10 | Save Alpaca bars so a return-based comparison is possible (needs a script change, Argon) | PROPOSED |
+| A11 | SIP-feed parity run | ON HOLD |
+| A12 | Any re-fetch or patch of the data | A NEW DATASET with new hashes. Deferred until after the baseline result. |
+
+## Track B: Strategy v2 (frozen core portfolio)
+
+| ID | Item | Status |
+|----|------|--------|
+| B1 | Part 6 frozen spec (from v4) | UNCERTAIN: text not seen in the v7 handoff |
+| B2 | Spec v2.1: frozen numbers unchanged, diagnostics C1 to C5 and C7 added | DRAFT: DEC-1 to DEC-5 confirmed 2026-11-09 (see SPEC_v2.1_DECISIONS.md); DEC-6 (episode 1 counts, marked truncated) confirmed |
+| B3 | Prompt D v2 (Argon): plain-language design plan, no code | DONE (SEEN): plan produced, revised once, audited |
+| B4 | Audit of the plan against the frozen spec | DONE (SEEN): 7 findings in round 1, round 2 clean apart from 4 low items |
+| B5 | Owner decisions (variant, episode rule, entry cost, benchmark, tolerance) | DONE 2026-11-09 (DEC-1 to DEC-6) |
+| B6 | Engine build (Argon), only after B4 and B5 | Not started |
+| B7 | Run all 27 variants, log every one | Not started |
+| B8 | Verdict: PASS only if all five criteria pass; otherwise FAIL, report, do not ship | Not started |
+
+## Track C: Paper trading
+
+| ID | Item | Status |
+|----|------|--------|
+| C1 | Pre-set stages for paper trading | UNCERTAIN: not in the v7 handoff |
+| C2 | If parity fails, the bot uses Alpaca data only and results are re-validated on that feed | Frozen plan |
+| C3 | Start only after B8 passes | Rule |
+
+## Track D: Research and hypotheses (never changes the frozen design)
+
+| ID | Item | Status |
+|----|------|--------|
+| D1 | Logged hypotheses: conditional volatility targeting, trend filter, cash floor, second diversifier, regime rules, ensemble | Logged, not tested |
+| D2 | Modern-evidence search (2023 to 2026), each item labeled peer-reviewed, preprint or marketing, read in full or not | PROPOSED |
+| D3 | Six free papers verified by identifier, read as excerpts only | DONE (excerpts) |
+| D4 | Stanford 2026 preprint (Devanathan, Tzikas, Boyd): not read in full | PROPOSED |
+| D5 | Books (López de Prado; Carver): owner does not have them yet; no book content verified | ON HOLD |
+| D6 | Anything promising from D1 or D2 becomes a NEW spec, tested on forward data only | Rule |
+
+## Track E: Repo and housekeeping
+
+| ID | Item | Status |
+|----|------|--------|
+| E1 | Commit 4ef80c6 (parity result) pushed | CLAIMED: push output not seen |
+| E2 | Author identity: Gmail or GitHub noreply address | UNCERTAIN: owner's choice not recorded |
+| E3 | H1 housekeeping (Flash) | Not seen |
+| E4 | H2 tracking files, then a push prompt | Not started |
+| E5 | Never merge or push to main. Never force push. | Rule |
+| E6 | Commit and push every deliverable before ending a session | Rule |
+
+## Track F: Broker and real money
+
+| ID | Item | Status |
+|----|------|--------|
+| F1 | Whether a PH resident can open a LIVE Alpaca account | UNCERTAIN: no written confirmation seen |
+| F2 | Track 1: simple no-code real-money setup, forex demo research only | Separate from this bot |
+| F3 | Capital amount | Undecided |
+
+## Change log
+
+| Date | Type | Track and ID | What and why | Approved | Touches a frozen item |
+|------|------|--------------|--------------|----------|-----------------------|
+| 2026-11-09 | Add | whole file | Roadmap created from the v7 handoff and the review thread | n/a | No |
+| 2026-11-09 | Add | B2, B5 | Decision record: Reading A (DEC-1), E2 episode rule (DEC-2), day-one entry cost (DEC-3), fixed benchmark in stress runs (DEC-4), tolerance 0.01 pp (DEC-5) | Owner confirmed | Fills gaps in the frozen text; no frozen number changed |
+| 2026-11-09 | Add | B5 | OP-1 opened and decided: the in-progress 2000 to 2002 episode counts, marked truncated (DEC-6) | Owner confirmed | Fills a gap; no frozen number changed |
