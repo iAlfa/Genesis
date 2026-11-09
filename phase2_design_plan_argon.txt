@@ -1,0 +1,289 @@
+PROVENANCE NOTE (not part of Argon's output): This file is a copy of Argon's REVISED Phase 2 design plan,
+made on 2026-11-09 from the text the owner pasted into the review chat. It was not exported from the
+Antigravity agent session, so it is CLAIMED to match the agent's reply. Decisions made after this plan
+(DEC-1 to DEC-6) are in SPEC_v2.1_DECISIONS.md and take precedence over the open questions at the end.
+Design only: no code was written and no backtest was run.
+=====================================================================================================
+
+### Summary of Revisions Made
+
+1. **Removed all numbers and facts not given in your prompt**: Removed the dividend withholding tax percentages (replaced with *"not modeled"*), removed the `0.0001%` benchmark-matching tolerance (moved to an open item for you to set), removed the `"top 5"` episodes reference, removed the `"0.003% per year"` estimate, and removed any other unprompted numerical examples or historical dates not in your prompt.
+2. **Aligned Reading C in D11 and Question 1, and stated rule additions**: Made the wording of Readings A, B, and C identical in both D11 and Question 1, and explicitly stated for each reading whether and how it adds a rule not present in the frozen specification.
+3. **Proposed an explicit two-option eligibility rule for Episode 1**: Defined Option E1 and Option E2 for handling the artificial first episode (since the sample starts in `2002-08` inside an existing drawdown), stated the effect of each option, and left the choice open for your decision without applying either.
+4. **Marked the adjusted-open factor relationship as an unverified assumption and engine precondition**: Explicitly labeled the statement that adjusted open prices carry the same daily adjustment factor as adjusted close prices as an **unverified assumption** and a **strict precondition for the engine build** (making the adjusted-open verification test the very first test to run).
+5. **Clarified C5 Deflated Sharpe Ratio kurtosis and verification**: Stated that kurtosis ($\hat{\gamma}_4$) in the Deflated Sharpe Ratio formula is **non-excess kurtosis**, and noted that the formula must be checked against the original paper before use.
+6. **Specified benchmark cost treatment in the doubled-cost run and defined CAGR starting point and day count**: Stated whether the benchmark's monthly rebalancing cost doubles in the 6 bps run, and explicitly defined the starting equity point ($V_0$) and trading-day count ($T$) used in the CAGR formula.
+
+---
+
+### Phase 2 Baseline Backtest — Plain-Language Design Plan (v2.0 Frozen Spec, Revised)
+
+---
+
+### 1. One Trading Day in Plain Words
+
+Here is how the portfolio operates across a single trading day (from the market close of Day $t$ to the market close of Day $t+1$):
+
+1. **At the Market Close of Day $t$ (Valuation & Signal Calculation)**:
+   - **Mark the portfolio to market**: We value our current holdings of SPY and SHY using Day $t$'s closing prices. Because SPY and SHY move by different amounts between the morning open and the afternoon close, our actual dollar weights drift slightly by the end of the day.
+   - **Update the kill-switch tracker**:
+     - *If the kill switch is currently active (in its 21-day safety pause)*: We add 1 day to the pause counter. If today is Day 21 of holding 100% SHY, the pause ends tonight: we reset the kill-switch high-water mark to today's closing portfolio value and compute a normal volatility signal for tomorrow's open.
+     - *If the kill switch is not active*: We compare today's closing portfolio value against the highest closing value reached since the strategy started (or since the last 21-day pause ended). If our portfolio has dropped by $K\%$ or more ($K \in \{7, 8, 9\}\%$) from that running peak, the **kill switch triggers**: tomorrow morning's target allocation is forced to **0% SPY and 100% SHY**.
+   - **Compute the volatility target (when the kill switch is not triggered)**:
+     - We look at the last $N$ trading days of SPY daily close-to-close percentage returns (up to and including Day $t$, where $N \in \{20, 40, 60\}$), calculate their sample standard deviation, and convert it to an annualized volatility number by multiplying by $\sqrt{252}$.
+     - We set our desired SPY weight to $\text{target\_vol} \div \text{realized\_vol}$ (where $\text{target\_vol} \in \{8, 10, 12\}\%$), capped at a maximum of $100\%$ (no leverage, no shorting). The remaining percentage ($100\% - w$) is assigned to SHY.
+
+2. **Overnight into the Market Open of Day $t+1$ (Trade Execution & Costs)**:
+   - **Overnight price move**: Between Day $t$'s close and Day $t+1$'s opening bell, our existing SPY and SHY holdings earn the overnight return (from Close $t$ to Open $t+1$). This gives our exact portfolio value and drifted weights at the opening bell of Day $t+1$.
+   - **Decide whether to trade at Open $t+1$**:
+     - If the kill switch triggered at yesterday's close, we **always trade** at the open to move 100% into SHY, regardless of how small our SPY weight was. Day $t+1$ becomes Day 1 of the 21-trading-day pause.
+     - On any other day, we compare our desired SPY weight (calculated at yesterday's close) to our actual drifted SPY weight at this morning's open. If they differ by **more than 5 percentage points**, we trade both ETFs to reach our target weights. If the difference is 5 percentage points or less, we do nothing and hold our existing positions.
+   - **Deduct trading costs**: Whenever we trade at the open, we deduct **3 basis points** of the dollar value of SPY traded *plus* **3 basis points** of the dollar value of SHY traded directly from our portfolio equity.
+
+3. **From the Open of Day $t+1$ to the Close of Day $t+1$ (Intraday Return)**:
+   - Our post-trade SPY and SHY holdings earn the daytime return from Day $t+1$'s open to Day $t+1$'s close, producing the new closing portfolio value at Close $t+1$, where the daily cycle repeats.
+
+---
+
+### 2. Answers to Reviewer Definitions (D1–D15), Episode 1, and Ambiguity Resolutions
+
+#### Reviewer Definitions D1–D9
+
+* **D1 (Kill-Switch Drawdown Definition)**:
+  * *Plain language*: At the end of every trading day, the kill switch checks how far the strategy's after-cost portfolio value has fallen from its highest closing value since the start of the backtest (or since the last kill-switch pause ended). If that drop is at least $K\%$, the strategy exits SPY and moves 100% into SHY at the next morning's open.
+  * *Decision*: **AGREE**. Checking at the close and trading at the next open obeys the frozen rule (*"signal at close t, trade at open t+1"*) and avoids unobservable intraday assumptions.
+
+* **D2 (21-Day Resume & Peak Reset)**:
+  * *Plain language*: After spending 21 trading days in 100% SHY, the strategy turns the normal volatility formula back on at the next morning's open and resets the kill-switch reference peak to the portfolio's current closing equity.
+  * *Decision*: **AGREE**. If the reference peak were not reset after the 21-day cooldown, a portfolio sitting more than $K\%$ below its old high would immediately re-trigger the kill switch on its very first day back, locking it in SHY forever.
+
+* **D3 (Realized Volatility Calculation)**:
+  * *Plain language*: Realized volatility on Day $t$ is the sample standard deviation (`ddof=1`) of the most recent $N$ daily percentage returns of SPY's total-return adjusted close (including Day $t$), annualized by multiplying by $\sqrt{252}$.
+  * *Decision*: **AGREE**. Using `ddof=1` and $\sqrt{252}$ is standard practice, and using closes through Day $t$ to trade at Open $t+1$ involves zero look-ahead.
+
+* **D4 (5 Percentage Point Rebalance Buffer vs. Kill Switch)**:
+  * *Plain language*: Under normal operation, the portfolio only trades at the open if the target SPY weight differs from the current drifted SPY weight by more than 5 percentage points; however, when the kill switch triggers, it bypasses the 5 percentage point buffer and always moves to 100% SHY.
+  * *Decision*: **AGREE**. A kill switch is an unconditional risk exit; leaving a residual $\le 5\text{ pp}$ SPY position during a kill-switch event would contradict *"moves to 100% SHY at K% drawdown"*.
+
+* **D5 (Open and Close Return Accounting Convention)**:
+  * *Plain language*: We need one transparent, consistent way to track portfolio value across market opens and closes so that trades execute at the open and performance is measured at the close.
+  * *Decision*: **AGREE**.
+  * *Chosen Convention & Justification*: **Two-step daily dollar accounting (Close-to-Open overnight, then Open-to-Close intraday)**. Between Close $t$ and Open $t+1$, the dollar value held in each ETF scales by $\text{Open}_{t+1} \div \text{Close}_t$. At Open $t+1$, any rebalance and its 3 bps per-side cost are applied. Between Open $t+1$ and Close $t+1$, each ETF's dollar value scales by $\text{Close}_{t+1} \div \text{Open}_{t+1}$, and their sum is recorded as the official closing net equity for Day $t+1$. This is exact, requires no approximations, and captures overnight market gaps before morning orders fill.
+
+* **D6 (Three Deepest SPY Drawdown Episodes)**:
+  * *Plain language*: Starting in `2002-08` on SPY's adjusted close, a market drawdown episode begins when SPY sets a running high and ends only when SPY recovers that high (or at the end of the dataset if unrecovered). We pick the three episodes with the largest percentage drops in SPY, and measure our strategy's peak-to-trough drawdown strictly within each episode's start-to-end date window.
+  * *Decision*: **AGREE**. Defining episodes from peak to full recovery separates distinct bear markets instead of double-counting smaller sub-rallies inside a single crash.
+
+* **D7 (Never-Reset Peak for Full-Sample Max Drawdown)**:
+  * *Plain language*: The strategy's headline maximum drawdown over the full sample is measured against its true all-time highest closing equity up to each date, without ever resetting the peak.
+  * *Decision*: **AGREE**. Real investors experience losses from their actual historical high-water mark; the peak reset in D2 is strictly an internal timer mechanism for the kill switch.
+
+* **D8 (Using Pre-2002 SPY History for Initial Volatility)**:
+  * *Plain language*: Because [`v2/data/spy_daily_adj.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/spy_daily_adj.csv) begins in 1993, we use the trading days leading up to `2002-08` to calculate the initial 20-, 40-, or 60-day SPY volatility so the strategy is ready to trade at the `2002-08` start.
+  * *Decision*: **AGREE**. This ensures all 27 variants start on the exact same day in `2002-08` rather than losing up to 60 trading days to a warm-up period.
+
+* **D9 (Transaction Costs of 3 bps Per Side on Both ETFs)**:
+  * *Plain language*: Whenever the portfolio rebalances between SPY and SHY, we pay 3 bps on the dollar amount of SPY traded and 3 bps on the dollar amount of SHY traded.
+  * *Decision*: **AGREE**. Moving money from SPY into SHY requires two separate market transactions (selling SPY and buying SHY), so charging 3 bps per side on both ETFs matches *"costs 3 bps per side, both ETFs"*.
+
+#### Reviewer Definitions D10–D15 & Episode 1
+
+* **D10 (Counting the 21-Day Pause)**:
+  * *Plain language*: When the kill switch triggers at Close $t$ and the portfolio trades into 100% SHY at Open $t+1$, Day $t+1$ is counted as Day 1 of the 21-trading-day pause.
+  * *Decision*: **AGREE**. The portfolio is held in 100% SHY across Days $t+1, t+2, \dots, t+21$ (21 full trading sessions), and resumes trading via the volatility rule at the open of Day $t+22$ using the volatility signal from Close $t+21$.
+
+* **D11 (Where Criteria 3 and 5 Must Pass, and Which Single Variant Ships)**:
+  * *Plain language*: Criterion 4 specifies that Criterion 1 must pass at all 27 grid points and Criterion 2 at $\ge 75\%$ of the 27 points, but the frozen specification does not state at which of the 27 grid points Criteria 3 and 5 must pass, nor which single variant ships if the plateau passes. Because the frozen text is silent on both points, **any operational resolution necessarily adds a rule that is not in the frozen text**.
+  * *Three Most Natural Readings (identical to Question 1 below)*:
+    1. **Reading A (Center-Point Gate for C3/C5 + Center-Point Ship)**: Pre-designate the center of the grid ($\text{target\_vol} = 10\%, N = 40, K = 8\%$) as the single variant to ship if the test passes; require Criterion 4 plateau on the base run (all 27 pass Criterion 1; $\ge 21$ of 27 pass Criterion 2), and require the center variant ($10\% / 40 / 8\%$) to pass Criteria 1, 2, 3, and 5.
+       * *Rule added beyond frozen text*: Designates the grid center ($10\% / 40 / 8\%$) as the shipped variant and evaluates Criteria 3 and 5 specifically at that center point.
+    2. **Reading B (Plateau Gate Extended to C3/C5 + Center-Point Ship)**: Pre-designate the center of the grid ($\text{target\_vol} = 10\%, N = 40, K = 8\%$) as the single variant to ship; require the plateau thresholds across the 27-point grid for Criteria 3 and 5 as well—meaning under base, 1-day-late fill, and 6 bps doubled-cost runs, all 27 variants must pass Criterion 1 ($\text{Max DD} \le 10\%$) and $\ge 21$ of 27 variants must pass Criterion 2 ($\text{CAGR gap} \le 1.0\text{ pp}$), with $\ge 21$ of 27 passing Criterion 3 ($\text{whipsaw cost} \le 1.5\text{ pp}$)—and require the shipped center variant to pass all five criteria.
+       * *Rule added beyond frozen text*: Designates the grid center ($10\% / 40 / 8\%$) as the shipped variant and extends the Criterion 4 plateau percentages (27/27 for DD, $\ge 21/27$ for CAGR gap and whipsaw) to Criteria 3 and 5.
+    3. **Reading C (Plateau Gate Extended to C3/C5 + Best-Calmar Survivor Ship)**: Require the plateau thresholds across the 27-point grid (all 27 pass Criterion 1; $\ge 21$ of 27 pass Criteria 2 and 3 in the base run, and all 27 pass Criterion 1 and $\ge 21$ of 27 pass Criterion 2 in the late-fill and doubled-cost runs), and among the variants that individually pass all criteria (1, 2, 3, and 5), ship the variant with the highest Calmar ratio.
+       * *Rule added beyond frozen text*: Extends the Criterion 4 plateau percentages to Criteria 3 and 5, and adds a post-run selection rule (highest Calmar ratio among all-criteria survivors) to pick the shipped variant.
+  * *Recommendation*: **I recommend Reading B** (or Reading A), because pre-designating the center variant ($10\% / 40 / 8\%$) before seeing any numbers avoids picking a winner after the fact. *(You will decide in Question 1 below).*
+
+* **D12 (75% Plateau Threshold = 21 of 27 Variants)**:
+  * *Plain language*: Confirm that requiring at least 75% of the 27 grid variants to pass means at least 21 variants must pass.
+  * *Decision*: **AGREE (Confirmed)**. Because $75\% \text{ of } 27 \text{ is } 20.25$ and the count of passing variants must be a whole integer, at least **21 out of 27** variants must pass.
+
+* **D13 (Benchmark SPY Share in Late-Fill and Doubled-Cost Runs)**:
+  * *Plain language*: When testing 1-day-late fills and doubled costs (6 bps) for Criterion 5, state whether the benchmark's fixed SPY share is re-matched or kept from the base run, and whether the benchmark's monthly rebalancing cost also doubles.
+  * *Decision*: **Keep the benchmark completely fixed from the base run (same SPY share and same 3 bps monthly rebalancing cost)**.
+  * *Reason*: The base-run benchmark is the fixed reference hurdle for each variant. If late fills or doubled trading costs degrade the strategy's drawdown or return, re-solving the benchmark's SPY share (or doubling the benchmark's own trading costs) would move the goalposts. Keeping the base-run benchmark curve unchanged measures the pure degradation of the stressed strategy against a constant yardstick.
+
+* **D14 (Per-Episode Drawdown vs. Full-Sample Drawdown)**:
+  * *Plain language*: Confirm that under D6 and D7, a strategy's drawdown measured inside a single episode window can never exceed its full-sample never-reset maximum drawdown, making the per-episode pass/fail check redundant whenever full-sample Max DD $\le 10\%$; and explain how per-episode drawdown is still reported.
+  * *Decision*: **AGREE (Confirmed)**. Because the running peak inside any sub-window is at most the all-time running peak across the full sample, the drawdown inside any window cannot exceed the full-sample never-reset Max DD. **How it is reported**: In the main 27-variant output table, we report for each of the three deepest SPY episodes both (a) the strategy's **window-local drawdown** (peak reset at the start of that SPY episode window per D6) and (b) the strategy's **global-peak drawdown during that window** (measured from the never-reset running peak), alongside SPY's own episode drawdown and dates.
+
+* **D15 (Interaction Between Kill-Switch Peak Reset D2 and Never-Reset Peak D7, and C2 Reporting)**:
+  * *Plain language*: Explain how resetting the kill-switch peak after 21 days interacts with the never-reset drawdown rule in Criterion 1, and how Diagnostic C2 measures the worst drop across a reset.
+  * *Explanation*: **AGREE**. The backtest tracks two separate peaks:
+    1. *Operational Kill-Switch Peak (resets after 21 days in SHY)*: Governs when the kill switch fires.
+    2. *Headline Performance Peak (never resets)*: Governs Criterion 1 ($\text{Max DD} \le 10\%$).
+    Because the operational peak resets after 21 days, if a bear market continues after the 21-day pause, the strategy can lose $K\%$, sit in SHY for 21 days, re-enter SPY at the reset peak, and lose again before the kill switch fires a second time. Against the never-reset peak, those consecutive losses stack on top of each other and can push the true never-reset drawdown past $10\%$, causing the variant to **fail Criterion 1**.
+  * *How C2 reports this*: For every kill-switch trigger, C2 reports (a) the single-trigger overshoot (drawdown at the trigger close vs. drawdown after the next morning's open trade) and (b) the **worst peak-to-trough drawdown across a reset**—measured from the pre-trigger never-reset high to the lowest trough reached across any chain of consecutive kill-switch triggers and 21-day resets before that original high is regained.
+
+* **Explicit Eligibility Rule for Episode 1 (Sample Starting Inside an Existing Drawdown in `2002-08`)**:
+  * *Problem*: In `2002-08`, SPY was already in an existing drawdown from its pre-`2002-08` peak. Starting a running-peak tracker on the first day of `2002-08` creates an **artificial peak** on Day 1 that is not a true historical high of SPY.
+  * *Two Explicit Options (neither is applied yet; you will decide before approval)*:
+    * **Option E1 (Include the artificial `2002-08` peak)**: Start tracking SPY's running peak on the first trading day of `2002-08` without looking at pre-`2002-08` prices. The drop from that initial `2002-08` level to the subsequent trough and recovery back to that `2002-08` level is eligible to be ranked among the three deepest SPY episodes.
+      * *Effect of Option E1*: Tests the strategy during the opening months of the backtest, but defines Episode 1 using an artificial mid-crash starting level rather than a true market peak; if this truncated drop ranks in the top three drops from `2002-08`, it displaces the third-deepest full peak-to-recovery crash.
+    * **Option E2 (Exclude the artificial peak; require episodes to start from a true peak after recovery of the pre-`2002-08` high)**: Initialize SPY's running peak using its actual pre-`2002-08` all-time high from [`v2/data/spy_daily_adj.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/spy_daily_adj.csv), and only allow new drawdown episodes to begin once SPY has recovered that pre-`2002-08` peak (or measure the in-progress episode only if defined from the start of the sample until SPY regains its true pre-`2002-08` peak).
+      * *Effect of Option E2*: Ensures that the three deepest SPY episodes are genuine peak-to-trough-to-recovery market crashes rather than an artifact of where the sample calendar starts, while Full-Sample Max DD (Criterion 1) still enforces the $\le 10\%$ drawdown limit across the opening `2002-08` period.
+
+#### Additional Ambiguities Identified and Resolved Upfront
+
+1. **Precondition & Unverified Assumption on Adjusted Open Prices**:
+   - In D5, computing overnight (`Close t` to `Open t+1`) and intraday (`Open t+1` to `Close t+1`) returns directly from [`spy_daily_adj.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/spy_daily_adj.csv) and [`shy_daily_adj.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/shy_daily_adj.csv) relies on the **UNVERIFIED ASSUMPTION** that the adjusted `open` column in the frozen files carries the exact same daily adjustment factor as the adjusted `close` column (so that $\text{Open}_{\text{adj}, t} \div \text{Close}_{\text{adj}, t} = \text{Open}_{\text{raw}, t} \div \text{Close}_{\text{raw}, t}$).
+   - **Precondition for Engine Build**: Before coding or running the portfolio engine, the **adjusted-open verification test must run first** to confirm this relationship on the frozen CSVs.
+2. **CAGR Starting Point ($V_0$) and Day Count ($T$)**:
+   - **Starting Point ($V_0$)**: Initial portfolio equity ($V_0 = 1.0$) at the start of trading on the first trading day of `2002-08` (prior to deducting Day-1 entry costs if Day-1 entry costs are charged).
+   - **Ending Point ($V_T$)**: Closing after-cost portfolio equity at the close of the final trading day of the sample.
+   - **Day Count ($T$)**: The total number of trading days in the `2002-08` through end-of-sample backtest window, using $252$ trading days per year in the exponent:
+     $$\text{CAGR} = \left(\frac{V_T}{V_0}\right)^{252 / T} - 1$$
+   - The exact same $V_0$, $V_T$ date, and trading-day count $T$ are used for both the strategy and the equal-risk benchmark.
+3. **Benchmark Monthly Rebalancing Schedule & Matching Tolerance**:
+   - The benchmark rebalances to its fixed target SPY/SHY weights at the **open of the first trading day of each calendar month**, paying 3 bps per side on the traded notional of both ETFs. Its fixed SPY weight is solved via bisection so its full-sample never-reset Max DD matches the strategy's full-sample never-reset Max DD within a numerical tolerance set by you (see Question 3).
+4. **One-Day-Late Fills (Criterion 5)**:
+   - Under the 1-day-late fill test, every signal computed at Close $t$ (both normal volatility target weights and kill-switch triggers/resumes) is executed at **Open $t+2$** instead of Open $t+1$.
+5. **Deflated Sharpe Ratio Formula (C5)**:
+   - We will use the Bailey & López de Prado formula:
+     $$\text{DSR} = \Phi\!\left(\frac{(\widehat{\text{SR}} - \text{SR}_0)\sqrt{T - 1}}{\sqrt{1 - \hat{\gamma}_3 \widehat{\text{SR}} + \frac{\hat{\gamma}_4 - 1}{4}\widehat{\text{SR}}^2}}\right)$$
+     where $\widehat{\text{SR}}$ is the non-annualized daily Sharpe ratio of the best variant, $T$ is the number of daily return observations, $\hat{\gamma}_3$ is sample skewness, $\hat{\gamma}_4$ is **non-excess (Pearson) kurtosis** (where a normal distribution has $\hat{\gamma}_4 = 3$), $\Phi$ is the standard normal CDF, and $\text{SR}_0$ is the expected maximum Sharpe ratio across the $M = 27$ trials. **This formula will be checked against the original Bailey & López de Prado paper before use.**
+
+---
+
+### 3. The Building Blocks to Be Coded Later
+
+1. **Data Loader, Precondition Checker & Calendar Aligner**:
+   Takes in the frozen CSV files ([`spy_daily_adj.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/spy_daily_adj.csv), [`shy_daily_adj.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/shy_daily_adj.csv), [`spy_daily_raw.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/spy_daily_raw.csv), [`shy_daily_raw.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/shy_daily_raw.csv)) and [`MANIFEST.json`](file:///home/antigravity/iAlfa/Genesis/v2/data/MANIFEST.json). It verifies SHA256 hashes, checks the adjusted-open vs. raw-open ratio precondition, retains pre-`2002-08` SPY daily returns for the volatility warm-up, and returns a date-aligned table of SPY and SHY prices from `2002-08` onward. It could go wrong if the adjusted-open assumption fails silently or if pre-`2002-08` SPY rows are dropped before computing the initial $N$-day volatility.
+
+2. **Volatility Signal Calculator**:
+   Takes in the series of SPY adjusted closing prices, the lookback window $N \in \{20, 40, 60\}$, and the target volatility $\in \{8, 10, 12\}\%$. For each day $t$, it computes the annualized sample standard deviation (`ddof=1`, multiplied by $\sqrt{252}$) of the last $N$ daily returns and outputs the desired SPY weight $\min(1.0, \text{target\_vol} \div \text{realized\_vol})$. It could go wrong if it accidentally includes Day $t+1$'s return in Day $t$'s calculation (look-ahead bias) or uses `ddof=0` instead of `ddof=1`.
+
+3. **Daily Portfolio & Kill-Switch Engine**:
+   Takes in the aligned open/close prices, desired volatility weights, kill-switch threshold $K \in \{7, 8, 9\}\%$, rebalance threshold (5 pp), cost rate (3 bps or 6 bps), and fill delay (Open $t+1$ for base, Open $t+2$ for late-fill). It steps forward one day at a time—applying overnight returns, executing open trades when triggered by the 5 pp rule or kill switch, deducting costs on both legs, applying intraday returns, and updating the operational kill-switch peak and 21-day pause counter—returning the daily series of net equity, weights, trades, and kill-switch events. It could go wrong if it forgets to reset the operational peak after Day 21 in SHY, applies the 5 pp buffer to block a kill-switch exit, or evaluates trades using closing prices instead of opening prices.
+
+4. **Equal-Risk Benchmark Solver**:
+   Takes in the aligned SPY/SHY price table and a target maximum drawdown number from a completed strategy variant. It runs a monthly-rebalanced fixed-weight SPY/SHY portfolio inside a bisection loop until it finds the fixed SPY weight whose full-sample never-reset maximum drawdown matches the strategy's maximum drawdown within the approved tolerance, returning the benchmark's equity curve, CAGR, and fixed SPY weight. It could go wrong if the benchmark omits the 3 bps per-side monthly rebalancing costs or uses a different sample start/end date or day count $T$ than the strategy.
+
+5. **Crash Episode Finder & Performance Scorer**:
+   Takes in the SPY adjusted close series and the strategy/benchmark equity curves across all 27 variants (plus stress and ablation runs). It identifies the three deepest peak-to-recovery SPY drawdown episodes from `2002-08` onward (under your chosen Episode 1 rule), calculates all portfolio metrics, evaluates Criteria 1 through 5, and outputs the final PASS/FAIL verdict under C7. It could go wrong if it measures Criterion 1 Max DD using the reset peak instead of the never-reset peak, or if it allows diagnostic runs (C1–C5) to alter the pass/fail result.
+
+6. **Diagnostic Suite Runner (C1–C5)**:
+   Takes in the engine and the 27 parameter combinations to run the pre-registered diagnostics: no-kill-switch and kill-switch-only ablations (C1), annual realized-vs-target vol and trigger-close-vs-open-fill drawdown overshoot plus worst peak-to-trough across a reset (C2), SHY raw-close price-only return bound (C3), three sub-period breakdowns (C4), and the trial count and Deflated Sharpe Ratio calculation (C5). It returns the diagnostic summary tables for reporting. It could go wrong if the C3 cash-leg bound accidentally alters SPY's returns instead of only swapping SHY to raw closes.
+
+---
+
+### 4. The Test Plan in Plain Language
+
+Before running the real backtest, we will write automated tests in `v2/tests/` using synthetic data (plus the precondition check) to prove every building block works and fails when broken:
+
+0. **Precondition Test — Adjusted-Open Factor Verification (Runs First)**:
+   - Before building or running the engine, check on the frozen SPY and SHY files whether the ratio $\text{Open}_{\text{adj}, t} \div \text{Close}_{\text{adj}, t}$ equals $\text{Open}_{\text{raw}, t} \div \text{Close}_{\text{raw}, t}$. If this precondition fails, stop and report before running the backtest.
+
+1. **Hand-Checkable Tiny Examples**:
+   - Construct a tiny, hand-calculated synthetic price table where SPY and SHY move by simple round percentages.
+   - Verify by hand and assertion that: (a) the $N$-day sample standard deviation and target weight $w$ match the exact hand-calculated formula; (b) a weight drift of $\le 5\text{ pp}$ does **not** trigger a trade, whereas a drift of $> 5\text{ pp}$ **does** trigger a trade at the next open; and (c) the two-step overnight/intraday equity update matches the exact hand-computed dollar value.
+
+2. **Kill-Switch Scenario Test (Trigger, 21-Day Pause, Reset, and Drawdown Stacking)**:
+   - Feed a synthetic price series where the portfolio drops by at least $K\%$ at a day's close.
+   - Assert that: (a) at the next open, the portfolio moves to 100% SHY even if its prior SPY weight was $\le 5\text{ pp}$ (bypassing the 5 pp threshold); (b) it stays 100% in SHY for exactly 21 trading days even if SPY volatility is low during that window; (c) at the 22nd trading day's open, the volatility rule resumes and the operational kill-switch peak resets to the 21st day's closing equity; and (d) if a second drop of $K\%$ occurs after the reset, the operational kill switch triggers again while the headline never-reset Max DD records the combined deeper loss.
+
+3. **Transaction Cost Test**:
+   - Run a synthetic test where the portfolio rebalances between SPY and SHY at the open on flat prices.
+   - Verify that trading costs of 3 bps per side on both ETFs are deducted from portfolio equity in exact proportion to the dollar notional traded on both legs, and that doubling costs to 6 bps per side doubles the exact dollar deduction.
+
+4. **Benchmark-Matching Test**:
+   - Feed a synthetic price series with a known target maximum drawdown.
+   - Verify that the benchmark solver finds a fixed SPY/SHY weight that rebalances on the first open of each month, pays 3 bps per side on monthly trades, and produces a full-sample never-reset maximum drawdown matching the target within the approved tolerance.
+
+5. **Scorer Test for Criteria 1–5 and C7 Outcome Rule**:
+   - Construct synthetic summary results for 27 variants where all 5 criteria pass, and verify the scorer returns `PASS`.
+   - Flip each criterion one at a time in separate test cases:
+     - *Criterion 1 fail*: 1 of 27 variants has Max DD $> 10\%$ $\rightarrow$ asserts overall `FAIL`.
+     - *Criterion 2 fail*: 20 of 27 variants pass CAGR gap $\le 1.0\text{ pp}$ $\rightarrow$ asserts overall `FAIL`, while 21 of 27 $\rightarrow$ `PASS`.
+     - *Criterion 3 fail*: whipsaw cost ($\text{CAGR}_{\text{without KS}} - \text{CAGR}_{\text{with KS}}$) $> 1.5\text{ pp}$ $\rightarrow$ asserts overall `FAIL`.
+     - *Criterion 5 fail*: base run passes, but either the 1-day-late fill run or the 6 bps doubled-cost run fails Criteria 1 or 2 $\rightarrow$ asserts overall `FAIL`.
+
+6. **Tests for Diagnostics C1–C5**:
+   - **C1 (Ablations)**: Verify that the no-kill-switch ablation never enters a 21-day SHY pause regardless of drawdown depth, and that the kill-switch-only ablation holds 100% SPY except during 21-day pauses after $K\%$ drops.
+   - **C2 (Overshoot)**: Inject an overnight gap down at Open $t+1$ right after a Close $t$ kill-switch trigger; verify C2 accurately computes the difference between the drawdown at Close $t$ and the post-open drawdown at Open $t+1$, the worst peak-to-trough drop across a reset, and annual realized vs. target volatility.
+   - **C3 (Cash-Leg Bound)**: Verify that when SHY's adjusted close grows faster than its raw close, the C3 runner uses SHY's raw-close returns and produces a lower portfolio return than the base run.
+   - **C4 (Sub-Periods)**: Verify that slicing the equity curve into `2002-08 to 2009`, `2010 to 2019`, and `2020 to 2026` computes metrics strictly inside each date range without leaking across boundaries.
+   - **C5 (Overfitting Log & DSR)**: Feed a known vector of Sharpe ratios, skewness, non-excess kurtosis, and sample length $T$ into the DSR function and verify it matches the paper-checked formula and logs the exact trial counts.
+
+7. **Deliberate Look-Ahead Test (Future-Data Injection)**:
+   - Run the strategy on a synthetic price series and record the exact target weights, trades, and equity on the first half of the series.
+   - Create a second copy of the price series that is **identical on the first half**, but has an extreme crash and spike injected on the second half.
+   - First, confirm that the real engine produces the **exact same weights, trades, and equity on the first half** in both runs (proving future data has zero effect on past decisions).
+   - Second, create a deliberately sabotaged version of the signal/engine that peeks 1 day into the future and assert that our look-ahead test **immediately fails and catches the leak**.
+
+---
+
+### 5. The Output Log Structure (Tables to Be Generated)
+
+No variant will be dropped or filtered. The output report will contain two structured tables:
+
+#### Table 1: Full 27-Variant Grid Log (Base Run + Stress Summary)
+One row for each of the 27 combinations of $\text{target\_vol} \in \{8, 10, 12\}\% \times N \in \{20, 40, 60\} \times K \in \{7, 8, 9\}\%$, containing every required column:
+- **Variant ID & Parameters**: `Variant # (1..27)`, `target_vol (%)`, `N (days)`, `K (%)`
+- **Return & Risk Metrics**: `CAGR (%)`, `Annualized Vol (%)`, `Sharpe Ratio`, `Sortino Ratio`, `Calmar Ratio`
+- **Drawdown Metrics (Never-Reset)**: `Full-Sample Max DD (%)`, `Max DD Duration (trading days from peak to recovery)`
+- **Trading & Allocation Metrics**: `Annualized Turnover (%)`, `Avg SPY Exposure (%)`, `Kill-Switch Trigger Count`, `Whipsaw Cost (pp, CAGR without KS minus CAGR with KS)`
+- **Per-Episode Drawdowns**: `Episode 1 Strategy DD (%) [Window-Local / Global]`, `Episode 2 Strategy DD (%) [Window-Local / Global]`, `Episode 3 Strategy DD (%) [Window-Local / Global]` (with SPY's own episode drawdowns and dates in the table header)
+- **Equal-Risk Benchmark Comparison**: `Matched Benchmark SPY Weight (%)`, `Benchmark CAGR (%)`, `CAGR Gap vs Benchmark (pp)`
+- **Criterion 5 Stress Results**: `Late-Fill Max DD (%)`, `Late-Fill CAGR Gap (pp)`, `Doubled-Cost (6 bps) Max DD (%)`, `Doubled-Cost CAGR Gap (pp)`
+- **Pass/Fail Flags**: `Pass C1 (DD <= 10%)`, `Pass C2 (Gap <= 1.0 pp)`, `Pass C3 (Whipsaw <= 1.5 pp)`, `Pass C5 (Late & 2x Cost)`
+
+#### Table 2: Pre-Registered Diagnostics Log (Informational Only — Cannot Rescue or Ship)
+- **Section C1 (Ablations)**:
+  - *C1a (Vol Rule Only, No Kill Switch — 9 combinations of $\text{target\_vol} \times N$)*: CAGR, Vol, Sharpe, Max DD, Turnover, Avg Exposure, and link to Criterion 3 whipsaw calculation.
+  - *C1b (Kill Switch Only on 100% SPY — 3 values of $K \in \{7, 8, 9\}\%$)*: CAGR, Vol, Sharpe, Max DD, Kill-Switch Trigger Count, Avg Exposure.
+- **Section C2 (Overshoot Analysis)**:
+  - Calendar-year table (`2002` through `2026`) comparing actual realized strategy volatility vs. target volatility.
+  - Kill-switch event table showing, for each trigger: drawdown at trigger Close $t$, drawdown after execution at Open $t+1$, largest single-event gap, and worst peak-to-trough drawdown across any reset.
+- **Section C3 (Cash-Leg Bound — 27 variants)**:
+  - All 27 variants re-run with SHY earning raw-close (price-only) returns: CAGR, Max DD, and CAGR difference vs. total-return SHY.
+- **Section C4 (Sub-Period Descriptive Table)**:
+  - Breakdown of CAGR, Vol, Sharpe, Max DD, and Benchmark CAGR across `2002-08 to 2009`, `2010 to 2019`, and `2020 to 2026`.
+- **Section C5 (Overfitting & Multiple-Testing Log)**:
+  - Explicit count of trials: `27` main grid variants plus the diagnostics listed separately (late-fill runs, doubled-cost runs, C1a no-kill-switch ablations, C1b kill-switch-only ablations, C3 raw-SHY runs, and C4 sub-period slices), cross-sectional Sharpe variance across the 27 grid variants, and the **Deflated Sharpe Ratio (DSR)** of the best variant (using non-excess kurtosis, checked against the paper before use).
+- **Section C7 (Final Outcome Box)**:
+  - Binary `PASS` or `FAIL` banner governed strictly by Criteria 1–5.
+
+---
+
+### 6. Assumptions and Risks
+
+1. **Unverified Adjusted-Open Factor Assumption (Precondition)**:
+   - Computing overnight and intraday returns from [`spy_daily_adj.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/spy_daily_adj.csv) and [`shy_daily_adj.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/shy_daily_adj.csv) assumes that adjusted opens carry the same daily adjustment factor as adjusted closes. This is currently **unverified** and is a strict precondition test before building the engine.
+2. **Data Snooping Status (All Sample Data Already Seen)**:
+   - Because the historical market record from `2002-08` to `2026` has already been seen when specifying a volatility-targeting and kill-switch rule, the entire dataset is in-sample / seen data. Pre-registering the 27-point grid, enforcing the plateau rule, and prohibiting post-hoc parameter edits prevent parameter cherry-picking within the grid, but do not make the historical data out-of-sample.
+3. **Low Statistical Power (Few Independent Crash Episodes)**:
+   - Because the sample contains only a few independent deep equity drawdown episodes, statistical power for tail-risk rules is low; future crashes may behave differently in speed or cross-asset correlation than the episodes in the sample.
+4. **SHY Dividend Adjustment Discrepancy (Frozen Data Not Patched)**:
+   - Alpaca and Yahoo disagreed on SHY adjusted prices in the parity run; a comparison with the issuer's table found two SHY distributions, ex-dates `2026-10-01` and `2026-11-02`, that are missing from the Yahoo `dividends` column in [`v2/data/shy_daily_raw.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/shy_daily_raw.csv) and [`v2/data/shy_daily_adj.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/shy_daily_adj.csv). The frozen data is **NOT patched**. Both the strategy and the benchmark use the same frozen SHY series, and Diagnostic C3 (SHY on raw-close returns) bounds the impact of SHY distributions.
+5. **PHP/FX and Dividend Tax Not Modeled**:
+   - Philippine Peso (PHP) foreign-exchange conversion and dividend taxes are **not modeled**.
+6. **Gap Risk Past the Kill-Switch Level**:
+   - Because the kill switch is evaluated at Close $t$ and traded at Open $t+1$, a large single-day drop before Close $t$ or an overnight gap down into Open $t+1$ can push the actual drawdown past the $K\%$ trigger level (and potentially past the $10\%$ Criterion 1 limit) before the exit to 100% SHY occurs.
+
+---
+
+### 7. Questions for Your Decision Before Approval (3 Questions)
+
+1. **Resolution of D11 (Criteria 3 & 5 Scope and Shipping Rule)**: Which reading from D11 do you select?
+   - **Reading A**: Pre-designate the center of the grid ($\text{target\_vol} = 10\%, N = 40, K = 8\%$) as the single variant to ship; require Criterion 4 plateau on the base run (all 27 pass Criterion 1; $\ge 21$ of 27 pass Criterion 2), and require the center variant ($10\% / 40 / 8\%$) to pass Criteria 1, 2, 3, and 5. *(Adds center-point designation and center-point evaluation of C3/C5).*
+   - **Reading B (Recommended)**: Pre-designate the center of the grid ($\text{target\_vol} = 10\%, N = 40, K = 8\%$) as the single variant to ship; require the plateau thresholds across the 27-point grid for Criteria 3 and 5 as well—meaning under base, 1-day-late fill, and 6 bps doubled-cost runs, all 27 variants must pass Criterion 1 ($\text{Max DD} \le 10\%$) and $\ge 21$ of 27 variants must pass Criterion 2 ($\text{CAGR gap} \le 1.0\text{ pp}$), with $\ge 21$ of 27 passing Criterion 3 ($\text{whipsaw cost} \le 1.5\text{ pp}$)—and require the shipped center variant to pass all five criteria. *(Adds center-point designation and extends plateau percentages to C3/C5).*
+   - **Reading C**: Require the plateau thresholds across the 27-point grid (all 27 pass Criterion 1; $\ge 21$ of 27 pass Criteria 2 and 3 in the base run, and all 27 pass Criterion 1 and $\ge 21$ of 27 pass Criterion 2 in the late-fill and doubled-cost runs), and among the variants that individually pass all criteria (1, 2, 3, and 5), ship the variant with the highest Calmar ratio. *(Extends plateau percentages to C3/C5 and adds highest-Calmar survivor selection).*
+2. **Resolution of Episode 1 Eligibility Rule**: Because the `2002-08` sample starts inside an existing SPY drawdown, do you select **Option E1** (start SPY's running peak at `2002-08-01` and allow the truncated initial drop from that artificial peak to qualify as an episode) or **Option E2** (initialize SPY's running peak from pre-`2002-08` history in [`spy_daily_adj.csv`](file:///home/antigravity/iAlfa/Genesis/v2/data/spy_daily_adj.csv) so only true peak-to-recovery episodes qualify)?
+3. **Open Numerical Settings & Benchmark Cost in Doubled-Cost Run**:
+   - What numerical tolerance should the bisection solver use when matching the benchmark's max drawdown to the strategy's max drawdown?
+   - On Day 1 (`2002-08` first open), should the portfolio pay the initial 3 bps per-side entry cost from cash, or start already allocated at the Day-1 target weights?
+   - Confirm whether you agree with keeping the benchmark fixed from the 3 bps base run during the 6 bps doubled-cost test, or if you want the benchmark's monthly rebalancing cost doubled to 6 bps as well.
+
+---
+
+**STOPPED** — waiting for your decisions and **"approved"**.
