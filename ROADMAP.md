@@ -112,3 +112,25 @@ flowchart LR
 - Review findings carried forward (none blocked the commit): (1) docstring fill-delay wording, see the SPEC addendum; (2) CL-1 for Session 2; (3) T2 mutations to add: peek at the trade-date close via .loc[curr_date]; day-2 expected values reuse engine formulas (only day 1 is independent); pytest.raises(AssertionError) does not check the message.
 - UNCERTAIN (low): the agent's pasted output was formatted, not raw; Mac hash comparison skipped by owner decision. Git output (push line, level status, 4-file commit) is consistent.
 - Pending: A13 (weak tests), A14 (manifest_exists re-run in T2), compare the frozen block with Part 6.
+
+## r5 (2026-11-09) T2 and T3: mutation proofs for Session 1
+
+- Method: 17 mutations (M01 to M17) run on separate copies of v2/ under /home/antigravity/mut_runs/T2_20261109; the repo was not touched (status clean before and after). Every diff changed one line and every run printed a module path inside its copy. Suite under test: v2/tests/test_engine_s1.py (8 tests; baseline 8 passed).
+- T2 result: 16 of 17 mutations turned the suite red; 1 survived (M03, the min(1.0, ...) cap removed), because no test covered the cap at positive volatility below target.
+- Killed by T2: M01 ddof 0; M02 annualization; M04 signal one day ahead; M05 buffer 6 pp; M06 1e-12 guard removed (an exact 5 pp move then trades); M07 day-one cost zero; M08 rebalance cost halved; M09 same-day signal; M10 next-day signal; M11 overnight drift removed; M12 intraday move removed; M13 hash check off; M14 warm-up requirement zero; M15 alignment check off; M16 price positivity check off; M17 manifest missing (error at fixture setup).
+- T3 (commit de604ef): new file v2/tests/test_signal_cap.py with one test. Full suite 39 passed (30 + 8 + 1). Re-running M03 against the new test gave 1 failed (weights 5.750546 instead of 1.0). Gap G1 closed. SHA256 of the file: bfd142077603006ff3df566c0100bf800e917535cc3d0fd1aa7d586b8b580207.
+- manifest_exists (A14, closed): with MANIFEST.json missing the test errors at fixture setup (test_data_integrity.py line 30); with one listed file (shy_daily_raw.csv) moved it fails in its own body (line 53, mutation M18). All 17 data tests are now shown able to fail.
+- Findings on the engine look-ahead tests: M10 (engine uses the next-day signal) is caught by the invariance test at the boundary row 2002-08-16. M09 (engine uses the same-day signal) is NOT caught by it, because both worlds are identical up to that date; the hand-checkable tests catch it. M04 (signal peeks one day ahead) is caught by the signal tests, not by the engine invariance test. M14, M15 and M16 fail at different lines of one test, so each sub-check is isolated.
+- Process notes: the cloud venv vanished again during T2 and was rebuilt with the rule-15 commands; the reviewer's baseline prediction of 38 was wrong (the script runs 8 tests, so 8 passed is correct); the helper script mut.sh lives outside the repo in the mut_runs folder.
+- Next steps (supersede the numbered list above): (1) Engine Session 2 (Argon): kill switch via a signal-override hook, late-fill and doubled-cost stress runs; CL-1 applies and the engine needs a separate signal_date variable (see the SPEC addendum). (2) Engine Session 3 (Argon): benchmark solver, episode finder, scorer. (3) Engine Session 4 (Argon): diagnostics C1 to C5 and the 27-variant run.
+- Pending: A13 (NYSE test one-directional; adjusted_vs_raw check 1 not isolated; high and low columns unchecked); compare the frozen block (Section F of the handoff) with Part 6; paper-trading stages (C1) not seen; live-account eligibility for PH residents; repo-public question at housekeeping.
+
+### Change log (continued from the table above)
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-09 | Add | Engine | Engine Session 1 committed (c8fe85c): loader, volatility signal, daily engine, 8 tests; sabotage-control fixture repaired | Owner approved the repair and the commit | No |
+| 2026-11-09 | Add | Decision record | Addendum DEC-7 to DEC-9 and CL-1 carried to Session 2 (commit 904d187) | Owner approved through the Session 1 plan answers | Fills gaps; no frozen number changed |
+| 2026-11-09 | Add | A5, A6 | T2: 17 mutation proofs on copies of v2/ (16 killed, 1 survivor M03); engine look-ahead invariance test mutation-tested | Owner ran the prompt | No |
+| 2026-11-09 | Add | A5, A6 | T3: v2/tests/test_signal_cap.py (de604ef) kills M03; M18 shows manifest_exists can fail in its own body; A14 closed | Owner ran the prompt | No |
+| 2026-11-09 | Note | A5 | Cloud venv vanished again (rule 15 rebuild); no agent conduct breach in T2 or T3 | n/a | No |
