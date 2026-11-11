@@ -37,45 +37,35 @@ occurs, and the net post-trade open equity is allocated to the target weights:
    V_{t+1}^{open,post} = V_{t+1}^{open,pre} * (1 - 2 * c * delta_w), allocated at exact
    target weights w_{target,t} in SPY and (1 - w_{target,t}) in SHY.
 
-Session 2 Interface Design (Text Only — No Behaviour Implemented Here)
-----------------------------------------------------------------------
-To add the Session 2 kill switch, a 6 bps cost rate, and a 2-day fill delay (signal at
-close t, trade at open t+2) without rewriting the daily accounting loop:
-1. Kill Switch (forced 100% SHY at K% drawdown for 21 trading days):
-   - Add an optional `signal_override_policy` callback/object to `run_portfolio_engine`
-     (defaulting to None).
-   - At the end of each trading day t (immediately after close equity V_t is marked at
-     close t), the policy observes `(date_t, close_equity_t, raw_vol_target_weight_t)`
-     and returns `(effective_target_spy_weight_t, force_rebalance_t)` to be executed at
-     the next open (t+1).
-   - When close drawdown reaches K%, the policy sets `effective_target_spy_weight_t = 0.0`
-     (100% SHY) and `force_rebalance_t = True` (since by D4 the kill switch always trades,
-     bypassing the 5 pp buffer even if drifted SPY weight was already <= 5%) for 21
-     trading days, then resumes returning the volatility weight.
-2. Cost Rate of 6 bps:
-   - Already supported directly via the `cost_rate` parameter (`cost_rate=0.0006` instead
-     of `0.0003`) with zero changes to the loop.
-3. Fill Delay of Two Days (signal at close t, trade at open t+2):
-   - For the pure volatility rule (without kill switch), `run_portfolio_engine` reads the
-     target weight for open d from `target_spy_weights.loc[prev_date]` (where `prev_date`
-     is trading day d-1). Shifting `target_spy_weights` forward by one trading day along
-     the trading calendar before calling `run_portfolio_engine` places close (d-2)'s
-     signal into index slot (d-1), so open d trades on close (d-2)'s signal without
-     changing a single line of the daily loop (requiring one additional warm-up close at
-     d-2).
-   - When combined with the path-dependent kill switch (which depends on close equity V_t
-     at close t and under a 2-day fill delay executes at open t+2), the
-     `signal_override_policy` object holds a 1-day FIFO delay buffer: at close t, it
-     computes the decision for close t, pushes it into the buffer for open t+2, and
-     returns the buffered decision from close t-1 to be executed at open t+1. Thus the
-     daily accounting loop in `run_portfolio_engine` remains completely unchanged.
-   - (If instead a caller wanted `run_portfolio_engine` itself to index `dates[d_idx - fill_delay]`
-     directly without pre-shifting `target_spy_weights` or buffering in the policy, that
-     single index lookup line in the loop would change from `d_idx - 1` to
-     `d_idx - fill_delay`.)
+Session 2 Kill Switch & Stress Hooks (Building Block B4)
+--------------------------------------------------------
+1. Separate `prev_date` and `signal_date` for Fill Delay 1 or 2:
+   - Correction to the Session 1 note: supporting `fill_delay` (1 or 2) is NOT a single-line
+     change of `prev_date`, because `prev_date = spy_dates[d_idx - 1]` must continue to
+     feed the overnight return (`open_d / close_{d-1}`), whereas a separate variable
+     `signal_date = spy_dates[d_idx - fill_delay]` looks up the volatility signal from
+     `fill_delay` trading days ago (and up-front validation checks all dates back to
+     `first_trade_idx - fill_delay`).
+2. Kill Switch Entry vs. Resume Buffer Rule (ASSUMPTION 5, D4, Q2):
+   - Only the ENTRY into 100% SHY (on Pause Day 1's open) is a forced trade
+     (`forced_trade = True`), bypassing the 5 pp rebalance buffer.
+   - The resume trade at the open after Pause Day 21 applies the normal 5 pp rebalance
+     buffer (`forced_trade = False`).
+3. Ledger Columns and Peak Reset Timing (D2, D15, Q1, Q3):
+   - When `kill_switch_policy=None`, the returned ledger has the exact 15 columns from
+     Session 1.
+   - When `kill_switch_policy` is provided, 6 columns are appended:
+     `kill_active`, `forced_trade`, `operational_peak`, `operational_drawdown`,
+     `headline_peak`, and `days_in_pause`.
+   - On Pause Day 21 (`days_in_pause == 21`), `operational_peak` on that row still shows
+     the pre-reset operational peak. The operational peak reset takes effect at the
+     resume and first appears on the resume day's row as
+     `max(V at close of Pause Day 21, resume-day close)`.
 """
 
 from __future__ import annotations
+
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -114,30 +104,43 @@ def run_portfolio_engine(
     rebalance_buffer: float = 0.05,
     cost_rate: float = 0.0003,
     initial_equity: float = 1.0,
+    fill_delay: int = 1,
+    kill_switch_policy: Any | None = None,
 ) -> pd.DataFrame:
-    """Run the two-step daily portfolio accounting engine (fill delay = 1 day, no kill switch).
+    """Run the two-step daily portfolio accounting engine.
 
     Parameters
     ----------
     spy_prices : pd.DataFrame
         SPY adjusted daily prices with 'open' and 'close' columns (and 'date' column or
-        date index). Must include at least the trading day immediately prior to start_date.
+        date index). Must include at least `fill_delay` trading days prior to start_date.
     shy_prices : pd.DataFrame
         SHY adjusted daily prices with 'open' and 'close' columns (and 'date' column or
-        date index), aligned with spy_prices from the trading day prior to start_date onward.
+        date index), aligned with spy_prices from `first_trade_idx - fill_delay` onward.
     target_spy_weights : pd.Series
         Target SPY weight series indexed by date (signal computed at close t, bounded in
-        [0, 1]). Must contain valid non-NaN values from the close prior to start_date onward.
+        [0, 1]). Must contain valid non-NaN values from `first_trade_idx - fill_delay` onward.
     start_date : str
         First trading day (YYYY-MM-DD) or start month prefix (YYYY-MM, default '2002-08').
     rebalance_buffer : float
         Minimum absolute drift required to trigger a rebalance at the open (default 0.05
-        for 5 percentage points; trades only when |target - drifted| > rebalance_buffer).
+        for 5 percentage points; trades only when |target - drifted| > rebalance_buffer,
+        unless `forced_trade` is True on a kill-switch entry into 100% SHY).
     cost_rate : float
-        Transaction cost rate per side as a decimal (default 0.0003 for 3 bps; tests also
-        use 0.0006 for 6 bps).
+        Transaction cost rate per side as a decimal (default 0.0003 for 3 bps; stress runs
+        and tests also use 0.0006 for 6 bps).
     initial_equity : float
         Starting portfolio value V0 before the Day 1 entry cost (default 1.0 per DEC-3).
+    fill_delay : int
+        Number of trading days between signal close and trade open (default 1 for open t+1;
+        2 allowed for late-fill stress runs at open t+2).
+    kill_switch_policy : KillSwitchPolicy or PassThroughPolicy or None, optional
+        Optional policy controller evaluated at each open and close. When None, the ledger
+        contains the exact 15 columns from Session 1. When provided, 6 additional columns
+        are appended: ['kill_active', 'forced_trade', 'operational_peak',
+        'operational_drawdown', 'headline_peak', 'days_in_pause'], where Pause Day 21
+        records the pre-reset operational_peak and the reset first appears on the resume
+        day's row as max(V at close of Pause Day 21, resume-day close).
 
     Returns
     -------
@@ -150,6 +153,8 @@ def run_portfolio_engine(
         raise ValueError(f"cost_rate must be >= 0, got {cost_rate}")
     if initial_equity <= 0.0:
         raise ValueError(f"initial_equity must be > 0, got {initial_equity}")
+    if fill_delay not in (1, 2):
+        raise ValueError(f"fill_delay must be 1 or 2, got {fill_delay}")
 
     spy_df = _normalize_price_df(spy_prices, "spy_prices")
     shy_df = _normalize_price_df(shy_prices, "shy_prices")
@@ -160,42 +165,55 @@ def run_portfolio_engine(
         raise ValueError(f"No SPY trading dates found on or after '{start_date}'")
 
     first_trade_idx = start_matches[0]
-    if first_trade_idx < 1:
+    if first_trade_idx < fill_delay:
         raise ValueError(
-            f"spy_prices must include at least one trading day before '{spy_dates[first_trade_idx]}' "
-            f"to supply the prior close signal (D8)"
+            f"spy_prices must include at least {fill_delay} trading day(s) before "
+            f"'{spy_dates[first_trade_idx]}' to supply the prior close signal (D8)"
         )
 
-    active_dates_with_prior = spy_dates[first_trade_idx - 1 :]
+    active_dates_with_prior = spy_dates[first_trade_idx - fill_delay :]
     for d in active_dates_with_prior:
         if d not in shy_df.index:
             raise ValueError(f"Date '{d}' present in SPY but missing from SHY")
         if d not in target_spy_weights.index:
             raise ValueError(f"Date '{d}' missing from target_spy_weights index")
+        w_check = float(target_spy_weights.loc[d])
+        if np.isnan(w_check):
+            raise ValueError(f"target_spy_weights is NaN on date '{d}'")
+        if w_check < 0.0 or w_check > 1.0:
+            raise ValueError(
+                f"target_spy_weights on '{d}' is {w_check}, must be in [0.0, 1.0]"
+            )
 
     # Verify exact date order match between SPY and SHY over the active slice
     shy_slice_dates = list(shy_df.loc[active_dates_with_prior[0] :].index.astype(str))
     if shy_slice_dates[: len(active_dates_with_prior)] != active_dates_with_prior:
         raise ValueError("SPY and SHY dates are not aligned in identical order over the active period")
 
-    records: list[dict[str, float | str | bool]] = []
+    records: list[dict[str, float | int | str | bool]] = []
     prev_close_spy_val = 0.0
     prev_close_shy_val = 0.0
 
     for step_idx, d_idx in enumerate(range(first_trade_idx, len(spy_dates))):
         curr_date = spy_dates[d_idx]
         prev_date = spy_dates[d_idx - 1]
+        signal_date = spy_dates[d_idx - fill_delay]
 
-        # Fill delay fixed at 1 day: signal computed at close of prev_date governs open of curr_date
-        target_w_spy = float(target_spy_weights.loc[prev_date])
-        if np.isnan(target_w_spy):
-            raise ValueError(
-                f"target_spy_weights is NaN on signal date '{prev_date}' (for trade date '{curr_date}')"
-            )
-        if target_w_spy < 0.0 or target_w_spy > 1.0:
-            raise ValueError(
-                f"target_spy_weights on '{prev_date}' is {target_w_spy}, must be in [0.0, 1.0]"
-            )
+        # Volatility signal computed at close of signal_date (d_idx - fill_delay)
+        raw_target_w_spy = float(target_spy_weights.loc[signal_date])
+
+        if kill_switch_policy is not None:
+            open_decision = kill_switch_policy.on_open(curr_date, raw_target_w_spy)
+            target_w_spy = float(open_decision["target_spy_weight"])
+            forced_trade = bool(open_decision["forced_trade"])
+            kill_active = bool(open_decision["kill_active"])
+            days_in_pause = int(open_decision["days_in_pause"])
+        else:
+            target_w_spy = raw_target_w_spy
+            forced_trade = False
+            kill_active = False
+            days_in_pause = 0
+
         target_w_shy = 1.0 - target_w_spy
 
         spy_open_curr = float(spy_df.loc[curr_date, "open"])
@@ -215,7 +233,7 @@ def run_portfolio_engine(
             open_post_w_spy = target_w_spy
             open_post_w_shy = target_w_shy
         else:
-            # D5 Step 1: Overnight (close t to open t+1, each sleeve scales by open_{t+1} / close_t)
+            # D5 Step 1: Overnight (close t to open t+1, always using prev_date = d_idx - 1)
             spy_close_prev = float(spy_df.loc[prev_date, "close"])
             shy_close_prev = float(shy_df.loc[prev_date, "close"])
 
@@ -224,10 +242,11 @@ def run_portfolio_engine(
             open_pre_equity = spy_open_pre_val + shy_open_pre_val
             drifted_open_w_spy = spy_open_pre_val / open_pre_equity
 
-            # D4 & D5 Step 2: Rebalance at the open only if |target - drifted| > 5 pp
+            # D4 & D5 Step 2: Rebalance at the open if forced_trade is True (kill-switch entry
+            # into 100% SHY) or if |target - drifted| > 5 pp
             weight_diff = abs(target_w_spy - drifted_open_w_spy)
             # ASSUMPTION: 1e-12 guard on the strict > 5 pp boundary.
-            if weight_diff > rebalance_buffer + REBALANCE_EPS:
+            if forced_trade or (weight_diff > rebalance_buffer + REBALANCE_EPS):
                 traded = True
                 # D9: Selling weight_diff of one ETF + buying weight_diff of the other ETF = 2 * weight_diff
                 traded_notional = 2.0 * weight_diff * open_pre_equity
@@ -256,26 +275,38 @@ def run_portfolio_engine(
         prev_close_spy_val = close_spy_val
         prev_close_shy_val = close_shy_val
 
-        records.append(
-            {
-                "date": curr_date,
-                "signal_date": prev_date,
-                "target_spy_weight": target_w_spy,
-                "open_pre_equity": open_pre_equity,
-                "drifted_open_spy_weight": drifted_open_w_spy,
-                "traded": traded,
-                "traded_notional": traded_notional,
-                "trade_cost": trade_cost,
-                "open_post_equity": open_post_equity,
-                "open_post_spy_weight": open_post_w_spy,
-                "open_post_shy_weight": open_post_w_shy,
-                "close_spy_val": close_spy_val,
-                "close_shy_val": close_shy_val,
-                "close_equity": close_equity,
-                "close_spy_weight": close_w_spy,
-                "close_shy_weight": close_w_shy,
-            }
-        )
+        row: dict[str, float | int | str | bool] = {
+            "date": curr_date,
+            "signal_date": signal_date,
+            "target_spy_weight": target_w_spy,
+            "open_pre_equity": open_pre_equity,
+            "drifted_open_spy_weight": drifted_open_w_spy,
+            "traded": traded,
+            "traded_notional": traded_notional,
+            "trade_cost": trade_cost,
+            "open_post_equity": open_post_equity,
+            "open_post_spy_weight": open_post_w_spy,
+            "open_post_shy_weight": open_post_w_shy,
+            "close_spy_val": close_spy_val,
+            "close_shy_val": close_shy_val,
+            "close_equity": close_equity,
+            "close_spy_weight": close_w_spy,
+            "close_shy_weight": close_w_shy,
+        }
+
+        if kill_switch_policy is not None:
+            close_decision = kill_switch_policy.on_close(
+                curr_date, close_equity, fill_delay=fill_delay
+            )
+            row["kill_active"] = kill_active
+            row["forced_trade"] = forced_trade
+            row["operational_peak"] = float(close_decision["operational_peak"])
+            row["operational_drawdown"] = float(close_decision["operational_drawdown"])
+            row["headline_peak"] = float(close_decision["headline_peak"])
+            row["days_in_pause"] = days_in_pause
+
+        records.append(row)
 
     ledger = pd.DataFrame(records).set_index("date", drop=True)
     return ledger
+
