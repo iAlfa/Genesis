@@ -59,3 +59,21 @@ All frozen numbers and criteria. Diagnostics C1 to C5 and the outcome rule C7 re
 - DEC-9 A 1e-12 guard on the strict "> 5 pp" test, because 0.65 - 0.60 evaluates to 0.050000000000000044 in floating point (ASSUMPTION, labeled in code).
 - CL-1 (carried to Session 2) Under late fills, the 21-day pause counts from the first day actually held in SHY.
 - Session 2 note: the docstring in v2/portfolio_engine.py says a two-day fill delay is "a single line" change (d_idx - 1 to d_idx - fill_delay). That is misleading, because prev_date also feeds the overnight close. Session 2 must use a separate signal_date variable.
+
+## Addendum 2026-11-11 (Engine Session 2)
+
+- DEC-10 Kill-switch trigger: fires when net close drawdown (after costs) against the operational peak is >= K, with K in {7%, 8%, 9%}. A 1e-12 guard is applied so an exact decimal K triggers.
+- DEC-11 Entry and resume: the target becomes 100% SHY after fill_delay days. Only the ENTRY is a forced trade that bypasses the 5 pp rebalance buffer. The resume uses the normal 5 pp buffer.
+- DEC-12 Pause length: 21 trading days actually held in SHY. Under fill_delay=1 these are t+1..t+21. Under fill_delay=2, day t+1 stays risk-on and the pause runs t+2..t+22.
+- DEC-13 Peaks: the operational peak resets at the resume. The reset first appears on the resume-day row as max(close equity at the end of the pause, resume-day close). The headline peak never resets, so stacked drawdowns show (1 - 0.92^2 = 15.36% for two 8% hits).
+- DEC-14 No new trigger is evaluated while one is pending or active.
+- DEC-15 Timing: the signal uses day d - fill_delay. Overnight returns always use day d-1.
+- DEC-16 Data ending mid-pause or with a trigger pending: behavior is not specified by a test. Status: UNTESTED.
+- DEC-17 Ledger: without a policy the ledger has 15 columns. With a policy it has 21 (6 extra), and the first 15 are bit-identical to the no-policy run (PassThroughPolicy test).
+
+### Session 2 review notes
+
+- (a) The engine's up-front weight validation is stricter than Session 1: it also checks the last date.
+- (b) The policy's initial_peak is not wired to initial_equity.
+- (c) The policy object is stateful, so a fresh one is needed for every run.
+- (d) DEC-16 has no test.

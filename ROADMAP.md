@@ -134,3 +134,9 @@ flowchart LR
 | 2026-11-09 | Add | A5, A6 | T2: 17 mutation proofs on copies of v2/ (16 killed, 1 survivor M03); engine look-ahead invariance test mutation-tested | Owner ran the prompt | No |
 | 2026-11-09 | Add | A5, A6 | T3: v2/tests/test_signal_cap.py (de604ef) kills M03; M18 shows manifest_exists can fail in its own body; A14 closed | Owner ran the prompt | No |
 | 2026-11-09 | Note | A5 | Cloud venv vanished again (rule 15 rebuild); no agent conduct breach in T2 or T3 | n/a | No |
+
+## r6 (2026-11-11) Engine Session 2 (kill switch, fill delay, tests)
+
+- Session 2 DONE: kill_switch.py, engine hooks fill_delay and kill_switch_policy, 9 new tests (48 total), commit 8accd16.
+- Next: T4 mutation proofs for the 9 Session 2 tests; Session 3 benchmark solver, episode finder, scorer; Session 4 the 27-variant run.
+- Open: DEC-16 test, review notes (a)-(d).
