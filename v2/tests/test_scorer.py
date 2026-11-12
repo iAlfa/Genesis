@@ -381,3 +381,186 @@ def test_incomplete_replay_mismatch_and_empty_ledger_raise():
     empty_ledger = pd.DataFrame(columns=["close_equity", "kill_active"])
     with pytest.raises(ValueError, match="non-empty"):
         is_incomplete_episode(empty_ledger, K=0.08, fill_delay=1, pause_days=3)
+
+
+def test_incomplete_boundary_last_held_pause_day_returns_false():
+    """Verify INCOMPLETE boundary when the ledger ends on the pause's final held day
+    (days_in_pause == pause_days on the last row).
+
+    ASSUMPTION I2 (pause completed at the last close; only the resume trade lies outside
+    the data):
+    - K = 0.08, fill_delay = 1, pause_days = 3, initial_peak = 1.0.
+    - Row 0 (2002-08-01): close_equity = 0.90, op_peak = 1.0, op_dd = (1.0 - 0.90)/1.0 = 0.10
+      >= 0.08 -> trigger fires at close (_opens_until_entry = 1); row has kill_active = False,
+      forced_trade = False, days_in_pause = 0.
+    - Row 1 (2002-08-02, Pause Day 1): _opens_until_entry 1 -> 0, enters 100% SHY ->
+      close_equity = 0.90, kill_active = True, forced_trade = True, days_in_pause = 1.
+    - Row 2 (2002-08-05, Pause Day 2): holds 100% SHY -> close_equity = 0.90,
+      kill_active = True, forced_trade = False, days_in_pause = 2.
+    - Row 3 (2002-08-06, Pause Day 3, final held pause day): holds 100% SHY ->
+      close_equity = 0.90, kill_active = True, forced_trade = False, days_in_pause = 3.
+      At Row 3 close, days_in_pause (3) >= pause_days (3), so KillSwitchPolicy.on_close
+      clears _in_pause = False, _days_in_pause = 0, and resets _operational_peak = 0.90,
+      with _opens_until_entry = 0.
+    - Expected flag: False.
+    """
+    boundary_ledger = pd.DataFrame(
+        {
+            "close_equity": [0.90, 0.90, 0.90, 0.90],
+            "kill_active": [False, True, True, True],
+            "forced_trade": [False, True, False, False],
+            "operational_peak": [1.0, 1.0, 1.0, 1.0],
+            "operational_drawdown": [0.10, 0.10, 0.10, 0.10],
+            "headline_peak": [1.0, 1.0, 1.0, 1.0],
+            "days_in_pause": [0, 1, 2, 3],
+        },
+        index=pd.Index(
+            ["2002-08-01", "2002-08-02", "2002-08-05", "2002-08-06"],
+            name="date",
+        ),
+    )
+    assert is_incomplete_episode(boundary_ledger, K=0.08, fill_delay=1, pause_days=3) is False
+
+
+def test_scorer_two_centre_rows_and_missing_centre_exact_messages():
+    """Verify ValueError and exact raised messages when variants_df has two centre rows
+    or zero centre rows (while keeping row count at 27).
+
+    Exact messages raised by score_grid:
+    1. Two centre rows (row 26 overwritten with centre triplet (0.10, 40, 0.08) which
+       already appeared at row 13):
+       "Duplicate grid variant triplet (0.1, 40, 0.08) at row 26"
+    2. Missing centre row (centre row 13 overwritten with target_vol=0.08, duplicating
+       triplet (0.08, 40, 0.08) from row 4):
+       "Duplicate grid variant triplet (0.08, 40, 0.08) at row 13"
+    """
+    base_df = _make_all_pass_grid_df()
+    center_idx = [
+        idx
+        for idx, r in base_df.iterrows()
+        if (r["target_vol"] == 0.10 and r["N"] == 40 and r["K"] == 0.08)
+    ][0]
+
+    # Case 1: Two rows with the centre triplet (replace row 26 so row count stays 27)
+    df_two_centers = base_df.copy()
+    df_two_centers.loc[26, "target_vol"] = 0.10
+    df_two_centers.loc[26, "N"] = 40
+    df_two_centers.loc[26, "K"] = 0.08
+    with pytest.raises(
+        ValueError,
+        match=r"^Duplicate grid variant triplet \(0\.1, 40, 0\.08\) at row 26$",
+    ):
+        score_grid(df_two_centers)
+
+    # Case 2: Missing centre row with exact message match
+    df_missing_center = base_df.copy()
+    df_missing_center.loc[center_idx, "target_vol"] = 0.08
+    with pytest.raises(
+        ValueError,
+        match=r"^Duplicate grid variant triplet \(0\.08, 40, 0\.08\) at row 13$",
+    ):
+        score_grid(df_missing_center)
+
+
+def test_scorer_centre_c3_c5_bool_and_text_raise():
+    """Verify bool True and a text string in a centre C3/C5 cell each raise ValueError."""
+    base_df = _make_all_pass_grid_df()
+    center_idx = [
+        idx
+        for idx, r in base_df.iterrows()
+        if (r["target_vol"] == 0.10 and r["N"] == 40 and r["K"] == 0.08)
+    ][0]
+
+    # Case 1: bool True in centre whipsaw_pp cell
+    df_bool_c3 = base_df.copy()
+    df_bool_c3["whipsaw_pp"] = df_bool_c3["whipsaw_pp"].astype(object)
+    df_bool_c3.loc[center_idx, "whipsaw_pp"] = True
+    with pytest.raises(
+        ValueError,
+        match=r"^Boolean value not allowed in column 'whipsaw_pp' at row 13$",
+    ):
+        score_grid(df_bool_c3)
+
+    # Case 2: text value in centre late_fill_max_dd cell
+    df_text_c5 = base_df.copy()
+    df_text_c5["late_fill_max_dd"] = df_text_c5["late_fill_max_dd"].astype(object)
+    df_text_c5.loc[center_idx, "late_fill_max_dd"] = "invalid_text"
+    with pytest.raises(
+        ValueError,
+        match=r"^Non-numeric value 'invalid_text' in column 'late_fill_max_dd' at row 13$",
+    ):
+        score_grid(df_text_c5)
+
+
+def test_incomplete_actual_t6_synthetic_series_from_test_dec16():
+    """Verify is_incomplete_episode on the exact 8-date (7-ledger-row) T6 synthetic series
+    from v2/tests/test_dec16_end_of_data.py, hand-derived without running the engine:
+    - Dates: pd.bdate_range('2002-07-31', periods=8) -> prior signal date 2002-07-31 plus
+      7 active dates 2002-08-01..2002-08-09.
+    - Parameters: K = 0.08, fill_delay = 1, pause_days = 3, cost_rate = 0.0, V0 = 1.0,
+      target_w = 1.0, SHY = 100.0 flat,
+      SPY opens  = [100.0, 100.0, 90.0, 90.0, 90.0, 90.0, 86.4, 86.4],
+      SPY closes = [100.0,  90.0, 90.0, 90.0, 90.0, 86.4, 86.4, 86.4].
+    - Hand derivation of all 7 ledger rows:
+      - Row 0 (2002-08-01): 100% SPY drops 100 -> 90 -> close_equity = 0.90,
+        op_peak = 1.0, op_dd = (1.0 - 0.90)/1.0 = 0.10 >= 0.08 (triggers at close,
+        _opens_until_entry = 1), headline_peak = 1.0, kill_active = False,
+        forced_trade = False, days_in_pause = 0.
+      - Row 1 (2002-08-02, Pause Day 1): forced entry to 100% SHY -> close_equity = 0.90,
+        op_peak = 1.0, op_dd = 0.10, headline_peak = 1.0, kill_active = True,
+        forced_trade = True, days_in_pause = 1.
+      - Row 2 (2002-08-05, Pause Day 2): 100% SHY -> close_equity = 0.90, op_peak = 1.0,
+        op_dd = 0.10, headline_peak = 1.0, kill_active = True, forced_trade = False,
+        days_in_pause = 2.
+      - Row 3 (2002-08-06, Pause Day 3): 100% SHY -> close_equity = 0.90, op_peak = 1.0,
+        op_dd = 0.10, headline_peak = 1.0, kill_active = True, forced_trade = False,
+        days_in_pause = 3 (pause ends at close; _operational_peak resets to 0.90).
+      - Row 4 (2002-08-07, Resume Day): re-enters 100% SPY at open 90.0, SPY drops
+        90.0 -> 86.4 (-4%) -> close_equity = 0.90 * (86.4 / 90.0) = 0.864,
+        op_peak = max(0.90, 0.864) = 0.90, op_dd = (0.90 - 0.864)/0.90 = 0.04 < 0.08
+        (no new trigger), headline_peak = 1.0, kill_active = False, forced_trade = False,
+        days_in_pause = 0.
+      - Row 5 (2002-08-08): 100% SPY flat at 86.4 -> close_equity = 0.864, op_peak = 0.90,
+        op_dd = 0.04, headline_peak = 1.0, kill_active = False, forced_trade = False,
+        days_in_pause = 0.
+      - Row 6 (2002-08-09): 100% SPY flat at 86.4 -> close_equity = 0.864, op_peak = 0.90,
+        op_dd = 0.04, headline_peak = 1.0, kill_active = False, forced_trade = False,
+        days_in_pause = 0.
+    - Hand-derived INCOMPLETE flags:
+      - Full run (all 7 ledger rows, 8 dates): False (_in_pause = False, _opens_until_entry = 0).
+      - 4-date run (run_s, first 3 ledger rows, ends on Pause Day 2 < 3): True (_in_pause = True).
+      - 2-date run (run_t, first 1 ledger row, ends with trigger pending): True (_opens_until_entry = 1).
+    """
+    t6_exact_full = pd.DataFrame(
+        {
+            "close_equity": [0.90, 0.90, 0.90, 0.90, 0.864, 0.864, 0.864],
+            "kill_active": [False, True, True, True, False, False, False],
+            "forced_trade": [False, True, False, False, False, False, False],
+            "operational_peak": [1.0, 1.0, 1.0, 1.0, 0.90, 0.90, 0.90],
+            "operational_drawdown": [0.10, 0.10, 0.10, 0.10, 0.04, 0.04, 0.04],
+            "headline_peak": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+            "days_in_pause": [0, 1, 2, 3, 0, 0, 0],
+        },
+        index=pd.Index(
+            [
+                "2002-08-01",
+                "2002-08-02",
+                "2002-08-05",
+                "2002-08-06",
+                "2002-08-07",
+                "2002-08-08",
+                "2002-08-09",
+            ],
+            name="date",
+        ),
+    )
+
+    assert is_incomplete_episode(t6_exact_full, K=0.08, fill_delay=1, pause_days=3) is False
+    assert (
+        is_incomplete_episode(t6_exact_full.iloc[:3], K=0.08, fill_delay=1, pause_days=3)
+        is True
+    )
+    assert (
+        is_incomplete_episode(t6_exact_full.iloc[:1], K=0.08, fill_delay=1, pause_days=3)
+        is True
+    )
