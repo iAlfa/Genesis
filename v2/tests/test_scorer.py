@@ -11,12 +11,15 @@ import pandas as pd
 import pytest
 
 from v2.scorer import (
-    GRID_KS,
-    GRID_NS,
-    GRID_TARGET_VOLS,
     is_incomplete_episode,
     score_grid,
 )
+
+# Hand-written from phase2_design_plan_argon.txt line 230. Deliberately NOT imported
+# from v2.scorer, so a wrong grid in the code cannot also change this fixture.
+EXPECTED_TARGET_VOLS = (0.08, 0.10, 0.12)
+EXPECTED_NS = (20, 40, 60)
+EXPECTED_KS = (0.07, 0.08, 0.09)
 
 
 def _make_all_pass_grid_df() -> pd.DataFrame:
@@ -24,9 +27,9 @@ def _make_all_pass_grid_df() -> pd.DataFrame:
     where all criteria pass comfortably and non-centre C3/C5 cells are NaN.
     """
     rows: list[dict[str, float | int]] = []
-    for tv in GRID_TARGET_VOLS:
-        for n_val in GRID_NS:
-            for k_val in GRID_KS:
+    for tv in EXPECTED_TARGET_VOLS:
+        for n_val in EXPECTED_NS:
+            for k_val in EXPECTED_KS:
                 is_center = (tv == 0.10) and (n_val == 40) and (k_val == 0.08)
                 rows.append(
                     {
