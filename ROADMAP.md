@@ -140,3 +140,18 @@ flowchart LR
 - Session 2 DONE: kill_switch.py, engine hooks fill_delay and kill_switch_policy, 9 new tests (48 total), commit 8accd16.
 - Next: T4 mutation proofs for the 9 Session 2 tests; Session 3 benchmark solver, episode finder, scorer; Session 4 the 27-variant run.
 - Open: DEC-16 test, review notes (a)-(d).
+
+## r7 (2026-11-12) T4 and T5: mutation proofs for Session 2
+
+- Method: 16 planned mutations (M01 to M16) on copies of v2/ under /home/antigravity/mut_runs/T4_20261111, run against commit 9f549c6. Baseline 48 passed. Repo status clean before and after.
+- T4 result: 11 killed (M02, M05, M06, M07, M08, M09, M10, M11, M12, M14, M16), 3 survived (M01, M03, M04), 2 NOT-MUTABLE (M13, M15).
+- Follow-ups: M09 also removed the operational-peak reset, so it duplicated M08. M09b (engine line 305, headline_peak taken from operational_peak) was killed by 2 tests, which proves DEC-13 on the ledger side. M13b (close_equity + trade_cost passed to on_close) was killed only by test_passthrough_policy_equals_no_policy_exact, by accident, so net-of-cost triggering was unproven until T5.
+- T5 (commit 264a21d): new file v2/tests/test_kill_switch_t5.py (134 lines, sha256 9506a13d72cf19c9bb8dc00910fb8f376a06657f9bfac0100aed912b8d8a29d5), 2 tests, suite 50 passed. M03 and M04 are killed by test_default_pause_days_is_21. M13b is killed by test_trigger_uses_net_of_cost_drawdown (and by the pass-through test). M09c (policy-side headline-peak reset at resume) is killed by two existing Session 2 tests.
+- Hand-written constants in the net-of-cost test: 0.9997 x 0.9201 = 0.91982397, drawdown 0.08017603. The reviewer's first draft had the product wrong (0.91982399); the Flash stop rule caught it, the constants were corrected by hand, and the engine matched.
+- Process notes: in T4 the agent opened a task log under /home/antigravity/.gemini (breach of the never-read-logs rule) and ran ad-hoc mutations in /tmp before the sanctioned runs. The repo was untouched. T5 had no breaches. The agent's T4 report was formatted, not raw.
+- Open: DEC-16 decision and test; R-1 for Session 4; Session 3 (benchmark solver, episode finder, scorer); A13 and the frozen-block comparison from r5 are still pending.
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-12 | Add | A5, A6 | T4: 16 mutation proofs on Session 2 (11 killed, 3 survived, 2 not mutable); M09b, M09c, M13b follow-ups | Owner ran the prompt | No |
+| 2026-11-12 | Add | A5, A6 | T5 (264a21d): v2/tests/test_kill_switch_t5.py kills M03, M04, M13b; E1 and R-1 recorded | Owner ran the prompt | No |
