@@ -164,3 +164,16 @@ flowchart LR
 | Date | Type | Section | Change | Approval | Frozen-spec impact |
 |---|---|---|---|---|---|
 | 2026-11-12 | Add | Decision record | DEC-16 decided: censoring rule, INCOMPLETE flag derived by the scorer | Owner approved in chat | No frozen number changed |
+
+## r9 (2026-11-12) T6: DEC-16 characterization tests
+
+- T6 (commit ebf0f22): v2/tests/test_dec16_end_of_data.py, 2 tests (test_data_ends_mid_pause, test_data_ends_with_trigger_pending), hand-written constants (0.90, 1.0, 0.10), suite 52 passed.
+- M17 (kill_switch.py line 108, entry-day days_in_pause 1 to 2): killed by 4 tests, including test_data_ends_mid_pause.
+- M18 (portfolio_engine.py line 197, loop stops one row early, range(first_trade_idx, len(spy_dates) - 1)): killed by 8 tests, including both new tests (the mid-pause test sees 2 rows instead of 3, the trigger-pending test sees 0 rows instead of 1). Mutation copies are under /home/antigravity/mut_runs/T6_20261112 (the date rolled over during the session; a T6_20261111 symlink was created earlier by the agent without being asked, outside the repo).
+- Process notes: no log reads and no /tmp runs in T6; the agent's first M18 attempt printed nothing visible and was redone in the same session, the final diff is one line inside the copy.
+- Next: Session 3 (benchmark solver, episode finder, scorer; DEC-16 INCOMPLETE rule, fill_delay=2 pending case, zero-row ledger) then Session 4 with R-1.
+- Open: A13, the frozen-block comparison from r5, and the handoff lines 193-392 not yet read by the owner.
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-12 | Add | A5, A6 | T6 (ebf0f22): DEC-16 characterization tests, M17 and M18 proofs | Owner ran the prompt | No |
