@@ -155,3 +155,12 @@ flowchart LR
 |---|---|---|---|---|---|
 | 2026-11-12 | Add | A5, A6 | T4: 16 mutation proofs on Session 2 (11 killed, 3 survived, 2 not mutable); M09b, M09c, M13b follow-ups | Owner ran the prompt | No |
 | 2026-11-12 | Add | A5, A6 | T5 (264a21d): v2/tests/test_kill_switch_t5.py kills M03, M04, M13b; E1 and R-1 recorded | Owner ran the prompt | No |
+
+## r8 (2026-11-12) DEC-16 decided
+
+- DEC-16 decided by the owner: score the unfinished episode as observed and flag it INCOMPLETE; never drop it, never treat it as completed. The flag is derived by the Session 3 scorer. The ledger schema (DEC-17) is unchanged.
+- Next: a DEC-16 characterization test (test-only commit, no engine change); then Session 3 (benchmark solver, episode finder, scorer, including the INCOMPLETE detection rule); then Session 4 with R-1 (one fresh KillSwitchPolicy per run).
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-12 | Add | Decision record | DEC-16 decided: censoring rule, INCOMPLETE flag derived by the scorer | Owner approved in chat | No frozen number changed |

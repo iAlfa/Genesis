@@ -84,3 +84,10 @@ All frozen numbers and criteria. Diagnostics C1 to C5 and the outcome rule C7 re
 - R-1 (Session 4 runner requirement): every run of the 27-variant grid must build a fresh KillSwitchPolicy (use a factory). The policy object is stateful. M15 (state carried across runs) is NOT-MUTABLE because the code has no reset path, and no existing test reuses an instance across runs. The runner must not reuse an instance.
 - DEC-16 remains OPEN: behavior when data ends mid-pause or with a trigger pending is not decided. The T5 net-of-cost scenario ends mid-pause without error but asserts nothing about the intended behavior. Owner decision required before Session 4.
 - Test note: v2/tests/test_kill_switch_t5.py carries its own copy of _make_synthetic_adj_df instead of importing the one in test_engine_s2.py (low risk of drift). Its docstring label "Building Block B4" is unverified against the handoff.
+
+## Addendum 2026-11-12 (DEC-16 decided)
+
+- DEC-16 DECIDED (owner approved; supersedes the OPEN line of the 2026-11-12 addendum, which is not edited because this log is append-only): if the data ends during a pause or with a trigger pending, the episode is scored as observed (equity and drawdown as of the last date) and flagged INCOMPLETE. It is never dropped and never treated as completed. A sensitivity view that excludes INCOMPLETE episodes may be shown beside the main result, labeled as such.
+- The INCOMPLETE flag is derived by the Session 3 scorer from the ledger. It is not a new engine column; DEC-17 (15 columns without a policy, 21 with one) stands.
+- ASSUMPTION for Session 3 to fix and test: an episode is INCOMPLETE if the last ledger row has kill_active True (ended mid-pause), or if a trigger fired on the last row's close so the forced entry would have been on the next open (last-row operational_drawdown >= K with no active pause). The final rule belongs to the Session 3 spec.
+- Rationale: this is censoring, the standard treatment of unfinished observations. Dropping the episode could hide the worst one, and treating it as completed would record a resume that never happened.
