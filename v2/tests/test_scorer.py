@@ -567,3 +567,93 @@ def test_incomplete_actual_t6_synthetic_series_from_test_dec16():
         is_incomplete_episode(t6_exact_full.iloc[:1], K=0.08, fill_delay=1, pause_days=3)
         is True
     )
+
+
+def test_scorer_c1_epsilon_guard_inside_and_outside():
+    """Verify the 1e-12 numerical guard (SCORER_EPS) on C1 max_dd <= MAX_DD_LIMIT + SCORER_EPS
+    (kills mutation S9 changing dd <= MAX_DD_LIMIT + SCORER_EPS to dd <= MAX_DD_LIMIT).
+
+    Hand derivation (MAX_DD_LIMIT = 0.10, SCORER_EPS = 1e-12, guard boundary = 0.10 + 1e-12):
+    - Case 1a (non-centre inside guard): set row 0 (target_vol=0.08, N=20, K=0.07) max_dd = 0.10 + 5e-13.
+      Because 5e-13 < 1e-12, 0.10 + 5e-13 <= 0.10 + 1e-12 holds: n_c1_pass = 27,
+      c1_grid['passed'] is True, verdict = 'PASS'. (Under mutation S9: 0.10 + 5e-13 > 0.10
+      so n_c1_pass = 26 and verdict = 'FAIL'.)
+    - Case 1b (centre inside guard): set both row 0 (non-centre) and row 13 (centre:
+      target_vol=0.10, N=40, K=0.08) max_dd = 0.10 + 5e-13.
+      Because 0.10 + 5e-13 <= 0.10 + 1e-12 holds for both n_c1_pass and center_c1_pass:
+      n_c1_pass = 27, c1_grid['passed'] is True, center_c1['passed'] is True, verdict = 'PASS'.
+    - Case 2 (outside guard): set row 0 (non-centre) max_dd = 0.10 + 2e-12.
+      Because 2e-12 > 1e-12, 0.10 + 2e-12 > 0.10 + 1e-12 fails the C1 check:
+      n_c1_pass = 26, c1_grid['passed'] is False, verdict = 'FAIL'.
+    """
+    # Case 1a: non-centre variant at 0.10 + 5e-13 (inside 1e-12 guard)
+    df_non_center_in = _make_all_pass_grid_df()
+    df_non_center_in.loc[0, "max_dd"] = 0.10 + 5e-13
+    res_non_center_in = score_grid(df_non_center_in)
+    assert res_non_center_in["n_c1_pass"] == 27
+    assert res_non_center_in["c1_grid"]["passed"] is True
+    assert res_non_center_in["verdict"] == "PASS"
+
+    # Case 1b: non-centre and centre row both at 0.10 + 5e-13 (inside 1e-12 guard)
+    df_center_in = _make_all_pass_grid_df()
+    center_idx = [
+        idx
+        for idx, r in df_center_in.iterrows()
+        if (r["target_vol"] == 0.10 and r["N"] == 40 and r["K"] == 0.08)
+    ][0]
+    df_center_in.loc[0, "max_dd"] = 0.10 + 5e-13
+    df_center_in.loc[center_idx, "max_dd"] = 0.10 + 5e-13
+    res_center_in = score_grid(df_center_in)
+    assert res_center_in["n_c1_pass"] == 27
+    assert res_center_in["c1_grid"]["passed"] is True
+    assert res_center_in["center_c1"]["passed"] is True
+    assert res_center_in["verdict"] == "PASS"
+
+    # Case 2: one variant at 0.10 + 2e-12 (outside 1e-12 guard)
+    df_outside = _make_all_pass_grid_df()
+    df_outside.loc[0, "max_dd"] = 0.10 + 2e-12
+    res_outside = score_grid(df_outside)
+    assert res_outside["n_c1_pass"] == 26
+    assert res_outside["c1_grid"]["passed"] is False
+    assert res_outside["verdict"] == "FAIL"
+
+
+def test_incomplete_kill_active_only_mismatch_raises():
+    """Verify is_incomplete_episode raises ValueError when kill_active is the ONLY field
+    that disagrees with the fresh KillSwitchPolicy replay (kills mutation I3 removing
+    the led_kill_active != bool(open_dec['kill_active']) check).
+
+    Hand derivation (K = 0.08, fill_delay = 1, pause_days = 3, initial_peak = 1.0):
+    - Row 0 (2002-08-01):
+      Replayed on_open('2002-08-01', 1.0) returns kill_active = False, days_in_pause = 0,
+      forced_trade = False.
+      close_equity = 0.90 -> replayed on_close('2002-08-01', 0.90, fill_delay=1) computes
+      operational_peak = 1.0, operational_drawdown = (1.0 - 0.90) / 1.0 = 0.10 >= 0.08,
+      arming _opens_until_entry = 1.
+    - Row 1 (2002-08-02):
+      Replayed on_open('2002-08-02', 1.0) decrements _opens_until_entry 1 -> 0, enters pause,
+      and returns kill_active = True, days_in_pause = 1, forced_trade = True.
+      close_equity = 0.90 -> replayed on_close('2002-08-02', 0.90, fill_delay=1) returns
+      operational_peak = 1.0, operational_drawdown = 0.10.
+      In the ledger below, Row 1 has days_in_pause = 1, forced_trade = True,
+      operational_peak = 1.0, and operational_drawdown = 0.10 (all matching the replay),
+      and ONLY kill_active = False disagrees with replayed True.
+    """
+    only_kill_active_bad = pd.DataFrame(
+        {
+            "close_equity": [0.90, 0.90],
+            "kill_active": [False, False],
+            "forced_trade": [False, True],
+            "operational_peak": [1.0, 1.0],
+            "operational_drawdown": [0.10, 0.10],
+            "headline_peak": [1.0, 1.0],
+            "days_in_pause": [0, 1],
+        },
+        index=pd.Index(["2002-08-01", "2002-08-02"], name="date"),
+    )
+    with pytest.raises(
+        ValueError,
+        match=r"^Replay kill_active mismatch on '2002-08-02': ledger=False, replayed=True$",
+    ):
+        is_incomplete_episode(only_kill_active_bad, K=0.08, fill_delay=1, pause_days=3)
+
