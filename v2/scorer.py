@@ -373,6 +373,9 @@ def is_incomplete_episode(
     for req_col in ("close_equity", "kill_active"):
         if req_col not in ledger.columns:
             raise ValueError(f"ledger is missing required column '{req_col}'")
+    ledger_dates = ledger.index.astype(str)
+    if ledger_dates.duplicated().any() or not ledger_dates.is_monotonic_increasing:
+        raise ValueError("ledger dates must be strictly increasing")
 
     # R-1 (Amendment 1): Always instantiate a fresh KillSwitchPolicy per call.
     policy = KillSwitchPolicy(K, pause_days=pause_days, initial_peak=initial_peak)
@@ -386,21 +389,30 @@ def is_incomplete_episode(
         date_str = str(idx_val)
         open_dec = policy.on_open(date_str, 1.0)
 
-        led_kill_active = bool(row["kill_active"])
+        raw_kill_active = row["kill_active"]
+        if not isinstance(raw_kill_active, (bool, np.bool_)):
+            raise ValueError(
+                f"kill_active must be bool on '{date_str}', got {raw_kill_active!r}"
+            )
+        led_kill_active = bool(raw_kill_active)
         if led_kill_active != bool(open_dec["kill_active"]):
             raise ValueError(
                 f"Replay kill_active mismatch on '{date_str}': ledger={led_kill_active}, "
                 f"replayed={open_dec['kill_active']}"
             )
 
-        if has_days_in_pause and not pd.isna(row["days_in_pause"]):
+        if has_days_in_pause:
+            if pd.isna(row["days_in_pause"]):
+                raise ValueError(f"NaN in optional column 'days_in_pause' on '{date_str}'")
             if int(row["days_in_pause"]) != int(open_dec["days_in_pause"]):
                 raise ValueError(
                     f"Replay days_in_pause mismatch on '{date_str}': "
                     f"ledger={int(row['days_in_pause'])}, replayed={open_dec['days_in_pause']}"
                 )
 
-        if has_forced_trade and not pd.isna(row["forced_trade"]):
+        if has_forced_trade:
+            if pd.isna(row["forced_trade"]):
+                raise ValueError(f"NaN in optional column 'forced_trade' on '{date_str}'")
             if bool(row["forced_trade"]) != bool(open_dec["forced_trade"]):
                 raise ValueError(
                     f"Replay forced_trade mismatch on '{date_str}': "
@@ -413,7 +425,9 @@ def is_incomplete_episode(
 
         close_dec = policy.on_close(date_str, close_eq, fill_delay=fill_delay)
 
-        if has_op_peak and not pd.isna(row["operational_peak"]):
+        if has_op_peak:
+            if pd.isna(row["operational_peak"]):
+                raise ValueError(f"NaN in optional column 'operational_peak' on '{date_str}'")
             if not np.isclose(
                 float(row["operational_peak"]),
                 float(close_dec["operational_peak"]),
@@ -425,7 +439,9 @@ def is_incomplete_episode(
                     f"ledger={row['operational_peak']}, replayed={close_dec['operational_peak']}"
                 )
 
-        if has_op_dd and not pd.isna(row["operational_drawdown"]):
+        if has_op_dd:
+            if pd.isna(row["operational_drawdown"]):
+                raise ValueError(f"NaN in optional column 'operational_drawdown' on '{date_str}'")
             if not np.isclose(
                 float(row["operational_drawdown"]),
                 float(close_dec["operational_drawdown"]),

@@ -60,6 +60,11 @@ def run_benchmark(
     spy_norm = _normalize_price_df(spy_df, "spy_df")
     shy_norm = _normalize_price_df(shy_df, "shy_df")
 
+    if not spy_norm.index.astype(str).is_monotonic_increasing:
+        raise ValueError("spy_df dates must be strictly increasing")
+    if not shy_norm.index.astype(str).is_monotonic_increasing:
+        raise ValueError("shy_df dates must be strictly increasing")
+
     spy_dates = list(spy_norm.index.astype(str))
     start_matches = [i for i, d in enumerate(spy_dates) if d >= start_date]
     if not start_matches:

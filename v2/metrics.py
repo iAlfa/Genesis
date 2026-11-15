@@ -17,6 +17,9 @@ def _validate_ledger(ledger: pd.DataFrame) -> None:
     """Validate that the ledger is a non-empty DataFrame with valid close_equity."""
     if not isinstance(ledger, pd.DataFrame) or ledger.empty:
         raise ValueError("ledger must be a non-empty DataFrame")
+    ledger_dates = ledger.index.astype(str)
+    if ledger_dates.duplicated().any() or not ledger_dates.is_monotonic_increasing:
+        raise ValueError("ledger dates must be strictly increasing")
     if "close_equity" not in ledger.columns:
         raise ValueError("ledger is missing required column 'close_equity'")
     close_eq = ledger["close_equity"].astype(float)
@@ -173,7 +176,15 @@ def compute_annualized_turnover(ledger: pd.DataFrame) -> float:
     for col in ("traded_notional", "open_pre_equity"):
         if col not in ledger.columns:
             raise ValueError(f"ledger is missing required column '{col}'")
-    daily_turnover = ledger["traded_notional"].astype(float) / ledger["open_pre_equity"].astype(float)
+    tn = ledger["traded_notional"].astype(float)
+    ope = ledger["open_pre_equity"].astype(float)
+    if tn.isna().any() or not np.isfinite(tn.to_numpy()).all():
+        raise ValueError("ledger column traded_notional contains NaN or non-finite values")
+    if ope.isna().any() or not np.isfinite(ope.to_numpy()).all():
+        raise ValueError("ledger column open_pre_equity contains NaN or non-finite values")
+    if not (ope > 0.0).all():
+        raise ValueError("ledger column open_pre_equity must be > 0")
+    daily_turnover = tn / ope
     return float(daily_turnover.mean() * 252.0)
 
 
@@ -185,7 +196,10 @@ def compute_avg_spy_exposure(ledger: pd.DataFrame) -> float:
     _validate_ledger(ledger)
     if "close_spy_weight" not in ledger.columns:
         raise ValueError("ledger is missing required column 'close_spy_weight'")
-    return float(ledger["close_spy_weight"].astype(float).mean())
+    w_spy = ledger["close_spy_weight"].astype(float)
+    if w_spy.isna().any() or not np.isfinite(w_spy.to_numpy()).all():
+        raise ValueError("ledger column close_spy_weight contains NaN or non-finite values")
+    return float(w_spy.mean())
 
 
 def compute_trigger_count(ledger: pd.DataFrame) -> int:
@@ -197,6 +211,9 @@ def compute_trigger_count(ledger: pd.DataFrame) -> int:
     _validate_ledger(ledger)
     if "kill_active" not in ledger.columns or "days_in_pause" not in ledger.columns:
         return 0
+    for val in ledger["kill_active"]:
+        if not isinstance(val, (bool, np.bool_)):
+            raise ValueError(f"ledger column kill_active must be bool, got {val!r}")
     kill_active = ledger["kill_active"].astype(bool)
     days_in_pause = ledger["days_in_pause"].astype(int)
     return int((kill_active & (days_in_pause == 1)).sum())

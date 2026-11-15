@@ -202,3 +202,37 @@ def test_strategy_window_local_never_exceeds_global_dd():
     assert pytest.approx(res[1]["window_local_dd"], rel=1e-12) == 0.10
     assert pytest.approx(res[1]["global_dd"], rel=1e-12) == 0.19
     assert res[1]["window_local_dd"] <= res[1]["global_dd"]
+
+
+def test_find_spy_episodes_rejects_unsorted_dates():
+    """Verify find_spy_episodes raises ValueError when spy_df dates are not strictly increasing."""
+    dates_unsorted = ["2002-08-05", "2002-08-01", "2002-08-02"]
+    spy_df = _make_synthetic_adj_df(dates_unsorted, [100.0, 100.0, 90.0], [90.0, 100.0, 95.0])
+
+    with pytest.raises(ValueError, match="strictly increasing"):
+        find_spy_episodes(spy_df, start_date="2002-08-01")
+
+
+def test_compute_episode_drawdowns_rejects_unsorted_ledger():
+    """Verify compute_episode_drawdowns raises ValueError when ledger dates are not strictly increasing."""
+    ledger_unsorted = pd.DataFrame(
+        {"close_equity": [0.95, 0.90, 0.85]},
+        index=pd.Index(["2002-08-05", "2002-08-01", "2002-08-02"], name="date"),
+    )
+    episodes = [
+        {
+            "start_date": "2002-08-01",
+            "trough_date": "2002-08-02",
+            "end_date": "2002-08-05",
+            "peak_close": 100.0,
+            "trough_close": 85.0,
+            "end_close": 100.0,
+            "depth": 0.15,
+            "status": "RECOVERED",
+            "truncated": False,
+        }
+    ]
+
+    with pytest.raises(ValueError, match="strictly increasing"):
+        compute_episode_drawdowns(ledger_unsorted, episodes)
+

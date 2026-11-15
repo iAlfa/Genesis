@@ -657,3 +657,63 @@ def test_incomplete_kill_active_only_mismatch_raises():
     ):
         is_incomplete_episode(only_kill_active_bad, K=0.08, fill_delay=1, pause_days=3)
 
+
+def test_is_incomplete_episode_rejects_unsorted_ledger():
+    """Verify is_incomplete_episode raises ValueError when ledger dates are not strictly increasing."""
+    unsorted_ledger = pd.DataFrame(
+        {
+            "close_equity": [1.0, 1.0],
+            "kill_active": [False, False],
+        },
+        index=pd.Index(["2002-08-05", "2002-08-01"], name="date"),
+    )
+    with pytest.raises(ValueError, match="strictly increasing"):
+        is_incomplete_episode(unsorted_ledger, K=0.08, fill_delay=1, pause_days=3)
+
+
+def test_is_incomplete_episode_rejects_nan_kill_active():
+    """Verify is_incomplete_episode raises ValueError when kill_active contains NaN."""
+    nan_ka_ledger = pd.DataFrame(
+        {
+            "close_equity": [0.90, 0.90],
+            "kill_active": [False, float("nan")],
+        },
+        index=pd.Index(["2002-08-01", "2002-08-02"], name="date"),
+    )
+    with pytest.raises(ValueError, match="kill_active must be bool"):
+        is_incomplete_episode(nan_ka_ledger, K=0.08, fill_delay=1, pause_days=3)
+
+
+def test_is_incomplete_episode_rejects_string_kill_active():
+    """Verify is_incomplete_episode raises ValueError when kill_active contains a string."""
+    str_ka_ledger = pd.DataFrame(
+        {
+            "close_equity": [0.90, 0.90],
+            "kill_active": [False, "false"],
+        },
+        index=pd.Index(["2002-08-01", "2002-08-02"], name="date"),
+    )
+    with pytest.raises(ValueError, match="kill_active must be bool"):
+        is_incomplete_episode(str_ka_ledger, K=0.08, fill_delay=1, pause_days=3)
+
+
+def test_is_incomplete_episode_rejects_nan_optional_columns():
+    """Verify is_incomplete_episode raises ValueError when a present optional column contains NaN."""
+    for opt_col in ("days_in_pause", "forced_trade", "operational_peak", "operational_drawdown"):
+        nan_opt_ledger = pd.DataFrame(
+            {
+                "close_equity": [0.90, 0.90],
+                "kill_active": [False, True],
+                "days_in_pause": [0, 1],
+                "forced_trade": [False, True],
+                "operational_peak": [1.0, 1.0],
+                "operational_drawdown": [0.10, 0.10],
+            },
+            index=pd.Index(["2002-08-01", "2002-08-02"], name="date"),
+        )
+        nan_opt_ledger[opt_col] = nan_opt_ledger[opt_col].astype(object)
+        nan_opt_ledger.loc["2002-08-02", opt_col] = float("nan")
+        with pytest.raises(ValueError, match="NaN in optional column"):
+            is_incomplete_episode(nan_opt_ledger, K=0.08, fill_delay=1, pause_days=3)
+
+

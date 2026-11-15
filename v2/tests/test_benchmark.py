@@ -387,3 +387,25 @@ def test_solve_benchmark_non_dyadic_root_tight_tolerance():
     assert abs(solved["spy_weight"] - (1.0 / 3.0)) <= w_bound
     assert abs(solved["max_dd"] - 0.10) <= 0.0001
 
+
+def test_run_benchmark_rejects_unsorted_spy_dates():
+    """Verify run_benchmark raises ValueError when spy_df dates are not strictly increasing."""
+    dates_unsorted = ["2002-08-05", "2002-08-01", "2002-08-02"]
+    spy_df = _make_synthetic_adj_df(dates_unsorted, [100.0, 100.0, 100.0], [100.0, 100.0, 100.0])
+    shy_df = _make_synthetic_adj_df(["2002-08-01", "2002-08-02", "2002-08-05"], [100.0, 100.0, 100.0], [100.0, 100.0, 100.0])
+
+    with pytest.raises(ValueError, match="strictly increasing"):
+        run_benchmark(spy_df, shy_df, spy_weight=0.5, start_date="2002-08-01")
+
+
+def test_run_benchmark_rejects_unsorted_shy_dates():
+    """Verify run_benchmark raises ValueError when spy_df is sorted but shy_df dates are not strictly increasing."""
+    spy_dates = ["2002-08-01", "2002-08-02", "2002-08-05"]
+    shy_dates = ["2002-08-05", "2002-08-01", "2002-08-02"]
+    spy_df = _make_synthetic_adj_df(spy_dates, [100.0, 100.0, 100.0], [100.0, 100.0, 100.0])
+    shy_df = _make_synthetic_adj_df(shy_dates, [100.0, 100.0, 100.0], [100.0, 100.0, 100.0])
+
+    with pytest.raises(ValueError, match="strictly increasing"):
+        run_benchmark(spy_df, shy_df, spy_weight=0.5, start_date="2002-08-01")
+
+

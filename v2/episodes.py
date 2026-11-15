@@ -35,6 +35,8 @@ def _normalize_close_df(df: pd.DataFrame, label: str) -> pd.DataFrame:
         raise ValueError(f"{label} column 'close' must contain strictly positive prices")
     if out.index.duplicated().any():
         raise ValueError(f"{label} index contains duplicate dates")
+    if not out.index.astype(str).is_monotonic_increasing:
+        raise ValueError(f"{label} dates must be strictly increasing")
 
     return out[["close"]].astype(float)
 
@@ -175,6 +177,8 @@ def compute_episode_drawdowns(
         raise ValueError("ledger column 'close_equity' must be strictly positive and non-NaN")
 
     ledger_dates = ledger.index.astype(str)
+    if ledger_dates.duplicated().any() or not ledger_dates.is_monotonic_increasing:
+        raise ValueError("ledger dates must be strictly increasing")
     first_ledger_date = str(ledger_dates[0])
 
     # Full-sample never-reset running peak P_t = max(initial_peak, cummax(close_equity))

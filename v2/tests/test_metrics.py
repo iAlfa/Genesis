@@ -123,7 +123,12 @@ def test_headline_peak_agrees_with_never_reset_max_dd():
     dd_from_headline_peak = float(
         ((ledger["headline_peak"] - ledger["close_equity"]) / ledger["headline_peak"]).max()
     )
-    running_p = np.maximum(1.0, ledger["close_equity"].cummax())
+    # Hand-derived from initial_peak = 1.0 and close_equity = [0.90, 0.90, 0.90, 0.81]:
+    # max(1.0, 0.90) = 1.0 on all 4 dates.
+    running_p = pd.Series(
+        [1.0, 1.0, 1.0, 1.0],
+        index=pd.Index(["2002-08-01", "2002-08-02", "2002-08-05", "2002-08-06"], name="date"),
+    )
 
     pd.testing.assert_series_equal(
         ledger["headline_peak"],
@@ -236,3 +241,121 @@ def test_empty_ledger_raises():
         compute_max_drawdown(empty_df)
     with pytest.raises(ValueError, match="non-empty"):
         compute_ledger_metrics(empty_df)
+
+
+def test_compute_max_drawdown_rejects_unsorted_ledger():
+    """Verify compute_max_drawdown raises ValueError when ledger dates are not strictly increasing."""
+    ledger_unsorted = pd.DataFrame(
+        {"close_equity": [0.80, 0.90, 1.00]},
+        index=pd.Index(["2002-08-05", "2002-08-02", "2002-08-01"], name="date"),
+    )
+    with pytest.raises(ValueError, match="strictly increasing"):
+        compute_max_drawdown(ledger_unsorted)
+
+
+def test_turnover_rejects_nan_traded_notional():
+    """Verify compute_annualized_turnover raises ValueError when traded_notional or open_pre_equity has NaN/inf."""
+    from v2.metrics import compute_annualized_turnover
+
+    led_nan_tn = pd.DataFrame(
+        {
+            "close_equity": [1.0, 1.0],
+            "traded_notional": [float("nan"), 0.1],
+            "open_pre_equity": [1.0, 1.0],
+        },
+        index=pd.Index(["2002-08-01", "2002-08-02"], name="date"),
+    )
+    with pytest.raises(ValueError, match="traded_notional contains NaN or non-finite values"):
+        compute_annualized_turnover(led_nan_tn)
+
+    led_nan_ope = pd.DataFrame(
+        {
+            "close_equity": [1.0, 1.0],
+            "traded_notional": [0.1, 0.1],
+            "open_pre_equity": [1.0, float("nan")],
+        },
+        index=pd.Index(["2002-08-01", "2002-08-02"], name="date"),
+    )
+    with pytest.raises(ValueError, match="open_pre_equity contains NaN or non-finite values"):
+        compute_annualized_turnover(led_nan_ope)
+
+
+def test_turnover_rejects_nonpositive_open_pre_equity():
+    """Verify compute_annualized_turnover raises ValueError when open_pre_equity <= 0."""
+    from v2.metrics import compute_annualized_turnover
+
+    led_zero_ope = pd.DataFrame(
+        {
+            "close_equity": [1.0, 1.0],
+            "traded_notional": [0.1, 0.1],
+            "open_pre_equity": [0.0, 1.0],
+        },
+        index=pd.Index(["2002-08-01", "2002-08-02"], name="date"),
+    )
+    with pytest.raises(ValueError, match="open_pre_equity must be > 0"):
+        compute_annualized_turnover(led_zero_ope)
+
+
+def test_exposure_rejects_nan_close_spy_weight():
+    """Verify compute_avg_spy_exposure raises ValueError when close_spy_weight has NaN/inf."""
+    from v2.metrics import compute_avg_spy_exposure
+
+    led_nan_w = pd.DataFrame(
+        {
+            "close_equity": [1.0, 1.0],
+            "close_spy_weight": [float("nan"), 0.5],
+        },
+        index=pd.Index(["2002-08-01", "2002-08-02"], name="date"),
+    )
+    with pytest.raises(ValueError, match="close_spy_weight contains NaN or non-finite values"):
+        compute_avg_spy_exposure(led_nan_w)
+
+
+def test_trigger_count_rejects_non_bool_kill_active():
+    """Verify compute_trigger_count raises ValueError unless every kill_active value is bool."""
+    led_non_bool = pd.DataFrame(
+        {
+            "close_equity": [1.0, 0.90],
+            "kill_active": [False, float("nan")],
+            "days_in_pause": [0, 1],
+        },
+        index=pd.Index(["2002-08-01", "2002-08-02"], name="date"),
+    )
+    with pytest.raises(ValueError, match="kill_active must be bool"):
+        compute_trigger_count(led_non_bool)
+
+
+def test_guards_accept_real_engine_ledger():
+    """Verify guarded functions accept a real run_portfolio_engine ledger with KillSwitchPolicy."""
+    from v2.metrics import compute_annualized_turnover, compute_avg_spy_exposure
+    from v2.scorer import is_incomplete_episode
+
+    dates = ["2002-07-31", "2002-08-01", "2002-08-02", "2002-08-05", "2002-08-06"]
+    spy_df = _make_synthetic_adj_df(
+        dates,
+        [100.0, 100.0, 90.0, 90.0, 90.0],
+        [100.0, 90.0, 90.0, 90.0, 81.0],
+    )
+    shy_df = _make_synthetic_adj_df(dates, [100.0] * 5, [100.0] * 5)
+    target_w = pd.Series(1.0, index=dates)
+
+    ledger = run_portfolio_engine(
+        spy_df,
+        shy_df,
+        target_w,
+        start_date="2002-08-01",
+        cost_rate=0.0,
+        fill_delay=1,
+        kill_switch_policy=KillSwitchPolicy(0.08, pause_days=2),
+    )
+
+    inc = is_incomplete_episode(ledger, K=0.08, fill_delay=1, pause_days=2)
+    turnover = compute_annualized_turnover(ledger)
+    exposure = compute_avg_spy_exposure(ledger)
+    triggers = compute_trigger_count(ledger)
+
+    assert isinstance(inc, bool)
+    assert np.isfinite(turnover)
+    assert np.isfinite(exposure)
+    assert np.isfinite(triggers)
+
