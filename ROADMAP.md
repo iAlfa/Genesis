@@ -220,3 +220,13 @@ flowchart LR
 | 2026-11-16 | Close | Review findings | Findings 3 and 4 closures confirmed by delegation to Claude | Owner delegated in chat | No |
 | 2026-11-16 | Add | Criterion 3 | 1.5 pp accepted as the plan's definition; basis corrected (two readings in the plan); stays CLAIMED | Owner accepted in chat | No |
 | 2026-11-16 | Add | Bot probe | spy_mean_reversion_bot recorded; Deflated Sharpe trial-count treatment decided | Owner ran the prompt | No |
+
+## r12 (2026-11-16) Criterion 3 basis corrected from the repo's own record (append-only; corrects two sentences of r11)
+
+- Correction to r11 (r11 is not edited): r11 said the Criterion 3 corroboration is "lines 207, 238 and 242 only" and that the plan text "is not internally consistent". Both overstated. SEEN (formatted agent output, read-only run at a1befba): the 1.5 pp figure appears at plan lines 100, 207, 238 and 279; line 242 (Diagnostic C1a) has no number.
+- Adoption record: DEC-1 (SPEC_v2.1_DECISIONS.md, owner confirmed 2026-11-09, before any result) adopts Reading A. The grid centre 10% / 40 / 8% is the only variant that can ship and must pass Criteria 1, 2, 3 and 5; Criterion 3 and Criterion 5 are checked at the centre only. Reading B (plan lines 100 and 279, marked Recommended at 279) was not adopted. scorer.py line 219 implements Criterion 3 as centre-only (SEEN as grep lines; the file was not read in full).
+- Plan scope: plan line 96 says the frozen text is silent on where Criteria 3 and 5 apply, and lines 99, 101 and 103 each mark their reading as a rule added beyond the frozen text. Lines 100 and 279 are therefore an alternative reading, not an inconsistency. Line 207 is a test-plan case with no scope stated.
+- Source status: the frozen source is still not in the repo (the SPEC says the Part 6 text was never seen) and the plan is a pasted copy (its provenance note, CLAIMED). 1.5 pp stays CLAIMED. phase2_design_plan_argon.txt sha256 is 8b39d57264581f36cb579312cd5ee2c457c776432798668e46c9ebc37ad79676 (SEEN, formatted).
+- Session 4 brief requirement: the whipsaw cost is CAGR without the kill switch minus CAGR with it (plan line 207). The brief must define the centre-only no-kill-switch run (same volatility rule, 3 bps, same data). No runner for it was seen (INFERRED; the v2/ file listing was cut by its cap and was not checked).
+- The earlier question about printing whipsaw for the other 26 variants is moot under Reading A. Default: no.
+- Process notes: the evidence runs were read-only and gated; Hydrogen's earlier match counts did not agree with its pasted lines and were not relied on.
