@@ -246,3 +246,16 @@ flowchart LR
 | Date | Type | Section | Change | Approval | Frozen-spec impact |
 |---|---|---|---|---|---|
 | 2026-11-20 | Add | B6, B7, B8 | Session 4 Phase 4A (`ec84c6d`) and Phase 4B frozen run (`v2/results/`): Gate 2 verdict FAIL / REJECT; Track B closed | Owner & Gate 2 Auditor | None (frozen v2 untouched) |
+
+## r14 (2026-11-20) Track D: `SPEC_v3.0.md` frozen on `v3-design` before any `v3/` code or OOS data inspection
+
+- Branched `v3-design` off `v2-core-portfolio` (`f9ccbcb`), added `.agent/` to `.gitignore`, and archived `handover_Nov20_session4_v3.md` at `cecb7e1`.
+- Conducted three-round structured design interview (`V3-DEC-1`–`V3-DEC-17`) and audited four foundational papers (Moreira & Muir 2017; Cederburg et al. 2020; Harvey et al. 2018; Bailey & López de Prado 2014) directly against `v2/diagnostics.py` and `v2/metrics.py` (personal PDFs kept strictly outside the repository).
+- Key audit discovery recorded in `SPEC_v3.0.md`: `v2`'s `DSR = 0.9994` algebra was exact, but collapsed local-grid variance (`v_sr` 24.6x below the `1/(T-1)` sampling floor) and raw returns (`r_f = 0`, where 100% `SHY` had raw Sharpe `1.2836`) inflated `DSR`; fixing just the floor and `SHY` excess returns reduces `v2` centre `DSR(68)` to `0.6619`.
+- **Frozen `SPEC_v3.0.md` SHA-256:** `5f6f79384032ddbed64176c23cd726251b29c2272165f951e4576876caee9158` (`V3-DEC-1`–`V3-DEC-17` locked: pure long-only unlevered zero-mean RMS vol-targeting with no kill switch, 3×3 grid centred at `8% / 40`, common window `2002-08-01..2026-11-05` across `SPY` + unseen `EFA`/`IWM`, Criterion 1 `<= 18%` SPY / `<= 20%` EFA & IWM at centre + stress, Criterion 2 `<= 1.00 pp` at centre + `>= 7/9` plateau per ETF, Criterion 5 `6 bps` & `fill_delay=2`, corrected excess-over-SHY `DSR` + active `DIR` + append-only `TRIAL_LEDGER.json`, and `DEC-19` paper-trading stages).
+- Frozen `v2/` remains completely untouched. Next: Gate 1A (`v3/` implementation, 100% synthetic unit tests, and `ponytail-review`), followed by Gate 1B (`v3/data/MANIFEST.json` lock) and single frozen Gate 2 run.
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-20 | Add | Track D / D6 | Frozen `SPEC_v3.0.md` (`5f6f79384032ddbed64176c23cd726251b29c2272165f951e4576876caee9158`) committed before any `v3/` code or `EFA`/`IWM` inspection | Owner confirmed Q1–Q17 & freeze | Freezes `SPEC_v3.0.md`; `v2` untouched |
+
