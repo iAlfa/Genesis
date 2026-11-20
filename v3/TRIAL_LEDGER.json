@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "policy": "Append-only cumulative trial ledger per Bailey & Lopez de Prado (2014) Endnote 1 (the counter of trials cannot be turned back).",
+  "entries": [
+    {
+      "generation": "v1",
+      "strategy": "spy_mean_reversion_bot",
+      "commit": "d06091b",
+      "date": "2026-11-04",
+      "markets": ["SPY"],
+      "sample_window": "2016-01-01..2026-11-03 (hourly SIP)",
+      "trial_count_added_to_M": 0,
+      "verdict": "FAIL / REJECT",
+      "note": "Different strategy family (hourly mean reversion, Sharpe -0.43 inside 30-seed null). Excluded from M by r11 owner decision and permanently disclosed as an ~11-year overlapping-sample caveat."
+    },
+    {
+      "generation": "v2",
+      "strategy": "vol_targeting_plus_21d_resetting_kill_switch",
+      "commit": "f9ccbcb",
+      "date": "2026-11-20",
+      "markets": ["SPY"],
+      "sample_window": "2002-08-01..2026-11-05 (daily)",
+      "trial_count_added_to_M": 68,
+      "breakdown": {
+        "base_grid": 27,
+        "c1a_vol_only": 9,
+        "c1b_ks_only": 3,
+        "centre_stress": 2,
+        "c3_raw_shy_bound": 27
+      },
+      "verdict": "FAIL / REJECT",
+      "manifest_sha256": "e7a1e8de4a50da5e23c8d0e81399fb9100791f3c1ea4e71acc2c6ba666b5699a",
+      "note": "0/27 passed Criterion 1 (Max DD <= 10%). Centre (10%/40/8%) Max DD = 20.39%. Audit showed v2 DSR=0.9994 collapsed to 0.6619 once 1/(T-1) floor and SHY excess returns were applied."
+    }
+  ]
+}
