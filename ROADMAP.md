@@ -230,3 +230,19 @@ flowchart LR
 - Session 4 brief requirement: the whipsaw cost is CAGR without the kill switch minus CAGR with it (plan line 207). The brief must define the centre-only no-kill-switch run (same volatility rule, 3 bps, same data). No runner for it was seen (INFERRED; the v2/ file listing was cut by its cap and was not checked).
 - The earlier question about printing whipsaw for the other 26 variants is moot under Reading A. Default: no.
 - Process notes: the evidence runs were read-only and gated; Hydrogen's earlier match counts did not agree with its pasted lines and were not relied on.
+
+## r13 (2026-11-20) Session 4 complete: Phase 4B frozen 27-variant verdict (FAIL / REJECT)
+
+- Phase 4A committed and pushed at `ec84c6df7dd3b898ef7eca80295edb1fd3d351a5` (`v2/diagnostics.py`, `v2/run_grid.py`, `v2/tests/test_diagnostics.py`, `v2/tests/test_run_grid.py`; Gate 1 and Gate 1B PASS, `100 passed`).
+- Phase 4B single frozen run executed once on `MANIFEST.json` (`e7a1e8de4a50da5e23c8d0e81399fb9100791f3c1ea4e71acc2c6ba666b5699a`); outputs archived at `v2/results/phase2_grid_metrics.json` (`2a87bc7af077fee2b52f5621c13671278f80c5e4d6b6915d70f80365475980ba`) and `v2/results/phase2_baseline_report.md` (`7e4fa63aa9f5f2dde10fe46c280105c507c18b1861de5d8684a728f9d6758ac8`).
+- **Diagnostic C7 / Gate 2 Verdict: FAIL — REJECT (DO NOT SHIP, NO PAPER TRADING).**
+  - Criterion 1 (`Max DD <= 10.00%`): **FAIL (`0/27`)** — best `13.68%` (`8%/40/9%`), centre `20.39%` (`10%/40/8%`), worst `31.24%` (`12%/60/9%`).
+  - Criterion 2 (`CAGR Gap <= 1.00 pp`): **PASS (`27/27`)** — centre `-1.91 pp` (`7.35%` vs `5.44%` matched benchmark).
+  - Criterion 3 (`Centre Whipsaw <= 1.50 pp`): **PASS (`0.87 pp`)**.
+  - Criterion 5 (`Centre Stress`, DEC-4 fixed benchmark): **FAIL** — `late_fill` Max DD `19.38%` (gap `-1.48 pp`), `doubled_cost` Max DD `20.06%` (gap `-1.81 pp`).
+  - Tripwire: `CLEAR` (`min_adjacent_depth_diff = 3.5961598706616554e-07`); DEC-16 `is_incomplete = False` across all 27 base and 2 stress runs.
+- Track B (`B6`, `B7`, `B8`) is closed as FAIL per DEC-1 and C7. Next: Track D / `SPEC_v3.0.md` (new spec only; never edit frozen v2).
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-20 | Add | B6, B7, B8 | Session 4 Phase 4A (`ec84c6d`) and Phase 4B frozen run (`v2/results/`): Gate 2 verdict FAIL / REJECT; Track B closed | Owner & Gate 2 Auditor | None (frozen v2 untouched) |
