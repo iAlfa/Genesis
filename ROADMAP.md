@@ -281,4 +281,16 @@ flowchart LR
 |---|---|---|---|---|---|
 | 2026-11-20 | Add | Track D / Gate 2 | Gate 1A (`26af220`), Gate 1B (`0e4c2bf`), and single frozen Gate 2 run (`v3/results/`): `GATE 2 AUDIT: PASS` (`DEPLOY TO PAPER TRADING` — Stage 0 first); `EFA`/`IWM` permanently logged in `TRIAL_LEDGER.json` | Owner & Read-Only Gate 2 Auditor | None (frozen `SPEC_v3.0.md` & `v2/` untouched) |
 
+## r16 (2026-11-20) Genesis v3 Stage 0 Shadow-Run Harness (`V3-DEC-15` / `DEC-19`) Built, Audited & Day 1/20 Logged
+
+- Built isolated Stage 0 shadow harness under `v3/shadow/` (`decision.py`, `injections.py`, `runner.py`) plus synthetic tests (`v3/tests/test_shadow_stage0.py`), leaving frozen `v2/`, `SPEC_v3.0.md`, `v3/*.py`, and `v3/results/` completely untouched.
+- Independent read-only `ponytail-review` caught 10 concrete operational issues (including `SHY` monthly ex-dividend retroactive rescaling in `auto_adjust=True`, skipped trading days, ticker mismatch, stale pre-fix injections on reset, intraday `NaN` bar ordering, and CLI validation) + 1 follow-up test restoration; all resolved and verified (`27 passed in 3.73s`).
+- Both mandatory `V3-DEC-15` synthetic injection tests passed (`max_weight_parity_diff = 0.0`): `vol_spike_next_open_derisking` (`1.0 -> 0.39364`) and `rebalance_buffer_5pp_bracket` (`0.0499`/`0.0500` hold, `0.0501` rebalances).
+- **Stage 0 Day 1/20 logged (`v3/shadow/shadow_journal.json`):** `2026-11-19` (`signal_date=2026-11-18`, incomplete `2026-11-20` intraday NYSE bar automatically dropped), `SPY` 40-day RMS vol `17.19%`, target `46.54% SPY / 53.46% SHY`, independent parity against `v3/portfolio_engine.py`: `max_weight_diff = 1.11e-16` (`<= 1e-6`), `status = IN_PROGRESS` (`1/20` clean days).
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-20 | Add | Stage 0 / V3-DEC-15 | Added `v3/shadow/` harness + synthetic injections (`ponytail-review` verified, `27 passed`) and logged Stage 0 Day 1/20 (`2026-11-19`, parity `1.11e-16`) | Owner authorized Stage 0 | None (`v2/`, `SPEC_v3.0.md`, `v3/*.py` untouched) |
+
+
 
