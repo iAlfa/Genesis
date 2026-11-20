@@ -259,3 +259,26 @@ flowchart LR
 |---|---|---|---|---|---|
 | 2026-11-20 | Add | Track D / D6 | Frozen `SPEC_v3.0.md` (`5f6f79384032ddbed64176c23cd726251b29c2272165f951e4576876caee9158`) committed before any `v3/` code or `EFA`/`IWM` inspection | Owner confirmed Q1–Q17 & freeze | Freezes `SPEC_v3.0.md`; `v2` untouched |
 
+## r15 (2026-11-20) Genesis v3 Gate 1A, Gate 1B, and Gate 2 Frozen Multi-ETF Audit Complete (`PASS — DEPLOY TO PAPER TRADING`, Stage 0 First)
+
+- **Gate 1A (`26af220`):** Isolated `v3/` package + `21` 100%-synthetic unit tests (`21 passed in 3.30s`; `v2/tests` `100 passed`; `v2/` untouched). Independent read-only `ponytail-review` audit identified 14 initial findings + 2 follow-up items; all 16 resolved and re-verified (`Verdict: Ship.`).
+- **Gate 1B (`0e4c2bf`):** Frozen 4-ETF dataset locked at `v3/data/MANIFEST.json` (`5b4ceb69057bc983a85b2998cb8c170afa3c527687d24942cb5514849b1713aa`, `6,106` aligned trading days `2002-08-01..2026-11-05`; `SPY`/`SHY` byte-identical to `v2/data/`; `EFA`/`IWM` fetched via `yfinance`; `v3/integrity_metrics.json`: `all_checks_passed = true`, `adj_open max_rel_error = 0.0` across all 4 ETFs).
+- **Gate 2 Single Frozen Run & Independent Read-Only Audit (`GATE 2 AUDIT: PASS`):**
+  - Outputs archived at `v3/results/v3_grid_metrics.json` (`d9f6a7948dae7a9e263a01c14fc45bbef939ebbdc1cf08566dcb7f84db72f518`, strict RFC-8259 JSON verified), `v3/results/v3_baseline_report.md` (`6a8e20226492161dfc70c51aa3ea64d49dbf68b23d445cedb928b456d7eaf8a2`), and append-only `v3/TRIAL_LEDGER.json` (`d58e91638a749da6a5b227871862ac7467e2afa8a9c87b6b77c2ba4ae2fe77e1`, `+27` grid trials logged; `EFA` and `IWM` now permanently burned as OOS).
+  - Independent from-CSV recomputation without importing `v3` matched `v3_grid_metrics.json` to `0.00e+00` error across all 3 ETFs.
+  - **Binding Section 4 Results (`V3-C7: PASS` across all 3 ETFs):**
+    - `SPY` (C1 `<= 18%`): Centre `(8%/40)` Max DD `14.38%`, CAGR `7.16%` vs `4.54%` bench (`-2.61 pp`), Plateau `9/9`, Late-Fill `15.00%` (`-2.43 pp`), 6 bps `14.43%` (`-2.51 pp`), Tripwire `CLEAR` (`0.0767`).
+    - `EFA` (unseen, C1 `<= 20%`): Centre Max DD `18.45%`, CAGR `4.98%` vs `3.80%` bench (`-1.18 pp`), Plateau `9/9`, Late-Fill `18.31%` (`-1.01 pp`), 6 bps `18.53%` (`-1.10 pp`), Tripwire `CLEAR` (`0.0176`).
+    - `IWM` (unseen, C1 `<= 20%`): Centre Max DD `16.91%`, CAGR `4.75%` vs `4.56%` bench (`-0.19 pp`), Plateau `9/9`, Late-Fill `16.72%` (`-0.22 pp`), 6 bps `16.97%` (`-0.13 pp`), Tripwire `CLEAR` (`0.0246`).
+  - **Mandatory Honest Caveats (`V3-D1`–`V3-D5`, confirming `SPEC_v3.0.md` Section 0.2 risk-budgeting framing):**
+    - Zero statistically significant Sharpe lift on any ETF (`JKM p = 0.42–0.81`; `IWM` `ΔSR = -0.0717` vs B&H / `-0.0578` vs Bench). At `1/(T-1)` floor (`M=95`), Excess `DSR = 0.673 / 0.255 / 0.218` and Active `DIR = 0.553 / 0.152 / 0.019`.
+    - GFC (`2002–2009`) was the only sub-period where strategy Excess Sharpe beat the matched benchmark; removing GFC turns `ΔSR` negative on all 3 ETFs (`IWM` `p = 0.064–0.074`).
+    - Worst 24-year drawdown on BOTH unseen OOS ETFs occurred in 2021–2023 (`EFA 18.45%` / `824d`, `IWM 16.91%` / `752d`; `SPY 13.84%`) when `SHY` lost `-5.71%` during a moderate-vol equity bear market (`raw_shy` puts `EFA` at `19.99%`).
+    - Monthly rebalance ablation failed C1 on all 3 ETFs (`18.25% / 22.32% / 25.30%`), proving daily monitoring + 5 pp buffer (`186%–315%` turnover) is load-bearing.
+- **Verdict:** **`DEPLOY TO PAPER TRADING`** (`V3-DEC-15` / `DEC-19` Stage 0 shadow run >= 20 trading days first, then Stage 1 63-day paper orders; strictly NO live capital until Stage 0 + Stage 1 PASS, capital/commission check, and PH broker/UCITS/tax review).
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-20 | Add | Track D / Gate 2 | Gate 1A (`26af220`), Gate 1B (`0e4c2bf`), and single frozen Gate 2 run (`v3/results/`): `GATE 2 AUDIT: PASS` (`DEPLOY TO PAPER TRADING` — Stage 0 first); `EFA`/`IWM` permanently logged in `TRIAL_LEDGER.json` | Owner & Read-Only Gate 2 Auditor | None (frozen `SPEC_v3.0.md` & `v2/` untouched) |
+
+

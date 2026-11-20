@@ -7,7 +7,9 @@
       "strategy": "spy_mean_reversion_bot",
       "commit": "d06091b",
       "date": "2026-11-04",
-      "markets": ["SPY"],
+      "markets": [
+        "SPY"
+      ],
       "sample_window": "2016-01-01..2026-11-03 (hourly SIP)",
       "trial_count_added_to_M": 0,
       "verdict": "FAIL / REJECT",
@@ -18,7 +20,9 @@
       "strategy": "vol_targeting_plus_21d_resetting_kill_switch",
       "commit": "f9ccbcb",
       "date": "2026-11-20",
-      "markets": ["SPY"],
+      "markets": [
+        "SPY"
+      ],
       "sample_window": "2002-08-01..2026-11-05 (daily)",
       "trial_count_added_to_M": 68,
       "breakdown": {
@@ -31,6 +35,39 @@
       "verdict": "FAIL / REJECT",
       "manifest_sha256": "e7a1e8de4a50da5e23c8d0e81399fb9100791f3c1ea4e71acc2c6ba666b5699a",
       "note": "0/27 passed Criterion 1 (Max DD <= 10%). Centre (10%/40/8%) Max DD = 20.39%. Audit showed v2 DSR=0.9994 collapsed to 0.6619 once 1/(T-1) floor and SHY excess returns were applied."
+    },
+    {
+      "generation": "v3",
+      "strategy": "pure_zero_mean_rms_vol_targeting_no_kill_switch",
+      "date": "2026-11-20T17:29:40.015893+00:00",
+      "markets": [
+        "SPY",
+        "EFA",
+        "IWM"
+      ],
+      "sample_window": "2002-08-01..2026-11-05",
+      "trial_count_added_to_M": 27,
+      "breakdown": {
+        "spy_grid": 9,
+        "efa_grid": 9,
+        "iwm_grid": 9
+      },
+      "informational_stress_and_ablation_runs": {
+        "centre_stress_late_fill_and_6bps": 6,
+        "monthly_rebalance_ablation": 3,
+        "crash_spread_10bps": 3,
+        "raw_shy_bound": 3,
+        "spy_v2_demeaned_std_bridge": 1
+      },
+      "verdict": "PASS / DEPLOY TO PAPER TRADING",
+      "per_etf_outcomes": {
+        "SPY": "PASS",
+        "EFA": "PASS",
+        "IWM": "PASS"
+      },
+      "manifest_sha256": "5b4ceb69057bc983a85b2998cb8c170afa3c527687d24942cb5514849b1713aa",
+      "metrics_json_sha256": "d9f6a7948dae7a9e263a01c14fc45bbef939ebbdc1cf08566dcb7f84db72f518",
+      "report_md_sha256": "6a8e20226492161dfc70c51aa3ea64d49dbf68b23d445cedb928b456d7eaf8a2"
     }
   ]
 }
