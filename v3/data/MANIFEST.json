@@ -1,0 +1,123 @@
+{
+  "source_name": "v2 frozen SPY/SHY + Yahoo via yfinance EFA/IWM",
+  "locked_end_date": "2026-11-05",
+  "fetch_timestamp_utc": "2026-11-20T17:27:20.675134+00:00",
+  "yfinance_version": "1.8.0",
+  "v2_manifest_sha256": "e7a1e8de4a50da5e23c8d0e81399fb9100791f3c1ea4e71acc2c6ba666b5699a",
+  "tickers": {
+    "SPY": {
+      "first_date": "1993-01-29",
+      "last_date": "2026-11-05",
+      "row_count": 8501,
+      "raw_file": "spy_daily_raw.csv",
+      "raw_sha256": "093160977ab5fea41c13f8132788635dca32657597003c10715c27e380b40d94",
+      "adj_file": "spy_daily_adj.csv",
+      "adj_sha256": "1677615cea69692646410e1503aea23061dde4952906347a818f8089838710bd",
+      "provenance": "copied_verbatim_from_v2_data"
+    },
+    "SHY": {
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "row_count": 6108,
+      "raw_file": "shy_daily_raw.csv",
+      "raw_sha256": "a23a5b4038981a163259c27b996d8fb05dfcea744e4e4243d8c8acf53595bb4b",
+      "adj_file": "shy_daily_adj.csv",
+      "adj_sha256": "ae521e42ef054f462abe22cbdc5c8534551d0db16dc8cede61fa40da12804ab0",
+      "provenance": "copied_verbatim_from_v2_data"
+    },
+    "EFA": {
+      "first_date": "2001-08-27",
+      "last_date": "2026-11-05",
+      "row_count": 6336,
+      "raw_file": "efa_daily_raw.csv",
+      "raw_sha256": "6d22fe1c6c4887543db619f9748cf4239aae7f62a8547a0503b1fbb1d5ed699e",
+      "adj_file": "efa_daily_adj.csv",
+      "adj_sha256": "1e7083ed015f622fccaefbb2e88ef4cf66433d11764c82ef822b75d37979792b",
+      "provenance": "Yahoo via yfinance"
+    },
+    "IWM": {
+      "first_date": "2000-05-26",
+      "last_date": "2026-11-05",
+      "row_count": 6651,
+      "raw_file": "iwm_daily_raw.csv",
+      "raw_sha256": "98dd8580f5e943ccb5fabe582cc71544ed4790355d365381b74431396a1ba353",
+      "adj_file": "iwm_daily_adj.csv",
+      "adj_sha256": "c2906e2af08ecae498bd113f3d2948d26a92f2b7df2208b5742d91a1e99370e4",
+      "provenance": "Yahoo via yfinance"
+    }
+  },
+  "files": {
+    "spy_daily_raw.csv": {
+      "ticker": "SPY",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 8501,
+      "first_date": "1993-01-29",
+      "last_date": "2026-11-05",
+      "sha256": "093160977ab5fea41c13f8132788635dca32657597003c10715c27e380b40d94",
+      "dividends_sum": 113.375,
+      "stock_splits_sum": 0.0
+    },
+    "spy_daily_adj.csv": {
+      "ticker": "SPY",
+      "series_type": "total_return_adjusted",
+      "row_count": 8501,
+      "first_date": "1993-01-29",
+      "last_date": "2026-11-05",
+      "sha256": "1677615cea69692646410e1503aea23061dde4952906347a818f8089838710bd"
+    },
+    "shy_daily_raw.csv": {
+      "ticker": "SHY",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "sha256": "a23a5b4038981a163259c27b996d8fb05dfcea744e4e4243d8c8acf53595bb4b",
+      "dividends_sum": 38.34,
+      "stock_splits_sum": 0.0
+    },
+    "shy_daily_adj.csv": {
+      "ticker": "SHY",
+      "series_type": "total_return_adjusted",
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "sha256": "ae521e42ef054f462abe22cbdc5c8534551d0db16dc8cede61fa40da12804ab0"
+    },
+    "efa_daily_raw.csv": {
+      "ticker": "EFA",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 6336,
+      "first_date": "2001-08-27",
+      "last_date": "2026-11-05",
+      "sha256": "6d22fe1c6c4887543db619f9748cf4239aae7f62a8547a0503b1fbb1d5ed699e",
+      "dividends_sum": 43.805333,
+      "stock_splits_sum": 3.0
+    },
+    "efa_daily_adj.csv": {
+      "ticker": "EFA",
+      "series_type": "total_return_adjusted",
+      "row_count": 6336,
+      "first_date": "2001-08-27",
+      "last_date": "2026-11-05",
+      "sha256": "1e7083ed015f622fccaefbb2e88ef4cf66433d11764c82ef822b75d37979792b"
+    },
+    "iwm_daily_raw.csv": {
+      "ticker": "IWM",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 6651,
+      "first_date": "2000-05-26",
+      "last_date": "2026-11-05",
+      "sha256": "98dd8580f5e943ccb5fabe582cc71544ed4790355d365381b74431396a1ba353",
+      "dividends_sum": 39.102000000000004,
+      "stock_splits_sum": 2.0
+    },
+    "iwm_daily_adj.csv": {
+      "ticker": "IWM",
+      "series_type": "total_return_adjusted",
+      "row_count": 6651,
+      "first_date": "2000-05-26",
+      "last_date": "2026-11-05",
+      "sha256": "c2906e2af08ecae498bd113f3d2948d26a92f2b7df2208b5742d91a1e99370e4"
+    }
+  }
+}
