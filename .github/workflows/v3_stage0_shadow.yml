@@ -1,0 +1,64 @@
+name: Genesis v3 Stage 0 Shadow Run (Zero Orders)
+
+on:
+  schedule:
+    # 22:30 UTC Mon-Fri = 5:30 PM EST / 6:30 PM EDT (safely after 4:00 PM ET NYSE close)
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      trade_date:
+        description: "Optional YYYY-MM-DD completed session to log (leave blank for latest)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: genesis-v3-stage0-shadow
+  cancel-in-progress: false
+
+jobs:
+  stage0-shadow-step:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: v3/requirements.txt
+
+      - name: Install pinned v3 dependencies
+        run: python -m pip install -r v3/requirements.txt
+
+      - name: Verify v3 synthetic test suite & Stage 0 injections
+        run: python -B -m pytest -q -p no:cacheprovider v3/tests
+
+      - name: Run daily Stage 0 shadow step & engine parity check
+        env:
+          TRADE_DATE: ${{ github.event.inputs.trade_date }}
+        run: |
+          if [ -n "$TRADE_DATE" ]; then
+            python -B -m v3.shadow.runner --step-live --skip-if-already-logged --trade-date "$TRADE_DATE"
+          else
+            python -B -m v3.shadow.runner --step-live --skip-if-already-logged
+          fi
+
+      - name: Commit and push updated Stage 0 shadow journal
+        run: |
+          if git diff --quiet v3/shadow/shadow_journal.json; then
+            echo "No changes to v3/shadow/shadow_journal.json (holiday or already logged)."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          LAST_DATE=$(python -c "import json; d=json.load(open('v3/shadow/shadow_journal.json')); print(d['state']['last_date'])")
+          DAYS=$(python -c "import json; d=json.load(open('v3/shadow/shadow_journal.json')); print(d['clean_day_count'])")
+          STATUS=$(python -c "import json; d=json.load(open('v3/shadow/shadow_journal.json')); print(d['status'])")
+          git add v3/shadow/shadow_journal.json
+          git commit -m "v3 Stage 0 shadow log: ${LAST_DATE} (${DAYS}/20, ${STATUS})"
+          git push

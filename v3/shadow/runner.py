@@ -312,6 +312,7 @@ def run_stage0_step(
     trade_date: str | None = None,
     ticker: str = "SPY",
     run_injections_if_missing: bool = False,
+    skip_if_already_logged: bool = False,
 ) -> dict[str, Any]:
     """Execute one Stage 0 shadow trading day and verify <= 1e-6 parity against `v3/portfolio_engine.py`."""
     journal = load_or_init_journal(journal_path, ticker=ticker)
@@ -341,6 +342,8 @@ def run_stage0_step(
     prior_state = ShadowState.from_dict(journal["state"]) if journal["state"] is not None else None
     if prior_state is not None:
         if target_date == prior_state.last_date:
+            if skip_if_already_logged:
+                return journal
             raise ValueError(f"trade_date '{target_date}' was already logged in this Stage 0 streak")
         if target_date < prior_state.last_date:
             raise ValueError(
@@ -438,6 +441,11 @@ def main(argv: list[str] | None = None) -> None:
         "--trade-date", type=str, default=None, help="Optional YYYY-MM-DD completed session to log"
     )
     parser.add_argument(
+        "--skip-if-already-logged",
+        action="store_true",
+        help="Exit 0 cleanly if the latest completed NYSE session is already logged (for holidays/cron)",
+    )
+    parser.add_argument(
         "--reset-after-fix", type=str, default=None, help="Archive halted streak with root-cause note"
     )
     args = parser.parse_args(argv)
@@ -447,6 +455,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("Provide at least one action: --run-injections, --step-live, or --reset-after-fix")
     if args.trade_date is not None and not args.step_live:
         parser.error("--trade-date requires --step-live")
+    if args.skip_if_already_logged and not args.step_live:
+        parser.error("--skip-if-already-logged requires --step-live")
     if has_reset and (args.run_injections or args.step_live):
         parser.error("--reset-after-fix cannot be combined with --run-injections or --step-live")
 
@@ -463,6 +473,11 @@ def main(argv: list[str] | None = None) -> None:
             raise SystemExit(1)
 
     if args.step_live:
+        prior_days = (
+            int(load_or_init_journal(args.journal, ticker=args.ticker)["clean_day_count"])
+            if args.journal.exists()
+            else 0
+        )
         eq_df = fetch_latest_completed_adj_bars(args.ticker)
         shy_df = fetch_latest_completed_adj_bars("SHY")
         j = run_stage0_step(
@@ -472,7 +487,14 @@ def main(argv: list[str] | None = None) -> None:
             trade_date=args.trade_date,
             ticker=args.ticker,
             run_injections_if_missing=True,
+            skip_if_already_logged=args.skip_if_already_logged,
         )
+        if args.skip_if_already_logged and int(j["clean_day_count"]) == prior_days and j["status"] != "HALTED_MISMATCH":
+            print(
+                f"No new completed NYSE session (latest='{j['state']['last_date']}' already logged; "
+                f"status={j['status']}, clean_days={j['clean_day_count']}/{STAGE0_REQUIRED_DAYS})."
+            )
+            return
         p = j["last_parity_check"]
         inj_passed = bool(
             j["synthetic_injections"] is not None

@@ -269,5 +269,29 @@ def test_finding5_and_6_intraday_nan_bar_utc_holiday_and_cli_validation(tmp_path
         shadow_cli_main(["--journal", str(tmp_path / "j.json"), "--trade-date", "2026-11-20"])
     with pytest.raises(SystemExit):
         shadow_cli_main(["--journal", str(tmp_path / "j.json"), "--reset-after-fix", "note", "--step-live"])
+    with pytest.raises(SystemExit):
+        shadow_cli_main(["--journal", str(tmp_path / "j.json"), "--skip-if-already-logged"])
     with pytest.raises(ValueError, match="non-empty"):
         shadow_cli_main(["--journal", str(tmp_path / "j.json"), "--reset-after-fix", ""])
+
+
+def test_skip_if_already_logged_is_holiday_safe_noop(tmp_path: Path) -> None:
+    rng = np.random.default_rng(31)
+    eq_df = make_synthetic_ohlc(rng.normal(0.0004, 0.01, 50), start_date="2026-01-02")
+    shy_df = make_synthetic_ohlc(np.full(50, 0.0001), start_date="2026-01-02", initial_close=82.0)
+    d = str(eq_df["date"].iloc[45])
+
+    journal_path = tmp_path / "shadow_journal.json"
+    j1 = run_stage0_step(journal_path, eq_df.iloc[:46], shy_df.iloc[:46], trade_date=d)
+    before_text = journal_path.read_text(encoding="utf-8")
+
+    # Holiday / duplicate cron run with skip_if_already_logged=True returns cleanly without writing
+    j2 = run_stage0_step(
+        journal_path,
+        eq_df.iloc[:46],
+        shy_df.iloc[:46],
+        trade_date=d,
+        skip_if_already_logged=True,
+    )
+    assert j2["clean_day_count"] == j1["clean_day_count"] == 1
+    assert journal_path.read_text(encoding="utf-8") == before_text
