@@ -345,3 +345,27 @@ flowchart LR
 |---|---|---|---|---|---|
 | 2026-11-29 | Add | Track D / Track F / `SPEC_v6.0.md` | Frozen `SPEC_v6.0.md` (`3f837d72070a510196027f4d230e9672104283c0834dcd9144eaa08ddd9f9a15`) on `v6-design` prior to any `v6/` implementation or market data lock | Owner `approve` on Path A | Freezes `SPEC_v6.0.md`; `v2/`, `v3/`, `main` untouched |
 
+## r22 (2026-11-29) Genesis v6 Gate 1A, Gate 1B, and Single-Shot Gate 2 Audit Complete (`FAIL — REJECT`, `M = 132`)
+
+- **Gate 1A (`0b68ed4`):** Self-contained `v6/` package (`zero` runtime imports from `v2/`–`v5/`/`data_foundation/`) + `28` 100%-synthetic unit & Hypothesis property-based tests (`28 passed`; `v3/tests` `28 passed` untouched), `ruff check v6/` 100% clean, `8/8` isolated mutations killed, `supply-chain-risk-auditor` (`0/33` known advisories/yanked/archived; unused `pandas-market-calendars` removed -> `32` exact pins), `vibe-security` / `insecure-defaults` clean (`TIINGO_API_KEY` fail-closed via GitHub Secrets), and independent read-only `ponytail-review` + `code-review-and-quality` audit catching `7` findings (most notably fail-open `MAX_ITER_REACHED` under discrete `daily_center_buffer` jumps, manifest omission & `NaN` parity guards, pre-write `TRIAL_LEDGER.json` `M=122` check, and `fetch_data.py` guards/tests) — all `7` fixed & re-verified (`Verdict: Ship.`).
+- **Gate 1B (`5d3bda8` via GitHub Actions `46303362817` ✓):** Locked `18` CSVs & `2` metadata JSONs under `v6/data/MANIFEST.json` (`332bc92e45627558b0bd11a1919b62b3c3017b8a40cdade32bd35af1336fc178`): `4,907` XNYS `MAIN` rows (`2007-05-30..2026-11-27`), `4,867` XNYS `OOS_INTL` rows (`VEA/TIP/IAU`, `2007-07-26..2026-11-27`), `1,633` `SGOV` rows, `1,962` USD LSE `UCITS_MIRROR` rows (`CSPX.L/CBU0.L/IGLN.L/IB01.L`, **`0/4` dividends — 100% USD Accumulating verified**), `1962–2007` FRED/Ken French series, and frozen `v3` SHA-256 reference copies. Tiingo-vs-Yahoo parity cleared `P99 <= 5 bps` across all `9` US ETFs (`0.05–3.24 bps` P99). Offline `v6/integrity_metrics.json`: `all_checks_passed = true`.
+- **Gate 2 Single-Shot Frozen Run & Independent Pure-Stdlib Audit (`GATE 2 AUDIT: VERIFIED`, `98/98` metrics matched, max diff `8.882e-14`):**
+  - Artifacts archived at `v6/results/v6_grid_metrics.json` (`8acfc303b5ef252b758da53e684e780d64324dc881ef677632a687050a705d50`), `v6/results/v6_baseline_report.md` (`24fbab73c232d6cbb230461231300d7af3b47c6c1d78d1788e0a4ab139265617`), and append-only `v6/TRIAL_LEDGER.json` (`M = 122 + 10 = 132`; `VEA/TIP/IAU` now permanently logged as spent OOS).
+  - **Binding Gate 2 Scorecard (`SPEC_v6.0.md` Section 3):**
+    - `C5` (`PASS`): 45-yr Pre-ETF OOS (`1962–2007`) cut Max DD **`23.12%` vs `32.54%`** static (`-9.42 pp`), Excess SR `0.322 > 0`.
+    - `Tripwire` (`PASS`): All 4 series (`main_own`, `main_static`, `oos_own`, `oos_static`) `CLEAR`.
+    - **`C1` (`FAIL`):** Centre `(8% / max(15d, 45d))` GFC Max DD = **`15.54%`** (`> 15.00%`; improved `-1.12 pp` vs `v5`'s `16.66%`, still `0.54 pp` above cap).
+    - **`C2a` / `C2b` (`FAIL`):** Centre beat matched benchmark on return (`-0.95 pp`, `6.90%` vs `5.96%`), but `daily_center_buffer` created a `0.78 pp` discrete jump in benchmark GFC DD at `α* ≈ 0.5829` (`15.26%` -> `16.05%`), triggering fail-closed `MAX_ITER_REACHED` (`bracket_ok=False`) on 4/9 cells (`5/9` plateau vs `>= 7/9`).
+    - **`C3` (`FAIL`):** Events/yr **`10.99/yr`** (`<= 15.0/yr` PASS, `5.81×` fewer than `daily_ntz_edge` `63.83/yr`), BUT resetting all 4 sleeves on spiky `max(15d, 45d)` swings pushed two-way turnover to **`308.69%/yr`** (`> 200%/yr` FAIL).
+    - **`C4a` / `C4b` (`FAIL`):** Late-fill (`T+2`) Max DD **`16.13%`** (`> 16.0%`), doubled-cost (`6 bps`) `15.61%` (both also carry `bracket_ok=False`).
+    - **`C6` (`FAIL`, untouched `OOS_INTL` `50% VEA / 30% TIP / 20% IAU + BIL`):** Max DD **`18.93%`** (`> 18.0%`, vs `35.01%` unmasked static), CAGR **`3.53%` vs `3.86%`** DD-matched static (`α*=0.5278`, **`+0.33 pp` underperformance**, Excess SR `0.325` vs `0.416`, JKM `ΔSR = -0.091`) — proving fast `max(15d, 45d)` center-rebalancing (`322.6%/yr` turnover) whipsaws in choppy international equities.
+  - **Durable Engineering Wins Carried Forward:**
+    - `100% USD Accumulating LSE UCITS Mirror` (`50% CSPX.L / 30% CBU0.L / 20% IGLN.L + IB01.L`, `2019–2026`): `0` dividends across all 4 funds, CAGR **`8.49%`** vs US **`8.44%`** (`+0.05 pp` parity), IBKR LSE UCITS total drag reduced to **`1.040%/yr` at `$10k` / `0.541%/yr` at `$25k` / `0.378%/yr` at `$60k`**.
+    - Existing passing `v3 SPY (8%/40d)` (Stage 0 active on `main`) remains the ONLY Gate 2 PASS in Genesis (`14.38%` Max DD over `2007–2026` overlap vs `v6`'s `15.54%`).
+- **Verdict:** **`FAIL — REJECT`** (no post-hoc retuning of `v6`; `main` & active `v3` Stage 0 harness untouched).
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-29 | Add | Track D / Gate 2 | Gate 1A (`0b68ed4`), Gate 1B (`5d3bda8`, CI `46303362817`), and single-shot Gate 2 (`v6/results/`): `GATE 2 AUDIT: VERIFIED` (`FAIL — REJECT`; `M = 132` locked) | Independent Gate 1A & Pure-Stdlib Gate 2 Auditors | None (frozen `SPEC_v6.0.md` closed; `v2/`–`v5/` & `main` untouched) |
+
+
