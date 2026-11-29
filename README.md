@@ -1,158 +1,116 @@
-# Personal Alpaca (Alpaca Paper Trading)
+# Genesis
 
-A production-grade, fault-tolerant, cash-only algorithmic trading system engineered in Python 3.11+ using the official `alpaca-py` SDK (`alpaca.trading` and `alpaca.data`).
+> Educational quantitative strategy research and backtesting repository. Not financial advice. A backtest is historical evidence, not proof of future performance.
+
+Genesis tracks an iterative, pre-registered quantitative strategy research pipeline across three generations (`v1` -> `v2` -> `v3`), with frozen specifications, SHA-256 dataset manifests, append-only trial accounting (`v3/TRIAL_LEDGER.json`), automated synthetic test suites, and a zero-order GitHub Actions Stage 0 shadow runner for `v3`.
 
 ---
 
-## 1. System Architecture
+## Current Status Summary
+
+| Generation | Directory | Strategy | Validation Verdict | Deployment State |
+| :--- | :--- | :--- | :--- | :--- |
+| **v3 (Active)** | `v3/` | Daily long-only unlevered zero-mean RMS volatility targeting (`SPY`/`EFA`/`IWM` + `SHY` cash sleeve, no kill switch, centre `8%` target vol / `40`-day window) | **PASS** across `SPY`, `EFA`, `IWM` (`2002-08-01` to `2026-11-05`, `6,106` trading days) | **Stage 0 Shadow Run (Zero Orders) IN PROGRESS** via GitHub Actions (`6/20` clean days as of `2026-11-27`) |
+| **v2 (Frozen Archive)** | `v2/` | Daily `SPY` + `SHY` volatility targeting with a 21-day resetting drawdown kill switch (`27`-variant grid) | **FAIL / REJECT** (`0/27` passed `Max DD <= 10%`; centre `10%/40/8%` hit `20.39%` DD due to stacked resets) | Closed (frozen negative baseline; never deployed) |
+| **v1 (Archived)** | `spy_mean_reversion_bot/` | Hourly long-only `SPY` mean-reversion bot (RSI, Z-score, IBS, 200-bar SMA regime filter) + Alpaca paper client (`paper=True` lock) | **FAIL** (`2016-02-24` to `2024-11-01`, `bar_close_market`: `-4.61%` return, PF `0.94`, Sharpe `-0.12`, Max DD `17.40%` at `3 bps`) | Archived (failed walk-forward validation; `spy_mean_reversion_bot_backup/` preserves pre-fix snapshot) |
+
+---
+
+## Repository Layout
 
 ```text
-spy_mean_reversion_bot/
-├── .env.example                 # Template for environment variables (NO real keys)
-├── .gitignore                   # Ignore .env, *.log, state/, __pycache__/
-├── requirements.txt             # Pinned dependencies: alpaca-py, pandas, numpy, python-dotenv, pytest, requests
-├── README.md                    # Setup, verification, and operational runbook
-├── config/
-│   ├── __init__.py
-│   └── settings.py              # Validated configuration loader & immutable dataclasses
-├── core/
-│   ├── __init__.py
-│   ├── data_feed.py             # Historical & latest bar ingestion with IEX feed fallback
-│   ├── indicators.py            # Vectorized Wilder's RSI, ATR, Z-Score, IBS, and Regime Filter
-│   ├── strategy.py              # Statistical Mean-Reversion signal engine
-│   ├── risk_engine.py           # Position sizing, ATR dynamic stops, Time Stop, and Circuit Breakers
-│   ├── execution.py             # Idempotent order routing, limit-collar slippage control
-│   └── state_manager.py         # Atomic JSON state persistence & CSV trade ledger
-├── utils/
-│   ├── __init__.py
-│   ├── logger.py                # Rotating file logger + console handler
-│   ├── retry.py                 # Exponential backoff decorator for network resilience
-│   └── notifier.py              # Webhook alert dispatcher (Discord / Telegram)
-├── backtest/
-│   ├── __init__.py
-│   └── walk_forward.py          # Out-of-sample backtester modeling spread & slippage
-├── tests/
-│   ├── __init__.py
-│   ├── test_indicators.py       # Deterministic math verification for RSI, ATR, Z-score, IBS
-│   └── test_risk_engine.py      # Kill-switch, daily drawdown, time-stop, and position size tests
-└── main.py                      # Main event loop, graceful SIGINT/SIGTERM shutdown
+Genesis/
+├── README.md                          # Repository overview (this file)
+├── ROADMAP.md                         # Append-only track ledger, audit log, and revision history (r2–r16)
+├── SPEC_v3.0.md                       # Frozen Genesis v3.0 specification (locked prior to v3 code & EFA/IWM data)
+├── SPEC_v2.1_DECISIONS.md             # Append-only decision record for frozen v2 (DEC-1 through DEC-19)
+├── phase2_design_plan_argon.txt       # Pre-code v2 design plan copy
+├── handover_Nov20_session4_v3.md      # v2 -> v3 transition handover
+├── .github/workflows/
+│   └── v3_stage0_shadow.yml           # Daily Mon–Fri 22:30 UTC zero-order Stage 0 shadow workflow
+├── v3/                                # Active isolated v3 package
+│   ├── data/                          # Frozen SPY/SHY/EFA/IWM daily CSVs + SHA-256 MANIFEST.json
+│   ├── results/                       # Single frozen Gate 2 report & metrics JSON
+│   ├── shadow/                        # Stage 0 zero-order shadow runner, synthetic injections & shadow_journal.json
+│   ├── tests/                         # 28 synthetic unit & Stage 0 tests
+│   ├── TRIAL_LEDGER.json              # Append-only cumulative trial ledger (v1/v2/v3)
+│   └── *.py                           # Loader, RMS vol signal, engine, benchmark, metrics, episodes, scorer, diagnostics, runner
+├── v2/                                # Frozen v2 archive (untouched after Track B close-out)
+│   ├── data/                          # Frozen SPY/SHY daily CSVs + MANIFEST.json
+│   ├── results/                       # Frozen 27-variant FAIL report & metrics JSON
+│   ├── tests/                         # 100 unit, data integrity & parity tests
+│   └── *.py                           # Engine, kill switch, parity check, benchmark, scorer, diagnostics, runner
+├── spy_mean_reversion_bot/            # Archived v1 hourly SPY bot + walk-forward validator (39 tests)
+└── spy_mean_reversion_bot_backup/     # Archived pre-fix v1 snapshot
 ```
 
 ---
 
-## 2. Hard Security Guardrails & Cash-Only Constraints
+## Genesis v3: Scope, Results & Honest Caveats
 
-1. **Stage 1 Paper Validation Lock**:
-   - `TradingClient` is initialized strictly with `paper=True`.
-   - `APCA_PAPER_MODE.lower() == "true"` is explicitly asserted at startup. If set to anything else, the system raises a `RuntimeError` and terminates immediately.
-2. **Cash-Only Spot Rules**:
-   - Trading asset: `SPY` (S&P 500 ETF).
-   - Margin, short selling, options, and borrowing are strictly prohibited.
-   - Purchasing power is calculated strictly as `min(account.cash, account.non_marginable_buying_power)`.
-   - Sell orders are capped by the exact quantity held to prevent naked shorts.
+Full pre-registered rules are locked in `SPEC_v3.0.md`.
 
----
+### Core Mechanics
+- **Thesis (`V3-DEC-17`):** Risk-budgeting and drawdown-control sleeve (not a claim of guaranteed standalone Sharpe superiority over 100% buy-and-hold).
+- **Signal (`v3/vol_signal.py`):** Trailing $N$-day zero-mean RMS realized volatility (`sqrt(mean(r^2)) * sqrt(252)`), unlevered long-only weight `w_t = min(1.0, target_vol / rms_vol_t)`, remainder in `SHY`.
+- **Execution Accounting (`v3/portfolio_engine.py`):** Signal at close $t$, trade at open $t+1$ (`t+2` in late-fill stress), two-step overnight/intraday accounting, `5 pp` rebalance buffer (`> 0.05 + 1e-12`), `3 bps`/side transaction costs on both ETFs (`6 bps`/side in doubled-cost stress; `10 bps`/side informational crash-spread diagnostic).
+- **Pre-Designated Shippable Variant (`V3-DEC-6` Reading A):** Centre `target_vol = 8%`, `N = 40` (evaluated alongside a `3x3` plateau grid of `{6%, 8%, 10%} x {20, 40, 60}`).
 
-## 3. Mathematical Models & Indicators
+### Frozen Gate 2 Results (`2002-08-01` to `2026-11-05`, `6,106` Trading Days)
 
-- **Wilder's RSI (14-period)**: Exact recursive exponential smoothing:
+Archived in `v3/results/v3_baseline_report.md` and `v3/results/v3_grid_metrics.json`:
 
-$$\text{AvgGain}_t = \frac{\text{AvgGain}_{t-1} \times 13 + \text{Gain}_t}{14}, \quad \text{AvgLoss}_t = \frac{\text{AvgLoss}_{t-1} \times 13 + \text{Loss}_t}{14}$$
+| ETF | Role | Centre CAGR | Matched Bench CAGR | CAGR Gap | Centre Max DD (Limit) | Plateau (`<= 1.00 pp`) | Late-Fill (`t+2`) Max DD | `6 bps` Max DD | Verdict |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **SPY** | Seen in-sample | `7.16%` | `4.54%` | `-2.61 pp` | `14.38%` (`<= 18%`) | `9/9` | `15.00%` | `14.43%` | **PASS** |
+| **EFA** | Unseen OOS (now burned) | `4.98%` | `3.80%` | `-1.18 pp` | `18.45%` (`<= 20%`) | `9/9` | `18.31%` | `18.53%` | **PASS** |
+| **IWM** | Unseen OOS (now burned) | `4.75%` | `4.56%` | `-0.19 pp` | `16.91%` (`<= 20%`) | `9/9` | `16.72%` | `16.97%` | **PASS** |
 
-- **Average True Range (14-period)**: Wilder's smoothed True Range measuring dollar volatility.
+### Disclosed Limitations & Diagnostics (`V3-D1`–`V3-D5`)
+- **No statistically significant Sharpe lift:** Jobson–Korkie–Memmel two-sided `ΔSR` tests are insignificant on all three ETFs (`p = 0.42–0.81`); on `IWM`, strategy Excess Sharpe trailed both Buy-and-Hold (`-0.0717`) and the matched benchmark (`-0.0578`).
+- **Crisis concentration:** `2002–2009` (GFC) was the only sub-period where strategy Excess Sharpe beat the matched benchmark; removing the GFC turns `ΔSR` negative on all three ETFs.
+- **Cash-sleeve duration risk (`SHY`):** Worst 24-year drawdowns on both unseen ETFs occurred in `2021–2023` (`EFA 18.45%`, `IWM 16.91%`) when `SHY` lost `-5.71%` during a rate-hike cycle.
+- **Cumulative multiple testing (`v3/TRIAL_LEDGER.json`):** `v2` (`68` trials) + `v3` (`27` base trials across 3 ETFs) = `95` logged trials. Under the `1/(T-1)` variance floor (`M = 95`), Excess DSR is `0.673` (`SPY`), `0.255` (`EFA`), `0.218` (`IWM`). `EFA` and `IWM` are permanently burned as OOS data.
+- **Unmodeled real-world factors:** Dividend withholding taxes, PHP/USD FX conversion, share-lot rounding, and variable crisis bid-ask spreads are not modeled in the historical simulator.
 
-- **Rolling Z-Score (20-period)**:
-
-$$Z_t = \frac{C_t - \mu_{20}}{\sigma_{20}}$$
-
-- **Internal Bar Strength (IBS)**:
-
-$$\text{IBS}_t = \frac{C_t - L_t}{H_t - L_t} \quad (\text{if } H_t = L_t \implies 0.5)$$
-
-- **Macro Regime Filter**:
-
-$$C_t \ge 0.98 \times \text{SMA}_{200} \quad \text{and} \quad \frac{\text{ATR}_{14}}{C_t} \le 0.015$$
-
-### Deterministic Signal Hierarchy
-
-1. **Priority 1 — Stop-Loss Exit (When Long)**:
-   - Dynamic Volatility Stop: `entry_price - (4.0 * entry_ATR_14)`
-   - Hard Catastrophe Floor: `entry_price * 0.98` (max 2% drop)
-   - Active Stop Price: `max(Dynamic Stop, Catastrophe Floor)`
-   - Exit Condition: `current_price <= Active Stop Price`
-2. **Priority 2 — Time-Based Decay Stop (When Long)**:
-   - Exit Condition: `bars_held >= 35` (5 full trading days of 7 hourly bars)
-3. **Priority 3 — Mean-Reversion Profit Exit (When Long)**:
-   - Exit Condition: `current_price >= entry_price + (1.5 * entry_ATR_14)` AND (`RSI_14 >= 55.0` OR `Z_20 >= 0.5`)
-4. **Priority 4 — Long Entry Signal (When Flat)**:
-   - Entry Condition: `RSI_14 < 38.0` AND `Z_20 < -1.15` AND `IBS <= 0.30` AND `close >= 0.98 * SMA_200` AND `Regime Filter is True`
+### Promotion Pipeline (`V3-DEC-15` / `DEC-19`)
+1. **Stage 0 — Shadow Run (`>= 20` trading days, zero orders) [ACTIVE]:** Runs daily via `.github/workflows/v3_stage0_shadow.yml`, checking live decision weights against an independent `v3/portfolio_engine.py` recompute (`<= 1e-6` parity gate) plus synthetic vol-spike and 5 pp buffer injections. Any mismatch resets the 20-day counter.
+2. **Stage 1 — Paper Orders (`3 months` / `63` trading days) [NOT BUILT YET]:** Blocked until Stage 0 completes `20/20` clean days. Gates: zero missed sessions, zero unhandled errors, mean fill cost `<= 3 bps`/side, stop if 20-fill rolling mean `> 6 bps`/side.
+3. **Live Capital [NOT BUILT / BLOCKED]:** Blocked until Stage 0 `PASS`, Stage 1 `PASS`, broker/UCITS/tax structuring check, and explicit owner sign-off.
 
 ---
 
-## 4. Risk Engine & Kill Switches
+## Running Automated Tests
 
-- **Volatility Sizing**:
+All tests use `pytest` and run offline against synthetic fixtures (plus frozen manifest checks in `v2/tests/`).
 
-$$\text{Max Risk} = \text{Account Equity} \times 0.01$$
-
-$$\text{Risk Per Share} = P_{\text{entry}} - P_{\text{stop}}$$
-
-$$\text{Shares} = \min\left(\frac{\text{Max Risk}}{\text{Risk Per Share}}, \frac{0.95 \times \text{Available Cash}}{P_{\text{entry}}}\right)$$
-
-Shares are rounded down to 4 decimal places (`floor(shares * 10000) / 10000.0`).
-
-- **Daily Loss Circuit Breaker (3.0% Intraday)**:
-  - If `(last_equity - current_equity) / last_equity >= 0.03`: cancels orders, liquidates positions, and locks trading for the rest of the day.
-
-- **Total Drawdown Kill Switch (10.0% High-Water Mark)**:
-  - If `(peak_equity - current_equity) / peak_equity >= 0.10`: sets `"kill_switch_engaged": true` in `state/bot_state.json`, liquidates positions, sends alert, and exits with code 1.
-  - Startup check refuses to run while `kill_switch_engaged` is active.
-
----
-
-## 5. Quickstart & Installation
-
-### Step 1: Environment Setup
-
+### v3 Suite (`28` tests — synthetic engine, metrics, scorer, diagnostics, and Stage 0 shadow harness)
 ```bash
-cd /Users/jimmjaudian/.gemini/antigravity/scratch/spy_mean_reversion_bot
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r v3/requirements.txt
+python -B -m pytest -q -p no:cacheprovider v3/tests
 ```
 
-### Step 2: Configure Credentials
-
-Copy `.env.example` to `.env` and fill in your Alpaca Paper Trading keys:
-
+### v2 Suite (`100` tests — frozen data integrity, adjusted-open check, parity mocks, engine, kill switch, scorer, diagnostics)
 ```bash
-cp .env.example .env
+pip install -r v2/requirements.txt
+python -B -m pytest -q v2/tests
 ```
 
-Edit `.env`:
-```ini
-APCA_API_KEY_ID=PK********************
-APCA_API_SECRET_KEY=****************************************
-APCA_PAPER_MODE=true
-ALERT_WEBHOOK_URL=[https://discord.com/api/webhooks/](https://discord.com/api/webhooks/)...
-```
-
-### Step 3: Run the Verification Test Suite
-
+### v1 Suite (`39` tests — indicators, risk engine, walk-forward backtest engine)
 ```bash
-pytest tests/ -v
+pip install -r spy_mean_reversion_bot/requirements.txt
+PYTHONPATH=spy_mean_reversion_bot python -B -m pytest -q spy_mean_reversion_bot/tests
 ```
+*(Note: v1's Alpaca execution client in `spy_mean_reversion_bot/core/execution.py` and `main.py` are not covered by automated unit tests.)*
 
-### Step 4: Run the Walk-Forward Backtester
+---
 
-```bash
-python3 -m backtest.walk_forward
-```
+## Governance & Reference Documents
 
-### Step 5: Start the Bot
-
-```bash
-python3 main.py
-```
-
-To stop gracefully, send `Ctrl+C` (SIGINT) or `kill <pid>` (SIGTERM).
+- `ROADMAP.md` — Track status, SHA-256 provenance records, audit findings, and revision log (`r2`–`r16`).
+- `SPEC_v3.0.md` — Frozen v3 specification (`V3-DEC-1`–`V3-DEC-17`, Gate 2 criteria, diagnostics, and paper-trading stages).
+- `SPEC_v2.1_DECISIONS.md` — Frozen v2 decision record (`DEC-1`–`DEC-19`).
+- `v3/TRIAL_LEDGER.json` — Append-only cumulative trial counter across `v1`, `v2`, and `v3`.
+- `v3/shadow/shadow_journal.json` — Live Stage 0 shadow-run state and daily parity records.
