@@ -292,5 +292,21 @@ flowchart LR
 |---|---|---|---|---|---|
 | 2026-11-20 | Add | Stage 0 / V3-DEC-15 | Added `v3/shadow/` harness + synthetic injections (`ponytail-review` verified, `27 passed`) and logged Stage 0 Day 1/20 (`2026-11-19`, parity `1.11e-16`) | Owner authorized Stage 0 | None (`v2/`, `SPEC_v3.0.md`, `v3/*.py` untouched) |
 
+## r17–r18 (2026-11-29) Genesis v4 Closed (`FAIL — REJECT`, `M = 113`) & Path 1 Dual-Vendor / Library Synthesis
+
+- On branch `v4-design` (`de806ce`), `SPEC_v4.0.md` (`5f074fef96c8a0bab2b6fad74f35d8300b901e1f6bb98df8f90d4b2b97b60ba0`) completed Gate 1A (`33/33` tests, `ponytail-review` verified, `supply-chain-risk-auditor` `0/32`), Gate 1B (`v4/data/MANIFEST.json`), and single-shot Gate 2 (`GATE 2 AUDIT: VERIFIED <= 4.441e-14`): **Global Verdict `FAIL — REJECT` (Do Not Ship)**. Primary `TLT/GLD/DBC + BIL` hit `21.95%` Max DD (`> 18%`) during `2011–2017` ZIRP sideways whipsaw (`5.71 pp` timing dispersion), confirming binary 3-asset trend + uninvestable `DBC` PTP must be retired. Cumulative trial ledger updated to `M = 113`.
+- Completed full page-by-page analysis (`18/18` Drive library docs = `868` pages/sections, `472,000` words: 16 academic/TAA papers + both Carver books), empirical Track F `$200 -> $100k` broker/tax cross-check (`Alpaca` fractional `$0`-comm Stage 1 vs `IBKR LSE UCITS` `$15k–$25k` crossover / mandatory `<$60k`), and live Path 1 setup on `path1-data-foundation` (`96aac35`: `64`-yr FRED/Ken French macro atlas + live Tiingo-vs-Yahoo parity run `46260961352` exposing Yahoo `AGG` duplicate dividend & `SHY`/`TLT` missing `2012-11-01` dividend).
+
+## r19 (2026-11-29) Track D: `SPEC_v5.0.md` Frozen on `v5-design` Before Coding or Data Fetching
+
+- Branched `v5-design` off `origin/main` (`v2/`, `v3/`, `SPEC_v3.0.md`, and active `v3/shadow/` Stage 0 untouched).
+- Completed 9-question `/grill-me` specification lock (`V5-DEC-1`–`V5-DEC-9`, Option 1 — Two-Stage Multi-Asset Vol-Targeted Core) and obtained explicit owner `approve`.
+- **Frozen `SPEC_v5.0.md` SHA-256:** `804e581d867cf5da4ce07adb46f6e4a5e850009375ff032e3ecf55ecd3b4b389` (`50% SPY / 30% IEF / 20% GLD` + `BIL` T-bill cash [`SGOV` live / `IB01.L` UCITS], Tiingo primary + Yahoo parity, `3×3` Stage-2 basket zero-mean RMS grid `{7%, 8%, 9%} × {20d, 40d, 60d}` centred at `(8%/40d)`, Carver `±5 pp` NTZ nearest-edge rebalancing, `3 bps` base / `T+2` & `6 bps` stresses, binding C1–C5 gates incl. `<= 15%` DD, `<= 0.00 pp` gap, `>= 7/9` plateau, `<= 150%/yr` turnover, and 45-yr `1962–2007` FRED/Ken French pre-ETF OOS check, plus `CSPX.L/IDTM.L/IGLN.L/IB01.L` UCITS mirror and Track F `$200..$60k` diagnostics; `TRIAL_LEDGER.json` continues from `M = 113 -> 122`).
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-29 | Add | Track D / Track F / `SPEC_v5.0.md` | Frozen `SPEC_v5.0.md` (`804e581d867cf5da4ce07adb46f6e4a5e850009375ff032e3ecf55ecd3b4b389`) on `v5-design` prior to any `v5/` implementation or market data lock | Owner approved Q1–Q9 & `approve` | Freezes `SPEC_v5.0.md`; `v2/`, `v3/`, `main` untouched |
+
+
 
 
