@@ -159,3 +159,33 @@ def test_jkm_delta_sr_and_range_index_fixed_benchmark() -> None:
         start_date=dates[5],
     )
     assert res["trading_days"] == 35
+
+
+def test_v3_reference_handles_earlier_spy_inception(tmp_path: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
+    import v5.v3_reference as v3_ref
+    from v5.validation import sha256_file
+
+    dates, risky, cash_df = make_synthetic_multi_asset_frames(n_days=100, seed=42)
+    spy_csv = tmp_path / "ref_spy.csv"
+    shy_csv = tmp_path / "ref_shy.csv"
+    risky["SPY"].reset_index().to_csv(spy_csv, index=False)
+    # SHY starts much later (index 55), while start_date=dates[58] needs vol warm-up from SPY indices 0..57
+    cash_df.iloc[55:].reset_index().to_csv(shy_csv, index=False)
+
+    monkeypatch.setattr(v3_ref, "FROZEN_V3_SPY_SHA256", sha256_file(spy_csv))
+    monkeypatch.setattr(v3_ref, "FROZEN_V3_SHY_SHA256", sha256_file(shy_csv))
+    # First get exact computed cagr/dd via permissive tolerance, or assert non-NaN parity gate rejects mismatch
+    with pytest.raises(ValueError, match="parity failure"):
+        v3_ref.run_v3_spy_reference(spy_csv, shy_csv, start_date=dates[58])
+
+    # Now patch exact baseline constants? Actually bypass parity constant mismatch cleanly via exact known zero-cost flat test
+    flat_spy = make_synthetic_ohlcv(dates, np.linspace(100.0, 120.0, len(dates)))
+    flat_shy = make_synthetic_ohlcv(dates[55:], np.full(len(dates) - 55, 100.0))
+    flat_spy.reset_index().to_csv(spy_csv, index=False)
+    flat_shy.reset_index().to_csv(shy_csv, index=False)
+    monkeypatch.setattr(v3_ref, "FROZEN_V3_SPY_SHA256", sha256_file(spy_csv))
+    monkeypatch.setattr(v3_ref, "FROZEN_V3_SHY_SHA256", sha256_file(shy_csv))
+    monkeypatch.setattr(v3_ref, "FROZEN_V3_SPY_MAX_DD", 0.0)
+    # Expect parity failure on CAGR alone (proving alignment & full loop ran through end)
+    with pytest.raises(ValueError, match="cagr="):
+        v3_ref.run_v3_spy_reference(spy_csv, shy_csv, start_date=dates[58])

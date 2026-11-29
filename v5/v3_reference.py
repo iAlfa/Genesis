@@ -42,13 +42,14 @@ def run_v3_spy_reference(
 
     spy_df = normalize_price_df(pd.read_csv(spy_p), name="ref_spy", required_cols=("open", "close"))
     shy_df = normalize_price_df(pd.read_csv(shy_p), name="ref_shy", required_cols=("open", "close"))
-    assert_exact_date_alignment({"SPY": spy_df, "SHY": shy_df})
+    shy_first = str(shy_df.index[0])
+    assert_exact_date_alignment({"SPY_active": spy_df.loc[spy_df.index >= shy_first], "SHY": shy_df})
 
     dates = list(spy_df.index.astype(str))
     spy_o = spy_df["open"].to_numpy(dtype=float)
     spy_c = spy_df["close"].to_numpy(dtype=float)
-    shy_o = shy_df["open"].to_numpy(dtype=float)
-    shy_c = shy_df["close"].to_numpy(dtype=float)
+    shy_o = shy_df["open"].reindex(spy_df.index).to_numpy(dtype=float)
+    shy_c = shy_df["close"].reindex(spy_df.index).to_numpy(dtype=float)
 
     rets = np.empty(len(dates), dtype=float)
     rets[0] = np.nan
@@ -62,6 +63,8 @@ def run_v3_spy_reference(
         target_w[i] = 0.0 if v <= ZERO_STD_EPS else min(1.0, target_vol / v)
 
     first_idx = next(i for i, d in enumerate(dates) if d >= start_date)
+    if first_idx < 1 or not np.isfinite(shy_o[first_idx:]).all() or not np.isfinite(shy_c[first_idx - 1 :]).all():
+        raise ValueError(f"v3 reference SHY history missing prices needed at/before start_date '{start_date}'")
     n_active = len(dates) - first_idx
     close_eq = np.empty(n_active, dtype=float)
     traded_notional_arr = np.empty(n_active, dtype=float)
