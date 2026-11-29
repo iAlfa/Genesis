@@ -1,0 +1,171 @@
+{
+  "manifest_sha256": "5b0c572f0cd07bf730b51cc485064754df491ef920650c67509ea5a1865a08c5",
+  "main_start_date": "2008-06-02",
+  "pre_lehman_start_date": "2007-03-01",
+  "tickers": {
+    "TLT": {
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "aligned_over_full_ref_span": true,
+      "adj_open_consistency": {
+        "max_rel_error": 0.0,
+        "rel_tol": 0.0001,
+        "passed": true
+      },
+      "ohlc_ordering_ok": true,
+      "min_active_20d_rms_vol": 0.0380050901337857,
+      "no_degenerate_vol": true,
+      "manifest_raw_sha256": "3d8530f5d2e5d1fef69d7d77c8de412be0c486aae8dd84217fdff91acef51005",
+      "manifest_adj_sha256": "3a8a935f5e77f2f59ae3859e9ed7e23371bd57608c3d02fdf229b554e305ee5f",
+      "passed": true
+    },
+    "GLD": {
+      "row_count": 5526,
+      "first_date": "2004-11-18",
+      "last_date": "2026-11-05",
+      "aligned_over_full_ref_span": true,
+      "adj_open_consistency": {
+        "max_rel_error": 0.0,
+        "rel_tol": 0.0001,
+        "passed": true
+      },
+      "ohlc_ordering_ok": true,
+      "min_active_20d_rms_vol": 0.045009027810624214,
+      "no_degenerate_vol": true,
+      "manifest_raw_sha256": "1c86257570fa43242ef3571a630594a5f48043ef47ea8c18cadf2f27b081f582",
+      "manifest_adj_sha256": "988ac8992efb4f895d1cde675335e2aa582b9df5af76c025b225dd5b92ad955b",
+      "passed": true
+    },
+    "DBC": {
+      "row_count": 5221,
+      "first_date": "2006-02-06",
+      "last_date": "2026-11-05",
+      "aligned_over_full_ref_span": true,
+      "adj_open_consistency": {
+        "max_rel_error": 0.0,
+        "rel_tol": 0.0001,
+        "passed": true
+      },
+      "ohlc_ordering_ok": true,
+      "min_active_20d_rms_vol": 0.05682257002352156,
+      "no_degenerate_vol": true,
+      "manifest_raw_sha256": "d9646d4189b6931921f6cbb8a6287d04a1cccffa23dbdf33e27e896219bea09c",
+      "manifest_adj_sha256": "b888e3ffd8ca37b1155f9a9d7c7ded451a7a695afd30fa2e6ca2c6a88c93021f",
+      "passed": true
+    },
+    "BIL": {
+      "row_count": 4892,
+      "first_date": "2007-05-30",
+      "last_date": "2026-11-05",
+      "aligned_over_full_ref_span": true,
+      "adj_open_consistency": {
+        "max_rel_error": 0.0,
+        "rel_tol": 0.0001,
+        "passed": true
+      },
+      "ohlc_ordering_ok": true,
+      "min_active_20d_rms_vol": null,
+      "no_degenerate_vol": true,
+      "manifest_raw_sha256": "2bd4a9c53195390f75d7470710cda33e0560534022b1fd1566f8b4f09297898a",
+      "manifest_adj_sha256": "15ae8b4582a833c88f9fb307c98b434d843571516026e7d68387cbf18db50931",
+      "passed": true
+    },
+    "LQD": {
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "aligned_over_full_ref_span": true,
+      "adj_open_consistency": {
+        "max_rel_error": 0.0,
+        "rel_tol": 0.0001,
+        "passed": true
+      },
+      "ohlc_ordering_ok": true,
+      "min_active_20d_rms_vol": 0.023779979383967635,
+      "no_degenerate_vol": true,
+      "manifest_raw_sha256": "2e7ca3336716dc7a31398563c77eacc25bb6b9836997bedf104033738c7ef448",
+      "manifest_adj_sha256": "73caf1b17fc1849be54aaa696e3bcf4cd6084099d7c519d4182892f89bc7dad4",
+      "passed": true
+    },
+    "VNQ": {
+      "row_count": 5562,
+      "first_date": "2004-09-29",
+      "last_date": "2026-11-05",
+      "aligned_over_full_ref_span": true,
+      "adj_open_consistency": {
+        "max_rel_error": 0.0,
+        "rel_tol": 0.0001,
+        "passed": true
+      },
+      "ohlc_ordering_ok": true,
+      "min_active_20d_rms_vol": 0.05771309896475616,
+      "no_degenerate_vol": true,
+      "manifest_raw_sha256": "d32056cf5037f2f889e1541b2114367c33d89b18c66026ef14412af6e9ee9365",
+      "manifest_adj_sha256": "14fe3f0f775e8e0be152202bc7282234063e437e89b5b545a8d3f19d3135acc0",
+      "passed": true
+    },
+    "EEM": {
+      "row_count": 5930,
+      "first_date": "2003-04-14",
+      "last_date": "2026-11-05",
+      "aligned_over_full_ref_span": true,
+      "adj_open_consistency": {
+        "max_rel_error": 0.0,
+        "rel_tol": 0.0001,
+        "passed": true
+      },
+      "ohlc_ordering_ok": true,
+      "min_active_20d_rms_vol": 0.07254440384849385,
+      "no_degenerate_vol": true,
+      "manifest_raw_sha256": "d9c2abd5e37bbbb54dd9fb9fc484f415781014c4b3f349ca9adb4e26f2fe410c",
+      "manifest_adj_sha256": "897a8007bce360ee7ab345bc826b3bcb4aad0fb1752cd79b4458ca61fda2dd9c",
+      "passed": true
+    },
+    "SPY": {
+      "row_count": 8501,
+      "first_date": "1993-01-29",
+      "last_date": "2026-11-05",
+      "aligned_over_full_ref_span": true,
+      "adj_open_consistency": {
+        "max_rel_error": 0.0,
+        "rel_tol": 0.0001,
+        "passed": true
+      },
+      "ohlc_ordering_ok": true,
+      "min_active_20d_rms_vol": null,
+      "no_degenerate_vol": true,
+      "manifest_raw_sha256": "093160977ab5fea41c13f8132788635dca32657597003c10715c27e380b40d94",
+      "manifest_adj_sha256": "1677615cea69692646410e1503aea23061dde4952906347a818f8089838710bd",
+      "passed": true
+    },
+    "SHY": {
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "aligned_over_full_ref_span": true,
+      "adj_open_consistency": {
+        "max_rel_error": 0.0,
+        "rel_tol": 0.0001,
+        "passed": true
+      },
+      "ohlc_ordering_ok": true,
+      "min_active_20d_rms_vol": null,
+      "no_degenerate_vol": true,
+      "manifest_raw_sha256": "a23a5b4038981a163259c27b996d8fb05dfcea744e4e4243d8c8acf53595bb4b",
+      "manifest_adj_sha256": "ae521e42ef054f462abe22cbdc5c8534551d0db16dc8cede61fa40da12804ab0",
+      "passed": true
+    }
+  },
+  "all_checks_passed": true,
+  "ref_full_span_first_date": "2007-05-30",
+  "ref_full_span_last_date": "2026-11-05",
+  "active_trading_days": 4638,
+  "active_first_date": "2008-06-02",
+  "active_last_date": "2026-11-05",
+  "primary_warmup_bars_before_start": 254,
+  "oos_warmup_bars_before_start": 254,
+  "pre_lehman_trading_days": 4954,
+  "pre_lehman_warmup_bars_before_start": 267,
+  "cross_basket_date_aligned": true
+}

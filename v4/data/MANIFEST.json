@@ -1,0 +1,263 @@
+{
+  "source_name": "v3 frozen SPY/SHY + Yahoo via yfinance TLT/GLD/DBC/BIL/LQD/VNQ/EEM",
+  "locked_end_date": "2026-11-05",
+  "fetch_timestamp_utc": "2026-11-29T08:46:44.070383+00:00",
+  "yfinance_version": "1.8.0",
+  "v3_manifest_sha256": "5b4ceb69057bc983a85b2998cb8c170afa3c527687d24942cb5514849b1713aa",
+  "tickers": {
+    "SPY": {
+      "first_date": "1993-01-29",
+      "last_date": "2026-11-05",
+      "row_count": 8501,
+      "raw_file": "spy_daily_raw.csv",
+      "raw_sha256": "093160977ab5fea41c13f8132788635dca32657597003c10715c27e380b40d94",
+      "adj_file": "spy_daily_adj.csv",
+      "adj_sha256": "1677615cea69692646410e1503aea23061dde4952906347a818f8089838710bd",
+      "provenance": "copied_verbatim_from_v3_data"
+    },
+    "SHY": {
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "row_count": 6108,
+      "raw_file": "shy_daily_raw.csv",
+      "raw_sha256": "a23a5b4038981a163259c27b996d8fb05dfcea744e4e4243d8c8acf53595bb4b",
+      "adj_file": "shy_daily_adj.csv",
+      "adj_sha256": "ae521e42ef054f462abe22cbdc5c8534551d0db16dc8cede61fa40da12804ab0",
+      "provenance": "copied_verbatim_from_v3_data"
+    },
+    "TLT": {
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "row_count": 6108,
+      "raw_file": "tlt_daily_raw.csv",
+      "raw_sha256": "3d8530f5d2e5d1fef69d7d77c8de412be0c486aae8dd84217fdff91acef51005",
+      "adj_file": "tlt_daily_adj.csv",
+      "adj_sha256": "3a8a935f5e77f2f59ae3859e9ed7e23371bd57608c3d02fdf229b554e305ee5f",
+      "provenance": "Yahoo via yfinance"
+    },
+    "GLD": {
+      "first_date": "2004-11-18",
+      "last_date": "2026-11-05",
+      "row_count": 5526,
+      "raw_file": "gld_daily_raw.csv",
+      "raw_sha256": "1c86257570fa43242ef3571a630594a5f48043ef47ea8c18cadf2f27b081f582",
+      "adj_file": "gld_daily_adj.csv",
+      "adj_sha256": "988ac8992efb4f895d1cde675335e2aa582b9df5af76c025b225dd5b92ad955b",
+      "provenance": "Yahoo via yfinance"
+    },
+    "DBC": {
+      "first_date": "2006-02-06",
+      "last_date": "2026-11-05",
+      "row_count": 5221,
+      "raw_file": "dbc_daily_raw.csv",
+      "raw_sha256": "d9646d4189b6931921f6cbb8a6287d04a1cccffa23dbdf33e27e896219bea09c",
+      "adj_file": "dbc_daily_adj.csv",
+      "adj_sha256": "b888e3ffd8ca37b1155f9a9d7c7ded451a7a695afd30fa2e6ca2c6a88c93021f",
+      "provenance": "Yahoo via yfinance"
+    },
+    "BIL": {
+      "first_date": "2007-05-30",
+      "last_date": "2026-11-05",
+      "row_count": 4892,
+      "raw_file": "bil_daily_raw.csv",
+      "raw_sha256": "2bd4a9c53195390f75d7470710cda33e0560534022b1fd1566f8b4f09297898a",
+      "adj_file": "bil_daily_adj.csv",
+      "adj_sha256": "15ae8b4582a833c88f9fb307c98b434d843571516026e7d68387cbf18db50931",
+      "provenance": "Yahoo via yfinance"
+    },
+    "LQD": {
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "row_count": 6108,
+      "raw_file": "lqd_daily_raw.csv",
+      "raw_sha256": "2e7ca3336716dc7a31398563c77eacc25bb6b9836997bedf104033738c7ef448",
+      "adj_file": "lqd_daily_adj.csv",
+      "adj_sha256": "73caf1b17fc1849be54aaa696e3bcf4cd6084099d7c519d4182892f89bc7dad4",
+      "provenance": "Yahoo via yfinance"
+    },
+    "VNQ": {
+      "first_date": "2004-09-29",
+      "last_date": "2026-11-05",
+      "row_count": 5562,
+      "raw_file": "vnq_daily_raw.csv",
+      "raw_sha256": "d32056cf5037f2f889e1541b2114367c33d89b18c66026ef14412af6e9ee9365",
+      "adj_file": "vnq_daily_adj.csv",
+      "adj_sha256": "14fe3f0f775e8e0be152202bc7282234063e437e89b5b545a8d3f19d3135acc0",
+      "provenance": "Yahoo via yfinance"
+    },
+    "EEM": {
+      "first_date": "2003-04-14",
+      "last_date": "2026-11-05",
+      "row_count": 5930,
+      "raw_file": "eem_daily_raw.csv",
+      "raw_sha256": "d9c2abd5e37bbbb54dd9fb9fc484f415781014c4b3f349ca9adb4e26f2fe410c",
+      "adj_file": "eem_daily_adj.csv",
+      "adj_sha256": "897a8007bce360ee7ab345bc826b3bcb4aad0fb1752cd79b4458ca61fda2dd9c",
+      "provenance": "Yahoo via yfinance"
+    }
+  },
+  "files": {
+    "spy_daily_raw.csv": {
+      "ticker": "SPY",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 8501,
+      "first_date": "1993-01-29",
+      "last_date": "2026-11-05",
+      "sha256": "093160977ab5fea41c13f8132788635dca32657597003c10715c27e380b40d94",
+      "dividends_sum": 113.375,
+      "stock_splits_sum": 0.0
+    },
+    "spy_daily_adj.csv": {
+      "ticker": "SPY",
+      "series_type": "total_return_adjusted",
+      "row_count": 8501,
+      "first_date": "1993-01-29",
+      "last_date": "2026-11-05",
+      "sha256": "1677615cea69692646410e1503aea23061dde4952906347a818f8089838710bd"
+    },
+    "shy_daily_raw.csv": {
+      "ticker": "SHY",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "sha256": "a23a5b4038981a163259c27b996d8fb05dfcea744e4e4243d8c8acf53595bb4b",
+      "dividends_sum": 38.34,
+      "stock_splits_sum": 0.0
+    },
+    "shy_daily_adj.csv": {
+      "ticker": "SHY",
+      "series_type": "total_return_adjusted",
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "sha256": "ae521e42ef054f462abe22cbdc5c8534551d0db16dc8cede61fa40da12804ab0"
+    },
+    "tlt_daily_raw.csv": {
+      "ticker": "TLT",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "sha256": "3d8530f5d2e5d1fef69d7d77c8de412be0c486aae8dd84217fdff91acef51005",
+      "dividends_sum": 85.416,
+      "stock_splits_sum": 0.0
+    },
+    "tlt_daily_adj.csv": {
+      "ticker": "TLT",
+      "series_type": "total_return_adjusted",
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "sha256": "3a8a935f5e77f2f59ae3859e9ed7e23371bd57608c3d02fdf229b554e305ee5f"
+    },
+    "gld_daily_raw.csv": {
+      "ticker": "GLD",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 5526,
+      "first_date": "2004-11-18",
+      "last_date": "2026-11-05",
+      "sha256": "1c86257570fa43242ef3571a630594a5f48043ef47ea8c18cadf2f27b081f582",
+      "dividends_sum": 0.0,
+      "stock_splits_sum": 0.0
+    },
+    "gld_daily_adj.csv": {
+      "ticker": "GLD",
+      "series_type": "total_return_adjusted",
+      "row_count": 5526,
+      "first_date": "2004-11-18",
+      "last_date": "2026-11-05",
+      "sha256": "988ac8992efb4f895d1cde675335e2aa582b9df5af76c025b225dd5b92ad955b"
+    },
+    "dbc_daily_raw.csv": {
+      "ticker": "DBC",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 5221,
+      "first_date": "2006-02-06",
+      "last_date": "2026-11-05",
+      "sha256": "d9646d4189b6931921f6cbb8a6287d04a1cccffa23dbdf33e27e896219bea09c",
+      "dividends_sum": 5.247000000000001,
+      "stock_splits_sum": 0.0
+    },
+    "dbc_daily_adj.csv": {
+      "ticker": "DBC",
+      "series_type": "total_return_adjusted",
+      "row_count": 5221,
+      "first_date": "2006-02-06",
+      "last_date": "2026-11-05",
+      "sha256": "b888e3ffd8ca37b1155f9a9d7c7ded451a7a695afd30fa2e6ca2c6a88c93021f"
+    },
+    "bil_daily_raw.csv": {
+      "ticker": "BIL",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 4892,
+      "first_date": "2007-05-30",
+      "last_date": "2026-11-05",
+      "sha256": "2bd4a9c53195390f75d7470710cda33e0560534022b1fd1566f8b4f09297898a",
+      "dividends_sum": 24.99,
+      "stock_splits_sum": 0.5
+    },
+    "bil_daily_adj.csv": {
+      "ticker": "BIL",
+      "series_type": "total_return_adjusted",
+      "row_count": 4892,
+      "first_date": "2007-05-30",
+      "last_date": "2026-11-05",
+      "sha256": "15ae8b4582a833c88f9fb307c98b434d843571516026e7d68387cbf18db50931"
+    },
+    "lqd_daily_raw.csv": {
+      "ticker": "LQD",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "sha256": "2e7ca3336716dc7a31398563c77eacc25bb6b9836997bedf104033738c7ef448",
+      "dividends_sum": 115.26599999999999,
+      "stock_splits_sum": 0.0
+    },
+    "lqd_daily_adj.csv": {
+      "ticker": "LQD",
+      "series_type": "total_return_adjusted",
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05",
+      "sha256": "73caf1b17fc1849be54aaa696e3bcf4cd6084099d7c519d4182892f89bc7dad4"
+    },
+    "vnq_daily_raw.csv": {
+      "ticker": "VNQ",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 5562,
+      "first_date": "2004-09-29",
+      "last_date": "2026-11-05",
+      "sha256": "d32056cf5037f2f889e1541b2114367c33d89b18c66026ef14412af6e9ee9365",
+      "dividends_sum": 67.976,
+      "stock_splits_sum": 0.0
+    },
+    "vnq_daily_adj.csv": {
+      "ticker": "VNQ",
+      "series_type": "total_return_adjusted",
+      "row_count": 5562,
+      "first_date": "2004-09-29",
+      "last_date": "2026-11-05",
+      "sha256": "14fe3f0f775e8e0be152202bc7282234063e437e89b5b545a8d3f19d3135acc0"
+    },
+    "eem_daily_raw.csv": {
+      "ticker": "EEM",
+      "series_type": "raw_unadjusted_with_actions",
+      "row_count": 5930,
+      "first_date": "2003-04-14",
+      "last_date": "2026-11-05",
+      "sha256": "d9c2abd5e37bbbb54dd9fb9fc484f415781014c4b3f349ca9adb4e26f2fe410c",
+      "dividends_sum": 18.010554,
+      "stock_splits_sum": 6.0
+    },
+    "eem_daily_adj.csv": {
+      "ticker": "EEM",
+      "series_type": "total_return_adjusted",
+      "row_count": 5930,
+      "first_date": "2003-04-14",
+      "last_date": "2026-11-05",
+      "sha256": "897a8007bce360ee7ab345bc826b3bcb4aad0fb1752cd79b4458ca61fda2dd9c"
+    }
+  }
+}
