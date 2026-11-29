@@ -309,6 +309,9 @@ def main() -> int:
 
     rep = verify_and_generate_report(args.data_dir, args.output_path)
     print(f"Genesis v5 Gate 1B Integrity Passed: {rep['all_checks_passed']}")
+    if not rep["all_checks_passed"]:
+        failed = {k: v for k, v in rep["checks"].items() if not v.get("passed")}
+        print(json.dumps(failed, indent=2))
     return 0 if rep["all_checks_passed"] else 1
 
 
