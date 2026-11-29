@@ -1,0 +1,1509 @@
+{
+  "schema_version": "1.0",
+  "spec_version": "SPEC_v5.0.md",
+  "run_timestamp_utc": "2026-11-29T13:36:02.504305+00:00",
+  "manifest_sha256": "839841cb69d421758e5cb4960ae2778e0315cc4770f85c132c4d8ecbf12fc237",
+  "integrity_all_checks_passed": true,
+  "scorer": {
+    "global_verdict": "FAIL \u2014 REJECT",
+    "all_gates_passed": false,
+    "gates": {
+      "C1_max_dd": {
+        "passed": false,
+        "value": 0.1666422056318254,
+        "limit": 0.15
+      },
+      "C2a_centre_gap": {
+        "passed": true,
+        "value_pp": -0.4313733253209273,
+        "limit_pp": 0.0,
+        "bracket_ok": true
+      },
+      "C2b_plateau": {
+        "passed": true,
+        "n_passed": 7,
+        "min_required": 7
+      },
+      "C3_turnover": {
+        "passed": true,
+        "value": 0.7350664969295434,
+        "limit": 1.5
+      },
+      "C4a_late_fill": {
+        "passed": false,
+        "max_dd": 0.17245957820741598,
+        "cagr_gap_pp": -0.33570159528757415,
+        "dd_limit": 0.16,
+        "gap_limit_pp": 0.5
+      },
+      "C4b_doubled_cost": {
+        "passed": false,
+        "max_dd": 0.1669897494097645,
+        "cagr_gap_pp": -0.40779527369578794,
+        "dd_limit": 0.16,
+        "gap_limit_pp": 0.5
+      },
+      "C5_pre_etf_oos": {
+        "passed": true,
+        "v5_max_dd": 0.2557434240406291,
+        "static_max_dd": 0.32252081652538656,
+        "v5_excess_sr": 0.34673742679317304
+      },
+      "tie_tripwire": {
+        "passed": true,
+        "strategy_own": "CLEAR",
+        "static_basket": "CLEAR"
+      }
+    }
+  },
+  "main_grid": [
+    {
+      "variant_id": "v7_w20",
+      "target_vol": 0.07,
+      "vol_window": 20,
+      "is_center": false,
+      "trading_days": 4840,
+      "first_trading_date": "2007-09-04",
+      "last_trading_date": "2026-11-27",
+      "cagr": 0.0684676091081029,
+      "max_dd": 0.14509734618832307,
+      "ann_vol": 0.06836045164179144,
+      "excess_sr": 0.8005736279180038,
+      "sortino": 1.1227246688233607,
+      "calmar": 0.4718736138649856,
+      "max_dd_duration": 485,
+      "annualized_turnover": 1.4903890436406377,
+      "alpha_star": 0.5693359375,
+      "bracket_ok": true,
+      "bracket_status": "BRACKETED",
+      "bench_cagr": 0.06025405249481608,
+      "bench_max_dd": 0.14518596356861732,
+      "bench_turnover": 0.11494124733084157,
+      "bench_excess_sr": 0.7523323372494526,
+      "cagr_gap_pp": -0.8213556613286821,
+      "active_ir": 0.37668228956616623,
+      "exposure": {
+        "avg_total_risky_exposure": 0.7787529879651274,
+        "p10_total_risky_exposure": 0.5466647304148732,
+        "p50_total_risky_exposure": 0.8557711269560155,
+        "p90_total_risky_exposure": 0.8909658205893042,
+        "avg_cash_weight": 0.22124701203487263,
+        "pct_days_fully_invested": 0.0,
+        "rebalance_count": 1387,
+        "rebalances_per_yr": 72.21570247933884,
+        "per_asset": {
+          "SPY": {
+            "mean_weight": 0.40259262153207553,
+            "p10_weight": 0.26875580871697213,
+            "p50_weight": 0.44839090153857974,
+            "p90_weight": 0.48037283919060386
+          },
+          "IEF": {
+            "mean_weight": 0.22824049401257163,
+            "p10_weight": 0.1628701768603886,
+            "p50_weight": 0.24987481103888914,
+            "p90_weight": 0.2563059743047657
+          },
+          "GLD": {
+            "mean_weight": 0.14791987242048024,
+            "p10_weight": 0.11742191608143364,
+            "p50_weight": 0.15236750616508585,
+            "p90_weight": 0.16715764875482286
+          },
+          "BIL": {
+            "mean_weight": 0.22124701203487263,
+            "p10_weight": 0.10903417941069572,
+            "p50_weight": 0.14422887304398446,
+            "p90_weight": 0.453335269585127
+          }
+        }
+      },
+      "tail": {
+        "cvar_1pct_21d": -0.05698885339222661,
+        "cvar_5pct_21d": -0.03717391153996543,
+        "exceed_95pct_21d": 0.0379575326942973,
+        "exceed_99pct_21d": 0.046394002187857164,
+        "vol_of_vol": 0.010736377451015218
+      }
+    },
+    {
+      "variant_id": "v7_w40",
+      "target_vol": 0.07,
+      "vol_window": 40,
+      "is_center": false,
+      "trading_days": 4840,
+      "first_trading_date": "2007-09-04",
+      "last_trading_date": "2026-11-27",
+      "cagr": 0.06672134672395869,
+      "max_dd": 0.148721686449843,
+      "ann_vol": 0.07002991451369861,
+      "excess_sr": 0.7594226349783694,
+      "sortino": 1.0637500641336157,
+      "calmar": 0.4486322628304833,
+      "max_dd_duration": 493,
+      "annualized_turnover": 0.878653965080362,
+      "alpha_star": 0.58154296875,
+      "bracket_ok": true,
+      "bracket_status": "BRACKETED",
+      "bench_cagr": 0.06099706368539515,
+      "bench_max_dd": 0.14873362562975456,
+      "bench_turnover": 0.11623448525279446,
+      "bench_excess_sr": 0.7503269765331185,
+      "cagr_gap_pp": -0.5724283038563538,
+      "active_ir": 0.27923505420106126,
+      "exposure": {
+        "avg_total_risky_exposure": 0.7805842884601311,
+        "p10_total_risky_exposure": 0.5402024020818413,
+        "p50_total_risky_exposure": 0.8536837202213918,
+        "p90_total_risky_exposure": 0.9031928811923493,
+        "avg_cash_weight": 0.21941571153986894,
+        "pct_days_fully_invested": 0.0,
+        "rebalance_count": 1203,
+        "rebalances_per_yr": 62.635537190082644,
+        "per_asset": {
+          "SPY": {
+            "mean_weight": 0.40344536221366956,
+            "p10_weight": 0.2621269368223831,
+            "p50_weight": 0.4449921749990895,
+            "p90_weight": 0.49449386440574244
+          },
+          "IEF": {
+            "mean_weight": 0.22798247958426085,
+            "p10_weight": 0.164297642359654,
+            "p50_weight": 0.24955632564582295,
+            "p90_weight": 0.257342387982305
+          },
+          "GLD": {
+            "mean_weight": 0.14915644666220068,
+            "p10_weight": 0.11627979351947482,
+            "p50_weight": 0.15359108020251272,
+            "p90_weight": 0.17229483171587176
+          },
+          "BIL": {
+            "mean_weight": 0.21941571153986894,
+            "p10_weight": 0.09680711880765083,
+            "p50_weight": 0.14631627977860817,
+            "p90_weight": 0.4597975979181588
+          }
+        }
+      },
+      "tail": {
+        "cvar_1pct_21d": -0.06433592622307231,
+        "cvar_5pct_21d": -0.03893443066379059,
+        "exceed_95pct_21d": 0.037741521207809735,
+        "exceed_99pct_21d": 0.04624715351925274,
+        "vol_of_vol": 0.011830058491812123
+      }
+    },
+    {
+      "variant_id": "v7_w60",
+      "target_vol": 0.07,
+      "vol_window": 60,
+      "is_center": false,
+      "trading_days": 4840,
+      "first_trading_date": "2007-09-04",
+      "last_trading_date": "2026-11-27",
+      "cagr": 0.0647487980957866,
+      "max_dd": 0.1579688817336902,
+      "ann_vol": 0.07144783579602271,
+      "excess_sr": 0.7197133826156864,
+      "sortino": 1.0065627218569408,
+      "calmar": 0.40988324653043073,
+      "max_dd_duration": 493,
+      "annualized_turnover": 0.699501976449405,
+      "alpha_star": 0.61328125,
+      "bracket_ok": true,
+      "bracket_status": "BRACKETED",
+      "bench_cagr": 0.0628910530090454,
+      "bench_max_dd": 0.1579584171783718,
+      "bench_turnover": 0.11904228698173065,
+      "bench_excess_sr": 0.7450203268961572,
+      "cagr_gap_pp": -0.18577450867411915,
+      "active_ir": 0.10294009364725784,
+      "exposure": {
+        "avg_total_risky_exposure": 0.7767939790959241,
+        "p10_total_risky_exposure": 0.5475404275471276,
+        "p50_total_risky_exposure": 0.8431595190750885,
+        "p90_total_risky_exposure": 0.9068436637427552,
+        "avg_cash_weight": 0.22320602090407593,
+        "pct_days_fully_invested": 0.0,
+        "rebalance_count": 1153,
+        "rebalances_per_yr": 60.03223140495868,
+        "per_asset": {
+          "SPY": {
+            "mean_weight": 0.4017718010385753,
+            "p10_weight": 0.2653000291465579,
+            "p50_weight": 0.43697311533925337,
+            "p90_weight": 0.4981583090516945
+          },
+          "IEF": {
+            "mean_weight": 0.2263844979022944,
+            "p10_weight": 0.16440037310738947,
+            "p50_weight": 0.24805563301562822,
+            "p90_weight": 0.2576744515821545
+          },
+          "GLD": {
+            "mean_weight": 0.1486376801550544,
+            "p10_weight": 0.11158887469335539,
+            "p50_weight": 0.15353621116700775,
+            "p90_weight": 0.17112572556697508
+          },
+          "BIL": {
+            "mean_weight": 0.22320602090407593,
+            "p10_weight": 0.0931563362572447,
+            "p50_weight": 0.1568404809249116,
+            "p90_weight": 0.4524595724528723
+          }
+        }
+      },
+      "tail": {
+        "cvar_1pct_21d": -0.07127356360629838,
+        "cvar_5pct_21d": -0.04127754393734642,
+        "exceed_95pct_21d": 0.038108210594595744,
+        "exceed_99pct_21d": 0.04768376574239693,
+        "vol_of_vol": 0.01362308894649049
+      }
+    },
+    {
+      "variant_id": "v8_w20",
+      "target_vol": 0.08,
+      "vol_window": 20,
+      "is_center": false,
+      "trading_days": 4840,
+      "first_trading_date": "2007-09-04",
+      "last_trading_date": "2026-11-27",
+      "cagr": 0.07125196444348902,
+      "max_dd": 0.16057133180028177,
+      "ann_vol": 0.073347613172307,
+      "excess_sr": 0.786234446009424,
+      "sortino": 1.1025334157376498,
+      "calmar": 0.4437402595135229,
+      "max_dd_duration": 493,
+      "annualized_turnover": 1.2308907177809822,
+      "alpha_star": 0.62255859375,
+      "bracket_ok": true,
+      "bracket_status": "BRACKETED",
+      "bench_cagr": 0.06342626084707614,
+      "bench_max_dd": 0.16056704245752124,
+      "bench_turnover": 0.11984066528794012,
+      "bench_excess_sr": 0.7432861676652962,
+      "cagr_gap_pp": -0.7825703596412881,
+      "active_ir": 0.3519056707526237,
+      "exposure": {
+        "avg_total_risky_exposure": 0.816595910594504,
+        "p10_total_risky_exposure": 0.6097105150825469,
+        "p50_total_risky_exposure": 0.8710427027716294,
+        "p90_total_risky_exposure": 0.908061485693831,
+        "avg_cash_weight": 0.183404089405496,
+        "pct_days_fully_invested": 0.0,
+        "rebalance_count": 1297,
+        "rebalances_per_yr": 67.5297520661157,
+        "per_asset": {
+          "SPY": {
+            "mean_weight": 0.4264433417429043,
+            "p10_weight": 0.3036714158152218,
+            "p50_weight": 0.45681642571015046,
+            "p90_weight": 0.49755751802544007
+          },
+          "IEF": {
+            "mean_weight": 0.23687678477258195,
+            "p10_weight": 0.1843967499139707,
+            "p50_weight": 0.2506256759746732,
+            "p90_weight": 0.2584095175668067
+          },
+          "GLD": {
+            "mean_weight": 0.1532757840790177,
+            "p10_weight": 0.12924300028934033,
+            "p50_weight": 0.15531841897473286,
+            "p90_weight": 0.17265207258916795
+          },
+          "BIL": {
+            "mean_weight": 0.183404089405496,
+            "p10_weight": 0.09193851430616895,
+            "p50_weight": 0.12895729722837052,
+            "p90_weight": 0.39028948491745313
+          }
+        }
+      },
+      "tail": {
+        "cvar_1pct_21d": -0.06220181058428701,
+        "cvar_5pct_21d": -0.040064911388374404,
+        "exceed_95pct_21d": 0.04066001614306396,
+        "exceed_99pct_21d": 0.049360171574198114,
+        "vol_of_vol": 0.012812270164801002
+      }
+    },
+    {
+      "variant_id": "v8_w40",
+      "target_vol": 0.08,
+      "vol_window": 40,
+      "is_center": true,
+      "trading_days": 4840,
+      "first_trading_date": "2007-09-04",
+      "last_trading_date": "2026-11-27",
+      "cagr": 0.0692479861773867,
+      "max_dd": 0.1666422056318254,
+      "ann_vol": 0.07523522528564816,
+      "excess_sr": 0.7430874225787405,
+      "sortino": 1.0405536043049433,
+      "calmar": 0.41554890560186925,
+      "max_dd_duration": 494,
+      "annualized_turnover": 0.7350664969295434,
+      "alpha_star": 0.64453125,
+      "bracket_ok": true,
+      "bracket_status": "BRACKETED",
+      "bench_cagr": 0.06493425292417743,
+      "bench_max_dd": 0.16671459258747126,
+      "bench_turnover": 0.12211945001171828,
+      "bench_excess_sr": 0.7418605991529642,
+      "cagr_gap_pp": -0.4313733253209273,
+      "active_ir": 0.21284326554911054,
+      "exposure": {
+        "avg_total_risky_exposure": 0.8185363176541711,
+        "p10_total_risky_exposure": 0.605606359313476,
+        "p50_total_risky_exposure": 0.8732450099383434,
+        "p90_total_risky_exposure": 0.9160775934768465,
+        "avg_cash_weight": 0.1814636823458288,
+        "pct_days_fully_invested": 0.0,
+        "rebalance_count": 1183,
+        "rebalances_per_yr": 61.59421487603306,
+        "per_asset": {
+          "SPY": {
+            "mean_weight": 0.4272632886690962,
+            "p10_weight": 0.30116969404477467,
+            "p50_weight": 0.4574942726808997,
+            "p90_weight": 0.5036693497190498
+          },
+          "IEF": {
+            "mean_weight": 0.2370227673506222,
+            "p10_weight": 0.18139933354067095,
+            "p50_weight": 0.25087293496011587,
+            "p90_weight": 0.25922099322705794
+          },
+          "GLD": {
+            "mean_weight": 0.15425026163445288,
+            "p10_weight": 0.13069619222690168,
+            "p50_weight": 0.15526334018832483,
+            "p90_weight": 0.17531483732908482
+          },
+          "BIL": {
+            "mean_weight": 0.1814636823458288,
+            "p10_weight": 0.08392240652315344,
+            "p50_weight": 0.12675499006165664,
+            "p90_weight": 0.39439364068652427
+          }
+        }
+      },
+      "tail": {
+        "cvar_1pct_21d": -0.07091528032171539,
+        "cvar_5pct_21d": -0.04243923079905052,
+        "exceed_95pct_21d": 0.040306888986046494,
+        "exceed_99pct_21d": 0.049269816522481774,
+        "vol_of_vol": 0.014361641140815016
+      }
+    },
+    {
+      "variant_id": "v8_w60",
+      "target_vol": 0.08,
+      "vol_window": 60,
+      "is_center": false,
+      "trading_days": 4840,
+      "first_trading_date": "2007-09-04",
+      "last_trading_date": "2026-11-27",
+      "cagr": 0.06826973132155345,
+      "max_dd": 0.1754205947364362,
+      "ann_vol": 0.07698347397782673,
+      "excess_sr": 0.7159108353000033,
+      "sortino": 1.0018033217538653,
+      "calmar": 0.3891774020269771,
+      "max_dd_duration": 494,
+      "annualized_turnover": 0.6026155812948613,
+      "alpha_star": 0.67578125,
+      "bracket_ok": true,
+      "bracket_status": "BRACKETED",
+      "bench_cagr": 0.06711816739401488,
+      "bench_max_dd": 0.17548928670618316,
+      "bench_turnover": 0.12570787221936056,
+      "bench_excess_sr": 0.740209857680538,
+      "cagr_gap_pp": -0.1151563927538568,
+      "active_ir": 0.068816706903399,
+      "exposure": {
+        "avg_total_risky_exposure": 0.8186564461084624,
+        "p10_total_risky_exposure": 0.6249083390439345,
+        "p50_total_risky_exposure": 0.8758368889540122,
+        "p90_total_risky_exposure": 0.9182504586358329,
+        "avg_cash_weight": 0.1813435538915375,
+        "pct_days_fully_invested": 0.0,
+        "rebalance_count": 1096,
+        "rebalances_per_yr": 57.06446280991736,
+        "per_asset": {
+          "SPY": {
+            "mean_weight": 0.42785162315406067,
+            "p10_weight": 0.298070381727761,
+            "p50_weight": 0.4577358314038474,
+            "p90_weight": 0.5066168567376035
+          },
+          "IEF": {
+            "mean_weight": 0.2366982856637169,
+            "p10_weight": 0.18494889831089853,
+            "p50_weight": 0.25081303088501394,
+            "p90_weight": 0.2612765683638479
+          },
+          "GLD": {
+            "mean_weight": 0.1541065372906849,
+            "p10_weight": 0.13198701883175398,
+            "p50_weight": 0.15520612175072854,
+            "p90_weight": 0.17543406970976338
+          },
+          "BIL": {
+            "mean_weight": 0.1813435538915375,
+            "p10_weight": 0.08174954136416693,
+            "p50_weight": 0.12416311104598785,
+            "p90_weight": 0.37509166095606544
+          }
+        }
+      },
+      "tail": {
+        "cvar_1pct_21d": -0.0789000074217504,
+        "cvar_5pct_21d": -0.04478496232136129,
+        "exceed_95pct_21d": 0.040897096574509614,
+        "exceed_99pct_21d": 0.05072519368376387,
+        "vol_of_vol": 0.016149343576985626
+      }
+    },
+    {
+      "variant_id": "v9_w20",
+      "target_vol": 0.09,
+      "vol_window": 20,
+      "is_center": false,
+      "trading_days": 4840,
+      "first_trading_date": "2007-09-04",
+      "last_trading_date": "2026-11-27",
+      "cagr": 0.07388770251224774,
+      "max_dd": 0.17471952547180641,
+      "ann_vol": 0.0774172404354264,
+      "excess_sr": 0.7803882798593902,
+      "sortino": 1.0952114584552877,
+      "calmar": 0.4228932187900809,
+      "max_dd_duration": 493,
+      "annualized_turnover": 1.009225925889579,
+      "alpha_star": 0.6728515625,
+      "bracket_ok": true,
+      "bracket_status": "BRACKETED",
+      "bench_cagr": 0.06691348199380687,
+      "bench_max_dd": 0.17467002554599548,
+      "bench_turnover": 0.1253722101246644,
+      "bench_excess_sr": 0.7403619812867219,
+      "cagr_gap_pp": -0.6974220518440877,
+      "active_ir": 0.3147308201525838,
+      "exposure": {
+        "avg_total_risky_exposure": 0.8442098916632712,
+        "p10_total_risky_exposure": 0.6831787760828624,
+        "p50_total_risky_exposure": 0.8832564106571261,
+        "p90_total_risky_exposure": 0.9251201918228532,
+        "avg_cash_weight": 0.15579010833672877,
+        "pct_days_fully_invested": 0.0,
+        "rebalance_count": 1238,
+        "rebalances_per_yr": 64.45785123966942,
+        "per_asset": {
+          "SPY": {
+            "mean_weight": 0.4441758126408946,
+            "p10_weight": 0.3367773200461803,
+            "p50_weight": 0.4639669117021269,
+            "p90_weight": 0.5114514463135885
+          },
+          "IEF": {
+            "mean_weight": 0.24265446956140957,
+            "p10_weight": 0.21132724690618188,
+            "p50_weight": 0.25123860113672913,
+            "p90_weight": 0.25937232766910756
+          },
+          "GLD": {
+            "mean_weight": 0.15737960946096707,
+            "p10_weight": 0.13963600033839516,
+            "p50_weight": 0.156730087767011,
+            "p90_weight": 0.1792113180816354
+          },
+          "BIL": {
+            "mean_weight": 0.15579010833672877,
+            "p10_weight": 0.0748798081771469,
+            "p50_weight": 0.11674358934287393,
+            "p90_weight": 0.3168212239171377
+          }
+        }
+      },
+      "tail": {
+        "cvar_1pct_21d": -0.06664978837187026,
+        "cvar_5pct_21d": -0.042602154074095545,
+        "exceed_95pct_21d": 0.042970467733980895,
+        "exceed_99pct_21d": 0.0519446480598187,
+        "vol_of_vol": 0.014888500510856688
+      }
+    },
+    {
+      "variant_id": "v9_w40",
+      "target_vol": 0.09,
+      "vol_window": 40,
+      "is_center": false,
+      "trading_days": 4840,
+      "first_trading_date": "2007-09-04",
+      "last_trading_date": "2026-11-27",
+      "cagr": 0.07269189651171959,
+      "max_dd": 0.18106768419891603,
+      "ann_vol": 0.07980972490357466,
+      "excess_sr": 0.7450064700154814,
+      "sortino": 1.0440533656366189,
+      "calmar": 0.4014625626506729,
+      "max_dd_duration": 497,
+      "annualized_turnover": 0.6132614042815894,
+      "alpha_star": 0.69580078125,
+      "bracket_ok": true,
+      "bracket_status": "BRACKETED",
+      "bench_cagr": 0.06850105840659504,
+      "bench_max_dd": 0.18106738859641297,
+      "bench_turnover": 0.12785538971508575,
+      "bench_excess_sr": 0.7390046627489564,
+      "cagr_gap_pp": -0.419083810512455,
+      "active_ir": 0.208041491102511,
+      "exposure": {
+        "avg_total_risky_exposure": 0.8508454609279252,
+        "p10_total_risky_exposure": 0.676555187013661,
+        "p50_total_risky_exposure": 0.8889082546443027,
+        "p90_total_risky_exposure": 0.9323398269049333,
+        "avg_cash_weight": 0.1491545390720748,
+        "pct_days_fully_invested": 0.0,
+        "rebalance_count": 1064,
+        "rebalances_per_yr": 55.39834710743802,
+        "per_asset": {
+          "SPY": {
+            "mean_weight": 0.4483733467803069,
+            "p10_weight": 0.33679866968392513,
+            "p50_weight": 0.4671910813248713,
+            "p90_weight": 0.5183042044456975
+          },
+          "IEF": {
+            "mean_weight": 0.24404590840792287,
+            "p10_weight": 0.19914434099994105,
+            "p50_weight": 0.2525368979521643,
+            "p90_weight": 0.26550557203415376
+          },
+          "GLD": {
+            "mean_weight": 0.1584262057396955,
+            "p10_weight": 0.1419241392201654,
+            "p50_weight": 0.15683975969782118,
+            "p90_weight": 0.1804273265539355
+          },
+          "BIL": {
+            "mean_weight": 0.1491545390720748,
+            "p10_weight": 0.06766017309506661,
+            "p50_weight": 0.1110917453556973,
+            "p90_weight": 0.3234448129863391
+          }
+        }
+      },
+      "tail": {
+        "cvar_1pct_21d": -0.07747856716407592,
+        "cvar_5pct_21d": -0.04561367004534959,
+        "exceed_95pct_21d": 0.042830406633914415,
+        "exceed_99pct_21d": 0.052025482762145574,
+        "vol_of_vol": 0.01660752624814391
+      }
+    },
+    {
+      "variant_id": "v9_w60",
+      "target_vol": 0.09,
+      "vol_window": 60,
+      "is_center": false,
+      "trading_days": 4840,
+      "first_trading_date": "2007-09-04",
+      "last_trading_date": "2026-11-27",
+      "cagr": 0.07153592886700033,
+      "max_dd": 0.18946962869353096,
+      "ann_vol": 0.08192427932751757,
+      "excess_sr": 0.7146701439049348,
+      "sortino": 1.0007883731706855,
+      "calmar": 0.3775588170002192,
+      "max_dd_duration": 497,
+      "annualized_turnover": 0.5217060717081476,
+      "alpha_star": 0.72607421875,
+      "bracket_ok": true,
+      "bracket_status": "BRACKETED",
+      "bench_cagr": 0.07059636787704648,
+      "bench_max_dd": 0.18945415011594327,
+      "bench_turnover": 0.1305757389563802,
+      "bench_excess_sr": 0.7376085340212288,
+      "cagr_gap_pp": -0.09395609899538471,
+      "active_ir": 0.05984720167698316,
+      "exposure": {
+        "avg_total_risky_exposure": 0.8545572328946119,
+        "p10_total_risky_exposure": 0.6931789922108194,
+        "p50_total_risky_exposure": 0.896276090341166,
+        "p90_total_risky_exposure": 0.936032113088573,
+        "avg_cash_weight": 0.1454427671053881,
+        "pct_days_fully_invested": 0.0,
+        "rebalance_count": 1011,
+        "rebalances_per_yr": 52.638842975206614,
+        "per_asset": {
+          "SPY": {
+            "mean_weight": 0.4505864551685934,
+            "p10_weight": 0.33157042949983656,
+            "p50_weight": 0.47337919797123806,
+            "p90_weight": 0.5187384341723685
+          },
+          "IEF": {
+            "mean_weight": 0.2446987275636388,
+            "p10_weight": 0.2074230478371233,
+            "p50_weight": 0.25246485781526573,
+            "p90_weight": 0.2689171489676744
+          },
+          "GLD": {
+            "mean_weight": 0.15927205016237966,
+            "p10_weight": 0.1434851386434458,
+            "p50_weight": 0.1576651911787182,
+            "p90_weight": 0.182058749474523
+          },
+          "BIL": {
+            "mean_weight": 0.1454427671053881,
+            "p10_weight": 0.06396788691142691,
+            "p50_weight": 0.10372390965883396,
+            "p90_weight": 0.3068210077891813
+          }
+        }
+      },
+      "tail": {
+        "cvar_1pct_21d": -0.0850763480104598,
+        "cvar_5pct_21d": -0.04791769857030327,
+        "exceed_95pct_21d": 0.0436434705907952,
+        "exceed_99pct_21d": 0.05399443660473779,
+        "vol_of_vol": 0.018499203444598992
+      }
+    }
+  ],
+  "benchmarks_unmasked": {
+    "static_50_30_20_100pct": {
+      "cagr": 0.08797832544194462,
+      "max_dd": 0.2586343958748873,
+      "excess_sr": 0.7220770473659998,
+      "sortino": 1.0270200932749969,
+      "calmar": 0.34016483052974733,
+      "annualized_turnover": 0.14252226725671946
+    },
+    "spy_100pct": {
+      "cagr": 0.10682703422320694,
+      "max_dd": 0.5520110457214182,
+      "excess_sr": 0.5423558861984727,
+      "sortino": 0.7646049409531197,
+      "calmar": 0.19352336343849,
+      "annualized_turnover": 0.052066115702479335
+    }
+  },
+  "stresses": {
+    "late_fill_t2_3bps": {
+      "fill_delay": 2,
+      "cost_rate": 0.0003,
+      "cagr": 0.06829126887705317,
+      "max_dd": 0.17245957820741598,
+      "excess_sr": 0.727025455506866,
+      "calmar": 0.39598420445467936,
+      "annualized_turnover": 0.7365522444414319,
+      "alpha_star_fixed": 0.64453125,
+      "bracket_ok": true,
+      "bench_cagr": 0.06493425292417743,
+      "cagr_gap_pp": -0.33570159528757415
+    },
+    "doubled_cost_t1_6bps": {
+      "fill_delay": 1,
+      "cost_rate": 0.0006,
+      "cagr": 0.0690122056611353,
+      "max_dd": 0.1669897494097645,
+      "excess_sr": 0.7401646794793111,
+      "calmar": 0.4132721074500871,
+      "annualized_turnover": 0.7350664969295437,
+      "alpha_star_fixed": 0.64453125,
+      "bracket_ok": true,
+      "bench_cagr": 0.06493425292417743,
+      "cagr_gap_pp": -0.40779527369578794
+    },
+    "crash_10bps": {
+      "fill_delay": 1,
+      "cost_rate": 0.001,
+      "cagr": 0.06869789591748732,
+      "max_dd": 0.1674529276625623,
+      "excess_sr": 0.7362658025720334,
+      "calmar": 0.4102519847005709,
+      "annualized_turnover": 0.7350664969295436,
+      "alpha_star_fixed": 0.64453125,
+      "bracket_ok": true,
+      "bench_cagr": 0.06493425292417743,
+      "cagr_gap_pp": -0.376364299330989
+    }
+  },
+  "pre_etf_oos": {
+    "first_trading_date": "1962-04-02",
+    "last_trading_date": "2007-12-31",
+    "trading_days": 11420,
+    "v5_cagr": 0.08374786355113417,
+    "v5_max_dd": 0.2557434240406291,
+    "v5_excess_sr": 0.34673742679317304,
+    "v5_calmar": 0.3274682970453599,
+    "v5_turnover": 0.9008306929123211,
+    "v5_avg_risky_exposure": 0.8408540406500165,
+    "static_cagr": 0.09656708025196115,
+    "static_max_dd": 0.32252081652538656,
+    "static_excess_sr": 0.4081821635304949,
+    "static_calmar": 0.2994134806314434,
+    "stagflation_1962_1981_v5_max_dd": 0.2557434240406291,
+    "stagflation_1962_1981_static_max_dd": 0.32252081652538656
+  },
+  "diagnostics": {
+    "V5_D1_dsr_excess": {
+      "ann_sr": 0.743087,
+      "rho_hat": 0.993145,
+      "n_hat": 1.0548,
+      "n_hat_le_2_fallback_psr0": true,
+      "v_emp_ann": 0.001032,
+      "floor_v_ann": 0.052077,
+      "tiers": {
+        "empirical_grid": {
+          "v_ann": 0.001032,
+          "psr_0": 0.999372,
+          "M=9": 0.99871,
+          "M=122": 0.997904
+        },
+        "sampling_floor_1_over_Tm1": {
+          "v_ann": 0.052077,
+          "psr_0": 0.999372,
+          "M=9": 0.957225,
+          "M=122": 0.74227
+        },
+        "prior_v_ann_0.10": {
+          "v_ann": 0.1,
+          "psr_0": 0.999372,
+          "M=9": 0.872481,
+          "M=122": 0.365749
+        },
+        "prior_v_ann_0.25": {
+          "v_ann": 0.25,
+          "psr_0": 0.999372,
+          "M=9": 0.470063,
+          "M=122": 0.007818
+        },
+        "prior_v_ann_0.50": {
+          "v_ann": 0.5,
+          "psr_0": 0.999372,
+          "M=9": 0.074583,
+          "M=122": 1e-06
+        }
+      }
+    },
+    "V5_D1_dsr_active": {
+      "ann_sr": 0.212843,
+      "rho_hat": 0.921705,
+      "n_hat": 1.6264,
+      "n_hat_le_2_fallback_psr0": true,
+      "v_emp_ann": 0.014604,
+      "floor_v_ann": 0.052077,
+      "tiers": {
+        "empirical_grid": {
+          "v_ann": 0.014604,
+          "psr_0": 0.823783,
+          "M=9": 0.550518,
+          "M=122": 0.32899
+        },
+        "sampling_floor_1_over_Tm1": {
+          "v_ann": 0.052077,
+          "psr_0": 0.823783,
+          "M=9": 0.278832,
+          "M=122": 0.048249
+        },
+        "prior_v_ann_0.10": {
+          "v_ann": 0.1,
+          "psr_0": 0.823783,
+          "M=9": 0.120769,
+          "M=122": 0.003886
+        },
+        "prior_v_ann_0.25": {
+          "v_ann": 0.25,
+          "psr_0": 0.823783,
+          "M=9": 0.008375,
+          "M=122": 1e-06
+        },
+        "prior_v_ann_0.50": {
+          "v_ann": 0.5,
+          "psr_0": 0.823783,
+          "M=9": 8.2e-05,
+          "M=122": 0.0
+        }
+      }
+    },
+    "V5_D2_statistical_tests": {
+      "vs_matched_bench_excess": {
+        "jkm": {
+          "delta_sr": 0.0012268234257763841,
+          "z_stat": 0.019340973709953913,
+          "p_value": 0.9845690977399268
+        },
+        "cer_pp": {
+          "gamma_2": 0.36187446085807623,
+          "gamma_5": 0.23390491965145713,
+          "gamma_10": 0.02062235097375839
+        }
+      },
+      "vs_static_100_excess": {
+        "jkm": {
+          "delta_sr": 0.02101037521274082,
+          "z_stat": 0.31824457550686663,
+          "p_value": 0.750299422634394
+        },
+        "cer_pp": {
+          "gamma_2": -1.4671722035488584,
+          "gamma_5": -0.6581535287079255,
+          "gamma_10": 0.6902109293602958
+        }
+      },
+      "vs_spy_100_excess": {
+        "jkm": {
+          "delta_sr": 0.20073153638026778,
+          "z_stat": 1.5585864683341157,
+          "p_value": 0.11909428780060605
+        },
+        "cer_pp": {
+          "gamma_2": -1.7903495413765778,
+          "gamma_5": 3.207026867260722,
+          "gamma_10": 11.53598754832289
+        }
+      }
+    },
+    "V5_D3_subperiods_and_loco": {
+      "vs_static_100": {
+        "subperiods": {
+          "gfc_2007_2009": {
+            "days": 588,
+            "strat_cagr": 0.02051155093094681,
+            "bench_cagr": 0.0372716630350971,
+            "gap_pp": 1.6760112104150293,
+            "strat_max_dd": 0.1666422056318253,
+            "bench_max_dd": 0.25863439587488674,
+            "strat_excess_sr": 0.12196407477284155,
+            "bench_excess_sr": 0.22322576227430688
+          },
+          "zirp_2011_2017": {
+            "days": 1552,
+            "strat_cagr": 0.06422204279534816,
+            "bench_cagr": 0.07412736383704899,
+            "gap_pp": 0.9905321041700832,
+            "strat_max_dd": 0.06836766420385298,
+            "bench_max_dd": 0.0700675782463146,
+            "strat_excess_sr": 1.0277260985824048,
+            "bench_excess_sr": 1.010038570179068
+          },
+          "decade_2010_2019": {
+            "days": 2516,
+            "strat_cagr": 0.07806360603207207,
+            "bench_cagr": 0.09072432587221879,
+            "gap_pp": 1.2660719840146717,
+            "strat_max_dd": 0.08006566765800421,
+            "bench_max_dd": 0.09143325152625507,
+            "strat_excess_sr": 1.1259495699708644,
+            "bench_excess_sr": 1.113921567097677
+          },
+          "covid_2020": {
+            "days": 253,
+            "strat_cagr": 0.06739674801978901,
+            "bench_cagr": 0.16769962675845362,
+            "gap_pp": 10.030287873866461,
+            "strat_max_dd": 0.11501933241390898,
+            "bench_max_dd": 0.17426343705051373,
+            "strat_excess_sr": 0.6630866632073299,
+            "bench_excess_sr": 0.9963650675047919
+          },
+          "rate_shock_2022_2026": {
+            "days": 1231,
+            "strat_cagr": 0.0682304982225288,
+            "bench_cagr": 0.08280743017906378,
+            "gap_pp": 1.4576931956534978,
+            "strat_max_dd": 0.14588969774579708,
+            "bench_max_dd": 0.18994557742882956,
+            "strat_excess_sr": 0.3741643061822224,
+            "bench_excess_sr": 0.42721755666542166
+          }
+        },
+        "loco": {
+          "ex_gfc_2007_2009": {
+            "days": 4380,
+            "strat_cagr": 0.0797418636923024,
+            "bench_cagr": 0.1011973073613115,
+            "gap_pp": 2.145544366900909,
+            "strat_max_dd": 0.1473487103890985,
+            "bench_max_dd": 0.19156479521416422,
+            "strat_excess_sr": 0.9005396051151262,
+            "bench_excess_sr": 0.9176365821512653,
+            "jkm_delta_sr": -0.01709697703613914,
+            "jkm_p_value": 0.7292832314763049
+          },
+          "ex_covid_2020": {
+            "days": 4747,
+            "strat_cagr": 0.07323230472030673,
+            "bench_cagr": 0.08985131674354196,
+            "gap_pp": 1.6619012023235236,
+            "strat_max_dd": 0.1666422056318253,
+            "bench_max_dd": 0.25863439587488674,
+            "strat_excess_sr": 0.8070331698098165,
+            "bench_excess_sr": 0.765700253209863,
+            "jkm_delta_sr": 0.04133291659995354,
+            "jkm_p_value": 0.5206821827224524
+          },
+          "ex_rate_shock_2022": {
+            "days": 4589,
+            "strat_cagr": 0.08003799267558587,
+            "bench_cagr": 0.10202829868100727,
+            "gap_pp": 2.19903060054214,
+            "strat_max_dd": 0.1666422056318253,
+            "bench_max_dd": 0.25863439587488674,
+            "strat_excess_sr": 0.8889785466348087,
+            "bench_excess_sr": 0.861968543597393,
+            "jkm_delta_sr": 0.02701000303741567,
+            "jkm_p_value": 0.6978887095354032
+          }
+        }
+      },
+      "vs_matched_bench": {
+        "subperiods": {
+          "gfc_2007_2009": {
+            "days": 588,
+            "strat_cagr": 0.02051155093094681,
+            "bench_cagr": 0.03709579926527451,
+            "gap_pp": 1.65842483343277,
+            "strat_max_dd": 0.1666422056318253,
+            "bench_max_dd": 0.16671459258747154,
+            "strat_excess_sr": 0.12196407477284155,
+            "bench_excess_sr": 0.2745778830376628
+          },
+          "zirp_2011_2017": {
+            "days": 1552,
+            "strat_cagr": 0.06422204279534816,
+            "bench_cagr": 0.04955272058041493,
+            "gap_pp": -1.4669322214933223,
+            "strat_max_dd": 0.06836766420385298,
+            "bench_max_dd": 0.046841230962201906,
+            "strat_excess_sr": 1.0277260985824048,
+            "bench_excess_sr": 0.9837765363963087
+          },
+          "decade_2010_2019": {
+            "days": 2516,
+            "strat_cagr": 0.07806360603207207,
+            "bench_cagr": 0.06350602965226781,
+            "gap_pp": -1.455757637980426,
+            "strat_max_dd": 0.08006566765800421,
+            "bench_max_dd": 0.060351738413687114,
+            "strat_excess_sr": 1.1259495699708644,
+            "bench_excess_sr": 1.1153297810556306
+          },
+          "covid_2020": {
+            "days": 253,
+            "strat_cagr": 0.06739674801978901,
+            "bench_cagr": 0.10660832386663799,
+            "gap_pp": 3.921157584684898,
+            "strat_max_dd": 0.11501933241390898,
+            "bench_max_dd": 0.11742765600008365,
+            "strat_excess_sr": 0.6630866632073299,
+            "bench_excess_sr": 0.9517656883413359
+          },
+          "rate_shock_2022_2026": {
+            "days": 1231,
+            "strat_cagr": 0.0682304982225288,
+            "bench_cagr": 0.06834863291118376,
+            "gap_pp": 0.011813468865495835,
+            "strat_max_dd": 0.14588969774579708,
+            "bench_max_dd": 0.12067973846986257,
+            "strat_excess_sr": 0.3741643061822224,
+            "bench_excess_sr": 0.41898709053390776
+          }
+        },
+        "loco": {
+          "ex_gfc_2007_2009": {
+            "days": 4380,
+            "strat_cagr": 0.0797418636923024,
+            "bench_cagr": 0.072941143885495,
+            "gap_pp": -0.6800719806807409,
+            "strat_max_dd": 0.1473487103890985,
+            "bench_max_dd": 0.12190828858392129,
+            "strat_excess_sr": 0.9005396051151262,
+            "bench_excess_sr": 0.925235375014133,
+            "jkm_delta_sr": -0.024695769899006816,
+            "jkm_p_value": 0.6128998106305645
+          },
+          "ex_covid_2020": {
+            "days": 4747,
+            "strat_cagr": 0.07323230472030673,
+            "bench_cagr": 0.06646337166694316,
+            "gap_pp": -0.6768933053363568,
+            "strat_max_dd": 0.1666422056318253,
+            "bench_max_dd": 0.16671459258747154,
+            "strat_excess_sr": 0.8070331698098165,
+            "bench_excess_sr": 0.790784785672533,
+            "jkm_delta_sr": 0.016248384137283647,
+            "jkm_p_value": 0.7929085897123436
+          },
+          "ex_rate_shock_2022": {
+            "days": 4589,
+            "strat_cagr": 0.08003799267558587,
+            "bench_cagr": 0.07383650823047017,
+            "gap_pp": -0.6201484445115701,
+            "strat_max_dd": 0.1666422056318253,
+            "bench_max_dd": 0.16671459258747154,
+            "strat_excess_sr": 0.8889785466348087,
+            "bench_excess_sr": 0.8776207405559057,
+            "jkm_delta_sr": 0.011357806078903002,
+            "jkm_p_value": 0.8652556521128743
+          }
+        }
+      },
+      "episodes_strategy_own": {
+        "top3_episodes": [
+          {
+            "start_date": "2008-05-20",
+            "trough_date": "2009-03-09",
+            "end_date": "2010-03-16",
+            "peak_value": 1.0745868632300701,
+            "trough_value": 0.8955153381984265,
+            "depth": 0.1666422056318254,
+            "status": "RECOVERED",
+            "truncated": false
+          },
+          {
+            "start_date": "2021-12-27",
+            "trough_date": "2022-10-14",
+            "end_date": "2023-12-14",
+            "peak_value": 2.6254701242514944,
+            "trough_value": 2.238610487277926,
+            "depth": 0.14734871038910022,
+            "status": "RECOVERED",
+            "truncated": false
+          },
+          {
+            "start_date": "2020-02-19",
+            "trough_date": "2020-03-20",
+            "end_date": "2020-08-28",
+            "peak_value": 2.316946689927253,
+            "trough_value": 2.0504530284132043,
+            "depth": 0.11501933241390887,
+            "status": "RECOVERED",
+            "truncated": false
+          }
+        ],
+        "total_episodes": 300,
+        "min_adjacent_depth_diff": 0.019293495242725195,
+        "tripwire_status": "CLEAR"
+      },
+      "episodes_static_100": {
+        "top3_episodes": [
+          {
+            "start_date": "2008-05-20",
+            "trough_date": "2008-11-20",
+            "end_date": "2009-11-16",
+            "peak_value": 1.091989803772352,
+            "trough_value": 0.8095636805721531,
+            "depth": 0.2586343958748873,
+            "status": "RECOVERED",
+            "truncated": false
+          },
+          {
+            "start_date": "2021-12-27",
+            "trough_date": "2022-10-14",
+            "end_date": "2023-12-19",
+            "peak_value": 3.4310746076397636,
+            "trough_value": 2.773801503062727,
+            "depth": 0.19156479521416603,
+            "status": "RECOVERED",
+            "truncated": false
+          },
+          {
+            "start_date": "2020-02-19",
+            "trough_date": "2020-03-20",
+            "end_date": "2020-06-08",
+            "peak_value": 2.7112051755906057,
+            "trough_value": 2.238741243143045,
+            "depth": 0.17426343705051384,
+            "status": "RECOVERED",
+            "truncated": false
+          }
+        ],
+        "total_episodes": 326,
+        "min_adjacent_depth_diff": 0.017301358163652192,
+        "tripwire_status": "CLEAR"
+      }
+    },
+    "V5_D4_rebalance_ablation": {
+      "edge": {
+        "cagr": 0.0692479861773867,
+        "max_dd": 0.1666422056318254,
+        "excess_sr": 0.7430874225787405,
+        "annualized_turnover": 0.7350664969295434,
+        "rebalance_count": 1183
+      },
+      "center": {
+        "cagr": 0.07037864968037555,
+        "max_dd": 0.16507782761849796,
+        "excess_sr": 0.7498789248787705,
+        "annualized_turnover": 1.6328265549140546,
+        "rebalance_count": 119
+      },
+      "turnover_saved_pct_pts": 89.77600579845112,
+      "cagr_edge_minus_center_pp": -0.1130663502988849
+    },
+    "V5_D4_periodic_21d_sweep": {
+      "offsets": [
+        {
+          "offset": 0,
+          "cagr": 0.07131590062686977,
+          "max_dd": 0.19014540922904014,
+          "excess_sr": 0.744419602543791,
+          "annualized_turnover": 1.7022083249235587
+        },
+        {
+          "offset": 1,
+          "cagr": 0.07013347040196272,
+          "max_dd": 0.19084790428533305,
+          "excess_sr": 0.7273933791412155,
+          "annualized_turnover": 1.7364781276799925
+        },
+        {
+          "offset": 2,
+          "cagr": 0.06955557282417946,
+          "max_dd": 0.18533563761014255,
+          "excess_sr": 0.7221319618166532,
+          "annualized_turnover": 1.6790149946051904
+        },
+        {
+          "offset": 3,
+          "cagr": 0.06774250600367693,
+          "max_dd": 0.1917574533152498,
+          "excess_sr": 0.6952836246854943,
+          "annualized_turnover": 1.7738945246934381
+        },
+        {
+          "offset": 4,
+          "cagr": 0.06661292716492007,
+          "max_dd": 0.1943548591590244,
+          "excess_sr": 0.6846798137673097,
+          "annualized_turnover": 1.7949488453404179
+        },
+        {
+          "offset": 5,
+          "cagr": 0.06524828472211186,
+          "max_dd": 0.1947051217556885,
+          "excess_sr": 0.6649103956883363,
+          "annualized_turnover": 1.819784611739642
+        },
+        {
+          "offset": 6,
+          "cagr": 0.06488457877005249,
+          "max_dd": 0.1965405859356465,
+          "excess_sr": 0.6605006596994992,
+          "annualized_turnover": 1.8237386391987351
+        },
+        {
+          "offset": 7,
+          "cagr": 0.06623950525757039,
+          "max_dd": 0.1809521946403019,
+          "excess_sr": 0.6750173419134536,
+          "annualized_turnover": 1.8254559802348422
+        },
+        {
+          "offset": 8,
+          "cagr": 0.06492153786168386,
+          "max_dd": 0.2003862305127118,
+          "excess_sr": 0.6575345367522271,
+          "annualized_turnover": 1.910228158216275
+        },
+        {
+          "offset": 9,
+          "cagr": 0.06606225732182014,
+          "max_dd": 0.20813500090391446,
+          "excess_sr": 0.665990170924173,
+          "annualized_turnover": 1.8544685041289088
+        },
+        {
+          "offset": 10,
+          "cagr": 0.06514535003213373,
+          "max_dd": 0.21030942815543968,
+          "excess_sr": 0.6517219088351295,
+          "annualized_turnover": 1.8205834807058137
+        },
+        {
+          "offset": 11,
+          "cagr": 0.06791062416888627,
+          "max_dd": 0.1914162917810863,
+          "excess_sr": 0.6837357844803489,
+          "annualized_turnover": 1.8166825278021381
+        },
+        {
+          "offset": 12,
+          "cagr": 0.06880620620401356,
+          "max_dd": 0.1834630297408877,
+          "excess_sr": 0.6948072820220214,
+          "annualized_turnover": 1.7904643189265836
+        },
+        {
+          "offset": 13,
+          "cagr": 0.06894222134784456,
+          "max_dd": 0.18937636886817247,
+          "excess_sr": 0.6989020452973614,
+          "annualized_turnover": 1.7916952936660777
+        },
+        {
+          "offset": 14,
+          "cagr": 0.06948252091417939,
+          "max_dd": 0.19583298528548754,
+          "excess_sr": 0.7119173358043874,
+          "annualized_turnover": 1.7598199457076353
+        },
+        {
+          "offset": 15,
+          "cagr": 0.06756099912100799,
+          "max_dd": 0.20508057256286247,
+          "excess_sr": 0.6992218837535281,
+          "annualized_turnover": 1.7579378941634485
+        },
+        {
+          "offset": 16,
+          "cagr": 0.06818985799127164,
+          "max_dd": 0.20195392261297399,
+          "excess_sr": 0.7061576500561331,
+          "annualized_turnover": 1.7968151615985928
+        },
+        {
+          "offset": 17,
+          "cagr": 0.06888033338243793,
+          "max_dd": 0.1994429090024268,
+          "excess_sr": 0.7160409279801421,
+          "annualized_turnover": 1.792919384843887
+        },
+        {
+          "offset": 18,
+          "cagr": 0.07165388773615389,
+          "max_dd": 0.19027968804280254,
+          "excess_sr": 0.7457966980622897,
+          "annualized_turnover": 1.7503416690979727
+        },
+        {
+          "offset": 19,
+          "cagr": 0.07242795506342015,
+          "max_dd": 0.18280786894273612,
+          "excess_sr": 0.7539885175195026,
+          "annualized_turnover": 1.7212344595394031
+        },
+        {
+          "offset": 20,
+          "cagr": 0.07124270890274564,
+          "max_dd": 0.1886539680057561,
+          "excess_sr": 0.7451520022927677,
+          "annualized_turnover": 1.698107303860788
+        }
+      ],
+      "cagr_min": 0.06488457877005249,
+      "cagr_median": 0.06818985799127164,
+      "cagr_max": 0.07242795506342015,
+      "cagr_iqr_pp": 0.3316067566609071,
+      "cagr_spread_pp": 0.7543376293367654,
+      "max_dd_min": 0.1809521946403019,
+      "max_dd_median": 0.1917574533152498,
+      "max_dd_max": 0.21030942815543968,
+      "turnover_median": 1.7916952936660777,
+      "monthly_eom_check": {
+        "cagr": 0.06923053803637869,
+        "max_dd": 0.18561046175821097,
+        "excess_sr": 0.7032542014962129,
+        "annualized_turnover": 1.812251285290413
+      }
+    },
+    "V5_D5_v3_and_substitutes": {
+      "v3_full_2002_2026": {
+        "cagr": 0.07155792670675454,
+        "max_dd": 0.14375949994701395,
+        "annualized_turnover": 3.1512188400856402
+      },
+      "v3_overlap": {
+        "trading_days": 4825,
+        "cagr": 0.0680285322301537,
+        "max_dd": 0.1437594999470136,
+        "calmar": 0.47321069046029957,
+        "ann_vol": 0.0863370016168814,
+        "excess_sr": 0.5860229179944607,
+        "sortino": 0.7916246067567129
+      },
+      "v5_overlap": {
+        "trading_days": 4825,
+        "cagr": 0.07050955239603063,
+        "max_dd": 0.1666422056318253,
+        "calmar": 0.4231194140085525,
+        "ann_vol": 0.07490318529261039,
+        "excess_sr": 0.7629311184027685,
+        "sortino": 1.0678961218225203
+      },
+      "v3_2022_dd": 0.13844331038688476,
+      "v5_2022_dd": 0.14588969774579708,
+      "sgov_vs_bil_window": "2020-09-01..2026-11-27",
+      "sgov": {
+        "cagr": 0.07273168984045952,
+        "max_dd": 0.14688510954578812,
+        "excess_sr": 0.5210806061288413,
+        "annualized_turnover": 0.9285254650242598
+      },
+      "bil_same_sgov_window": {
+        "cagr": 0.0724581654525549,
+        "max_dd": 0.14735255695450183,
+        "excess_sr": 0.5323801144855668,
+        "annualized_turnover": 0.928516219320412
+      },
+      "shy_full_main_window": {
+        "cagr": 0.07004754267601632,
+        "max_dd": 0.1596429255431692,
+        "excess_sr": 0.7007086307324697,
+        "annualized_turnover": 0.7351694032034775
+      }
+    },
+    "V5_D6_ucits_mirror": {
+      "ucits": {
+        "first_trading_date": "2019-06-03",
+        "last_trading_date": "2026-11-27",
+        "trading_days": 1893,
+        "cagr": 0.08546547329715515,
+        "max_dd": 0.14940160726210824,
+        "excess_sr": 0.7230457788608141,
+        "calmar": 0.5720518999987438,
+        "annualized_turnover": 0.9341386638308266,
+        "exposure": {
+          "avg_total_risky_exposure": 0.8220311889624641,
+          "p10_total_risky_exposure": 0.6563299223089889,
+          "p50_total_risky_exposure": 0.8663116897052119,
+          "p90_total_risky_exposure": 0.9999999999999998,
+          "avg_cash_weight": 0.17796881103753598,
+          "pct_days_fully_invested": 0.10089804543053355,
+          "rebalance_count": 458,
+          "rebalances_per_yr": 60.96988906497623,
+          "per_asset": {
+            "CSPX.L": {
+              "mean_weight": 0.4232887209739087,
+              "p10_weight": 0.3071588842467198,
+              "p50_weight": 0.4582119471813218,
+              "p90_weight": 0.49544638558652365
+            },
+            "IDTM.L": {
+              "mean_weight": 0.2386891719964366,
+              "p10_weight": 0.20019659698656872,
+              "p50_weight": 0.2500724018274929,
+              "p90_weight": 0.26805271810273334
+            },
+            "IGLN.L": {
+              "mean_weight": 0.16005329599211876,
+              "p10_weight": 0.1405967892754137,
+              "p50_weight": 0.15392680965784222,
+              "p90_weight": 0.2012519262800661
+            },
+            "IB01.L": {
+              "mean_weight": 0.17796881103753598,
+              "p10_weight": 0.0,
+              "p50_weight": 0.13368831029478817,
+              "p90_weight": 0.34367007769101104
+            }
+          }
+        }
+      },
+      "ucits_static_100": {
+        "cagr": 0.11406971113456654,
+        "max_dd": 0.19034752467587296,
+        "excess_sr": 0.8181143572214028,
+        "annualized_turnover": 0.21547433579681066
+      },
+      "us_same_window": {
+        "first_trading_date": "2019-06-03",
+        "last_trading_date": "2026-11-27",
+        "trading_days": 1884,
+        "cagr": 0.08544998462308628,
+        "max_dd": 0.1473487103891,
+        "excess_sr": 0.708065979402754,
+        "calmar": 0.5799167457756548,
+        "annualized_turnover": 1.030004661361578
+      }
+    },
+    "V5_D7_track_f_cost_table": [
+      {
+        "nav_usd": 200,
+        "non0_rebalance_events_per_yr": 61.54,
+        "alpaca_us_total_drag_qii0_pct": 0.154,
+        "alpaca_us_total_drag_no_qii_pct": 0.572,
+        "ibkr_us_total_drag_qii0_pct": 0.835,
+        "ibkr_lse_ucits_comm_pct": 116.93,
+        "ibkr_lse_ucits_total_drag_pct": 117.043
+      },
+      {
+        "nav_usd": 10000,
+        "non0_rebalance_events_per_yr": 61.54,
+        "alpaca_us_total_drag_qii0_pct": 0.154,
+        "alpaca_us_total_drag_no_qii_pct": 0.572,
+        "ibkr_us_total_drag_qii0_pct": 0.371,
+        "ibkr_lse_ucits_comm_pct": 2.339,
+        "ibkr_lse_ucits_total_drag_pct": 2.451
+      },
+      {
+        "nav_usd": 25000,
+        "non0_rebalance_events_per_yr": 61.54,
+        "alpaca_us_total_drag_qii0_pct": 0.154,
+        "alpaca_us_total_drag_no_qii_pct": 0.572,
+        "ibkr_us_total_drag_qii0_pct": 0.274,
+        "ibkr_lse_ucits_comm_pct": 0.936,
+        "ibkr_lse_ucits_total_drag_pct": 1.049
+      },
+      {
+        "nav_usd": 60000,
+        "non0_rebalance_events_per_yr": 61.54,
+        "alpaca_us_total_drag_qii0_pct": 0.154,
+        "alpaca_us_total_drag_no_qii_pct": 0.572,
+        "ibkr_us_total_drag_qii0_pct": 0.215,
+        "ibkr_lse_ucits_comm_pct": 0.394,
+        "ibkr_lse_ucits_total_drag_pct": 0.506
+      }
+    ],
+    "V5_D7_track_f_center_ablation": [
+      {
+        "nav_usd": 200,
+        "non0_rebalance_events_per_yr": 6.14,
+        "alpaca_us_total_drag_qii0_pct": 0.175,
+        "alpaca_us_total_drag_no_qii_pct": 0.568,
+        "ibkr_us_total_drag_qii0_pct": 1.678,
+        "ibkr_lse_ucits_comm_pct": 11.673,
+        "ibkr_lse_ucits_total_drag_pct": 11.824
+      },
+      {
+        "nav_usd": 10000,
+        "non0_rebalance_events_per_yr": 6.14,
+        "alpaca_us_total_drag_qii0_pct": 0.175,
+        "alpaca_us_total_drag_no_qii_pct": 0.568,
+        "ibkr_us_total_drag_qii0_pct": 0.218,
+        "ibkr_lse_ucits_comm_pct": 0.234,
+        "ibkr_lse_ucits_total_drag_pct": 0.385
+      },
+      {
+        "nav_usd": 25000,
+        "non0_rebalance_events_per_yr": 6.14,
+        "alpaca_us_total_drag_qii0_pct": 0.175,
+        "alpaca_us_total_drag_no_qii_pct": 0.568,
+        "ibkr_us_total_drag_qii0_pct": 0.192,
+        "ibkr_lse_ucits_comm_pct": 0.102,
+        "ibkr_lse_ucits_total_drag_pct": 0.252
+      },
+      {
+        "nav_usd": 60000,
+        "non0_rebalance_events_per_yr": 6.14,
+        "alpaca_us_total_drag_qii0_pct": 0.175,
+        "alpaca_us_total_drag_no_qii_pct": 0.568,
+        "ibkr_us_total_drag_qii0_pct": 0.183,
+        "ibkr_lse_ucits_comm_pct": 0.083,
+        "ibkr_lse_ucits_total_drag_pct": 0.234
+      }
+    ]
+  },
+  "cumulative_M": 122
+}

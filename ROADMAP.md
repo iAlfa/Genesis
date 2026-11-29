@@ -307,6 +307,25 @@ flowchart LR
 |---|---|---|---|---|---|
 | 2026-11-29 | Add | Track D / Track F / `SPEC_v5.0.md` | Frozen `SPEC_v5.0.md` (`804e581d867cf5da4ce07adb46f6e4a5e850009375ff032e3ecf55ecd3b4b389`) on `v5-design` prior to any `v5/` implementation or market data lock | Owner approved Q1–Q9 & `approve` | Freezes `SPEC_v5.0.md`; `v2/`, `v3/`, `main` untouched |
 
+## r20 (2026-11-29) Genesis v5 Gate 1A, Gate 1B, and Single-Shot Gate 2 Audit Complete (`FAIL — REJECT`, `M = 122`)
 
+- **Gate 1A (`5ec2890`, `1d8ef54`, `135024d`):** Isolated `v5/` package (`zero` runtime imports from `v2/`–`v4/`/`data_foundation/`) + `31` 100%-synthetic unit tests (`31 passed in 109.30s`; `v3/tests` `28 passed in 8.61s` untouched), `7/7` targeted mutations killed, `supply-chain-risk-auditor` (`0/31` known advisories/yanked/archived), `vibe-security` (`0` exposed credentials), and independent read-only `ponytail-review` finding `10` concrete issues (bond-holiday compounding & causal `DTB3` ffill, Track F `open_pre_equity` normalization + `y_cash`, Top-3 tripwire scope & `initial_peak=1.0`, `NaN` `raw_open`/`raw_close` guard, stale integrity SHA guard & idempotent `--allow-repeat`, overlap daily-return compounding, `evaluate_fixed_benchmark` DataFrame normalization, atomic CSV writes, and shared helpers) — all `10` resolved and verified (`Verdict: Ship.`).
+- **Gate 1B (`4784786` via GitHub Actions `46267459111`):** Locked `15` CSVs & `2` parity JSONs under `v5/data/MANIFEST.json` (`839841cb69d421758e5cb4960ae2778e0315cc4770f85c132c4d8ecbf12fc237`, `4,907` XNYS sessions `2007-05-30..2026-11-27` for `SPY/IEF/GLD/BIL/SHY`, `1,633` `SGOV` rows, `1,962` USD LSE `CSPX.L/IDTM.L/IGLN.L/IB01.L` rows, `1962–2007` FRED/Ken French series, and `v3` SHA-256 verified reference copies). Tiingo-vs-Yahoo parity cleared `P99 <= 5 bps` across all 6 US tickers (`0.05–1.55 bps` P99; caught Yahoo `2012-11-01` missing `SHY` dividend). Offline `v5/integrity_metrics.json`: `all_checks_passed = true`.
+- **Gate 2 Single-Shot Frozen Run & Independent Pure-Stdlib Audit (`GATE 2 AUDIT: VERIFIED`, max diff `6.661e-14`):**
+  - Artifacts archived at `v5/results/v5_grid_metrics.json` (`f541185fe0f4fdf97fef6877001a575c1e28d8f2b6761fa90eca34fa3cf64bef`), `v5/results/v5_baseline_report.md` (`9b750e59a4b2d7710f709e784352681d2e3e3170234617f726e5667d4cc39145`), and append-only `v5/TRIAL_LEDGER.json` (`M = 113 + 9 = 122`).
+  - **Binding Gate 2 Scorecard (`SPEC_v5.0.md` Section 4):**
+    - `C2a` (`PASS`): Centre `(8%/40d)` beat DD-matched static `50/30/20` (`α*=0.64453125`) by **`-0.43 pp`** (`6.92%` vs `6.49%`; `9/9` variants beat matched benchmark `-0.82..-0.09 pp`).
+    - `C2b` (`PASS`): **`7/9`** grid variants passed plateau (`Max DD <= 18%` & `gap <= 1.00 pp`; `v9_w40` `18.11%`, `v9_w60` `18.95%` failed).
+    - `C3` (`PASS`): Centre turnover **`73.51%/yr`** (`<= 150%/yr`, saving `89.78 pp/yr` vs `163.28%/yr` center-rebalance).
+    - `C5` (`PASS`): 45-year `1962–2007` Pre-ETF OOS cut Max DD **`25.57%` vs `32.25%`** static with `Excess SR = 0.347`.
+    - `Tripwire` (`PASS`): Top-3 episodes (`16.66%` GFC, `14.73%` 2022 Rate Shock, `11.50%` COVID) `CLEAR`.
+    - **`C1` (`FAIL`), `C4a` (`FAIL`), `C4b` (`FAIL`):** Centre `(8%/40d)` hit **`16.66%`** Max DD during May 2008–Mar 2009 GFC (`> 15.00%` `C1` threshold; note `7%/20d` `14.51%` and `7%/40d` `14.87%` cleared `15%`), pushing `C4a` Late-Fill (`17.25%`, `-0.34 pp`) and `C4b` 2× Cost (`16.70%`, `-0.41 pp`) above `16.00%`.
+  - **Key Diagnostic Insights (`V5-D1`–`V5-D7`):**
+    - `v5` outperformed `v3 SPY (8%/40d)` over the `4,825`-day overlap (`2007-09-04..2026-11-05`) on CAGR (`7.05%` vs `6.80%`), Excess SR (`0.763` vs `0.586`), and turnover (`73.5%/yr` vs `315.1%/yr`), while lagging on GFC DD (`16.66%` vs `14.38%`).
+    - `SGOV` (`2020-09..2026-11`) parity vs `BIL`: `7.27%` vs `7.25%` CAGR, `14.69%` vs `14.74%` DD; `UCITS_MIRROR` (`2019-06..2026-11`): `8.55%` CAGR (`14.94%` DD) vs US same-window `8.54%` (`14.73%` DD). (`IDTM.L` logged 16 semi-annual distributions via `auto_adjust=True`).
+    - **Track F Rebalance Discovery (`V5-D7`):** Daily NTZ-edge cuts dollar turnover by `89.78 pp/yr` (best on $0-comm Alpaca US at `0.154%/yr`), but hugs the boundary causing `61.54 events/yr` vs `6.14/yr` for center-rebalancing — triggering `$1.90/leg` minimum commissions on IBKR LSE UCITS (`2.451%/yr` at `$10k` edge vs `0.385%/yr` center).
+- **Verdict:** **`FAIL — REJECT`** (no post-hoc retuning of `v5`; `main` & active `v3` Stage 0 harness untouched).
 
-
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-29 | Add | Track D / Gate 2 | Gate 1A (`5ec2890..135024d`), Gate 1B (`4784786`), and single-shot Gate 2 (`v5/results/`): `GATE 2 AUDIT: VERIFIED` (`FAIL — REJECT` on GFC C1 DD `16.66%`; `M = 122` locked) | Independent Gate 1A & Gate 2 Auditors | None (frozen `SPEC_v5.0.md` closed; `v2/`–`v4/` & `main` untouched) |

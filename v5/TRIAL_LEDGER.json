@@ -110,6 +110,51 @@
       "manifest_sha256": "5b0c572f0cd07bf730b51cc485064754df491ef920650c67509ea5a1865a08c5",
       "metrics_json_sha256": "5d5e60874d0418ea1043723ed2ce40495a27f9bc3b91ca8728948590d38b6625",
       "report_md_sha256": "0f2f42ca85e1a3eba98ad0746e8407d37e9d309e852e0a9bf72c1de88ac158ef"
+    },
+    {
+      "generation": "v5",
+      "strategy": "two_stage_multi_asset_vol_target_50_30_20_daily_ntz_edge",
+      "date": "2026-11-29T13:36:02.543551+00:00",
+      "markets": {
+        "main": [
+          "SPY",
+          "IEF",
+          "GLD",
+          "BIL"
+        ],
+        "pre_etf_oos": [
+          "EQ",
+          "BD10Y",
+          "TBILL3M"
+        ],
+        "ucits_mirror": [
+          "CSPX.L",
+          "IDTM.L",
+          "IGLN.L",
+          "IB01.L"
+        ],
+        "parity_substitutes": [
+          "SGOV",
+          "SHY"
+        ]
+      },
+      "sample_window": "2007-09-04..2026-11-27",
+      "trial_count_added_to_M": 9,
+      "breakdown": {
+        "main_grid": 9
+      },
+      "informational_stress_and_ablation_runs": {
+        "centre_stress_t2_6bps_10bps": 3,
+        "pre_etf_oos_c5": 2,
+        "rebalance_center_and_21offset_and_eom": 23,
+        "v3_overlap_and_sgov_shy_substitutes": 4,
+        "ucits_mirror": 2,
+        "static_and_spy_benchmarks": 2
+      },
+      "verdict": "FAIL \u2014 REJECT",
+      "manifest_sha256": "839841cb69d421758e5cb4960ae2778e0315cc4770f85c132c4d8ecbf12fc237",
+      "metrics_json_sha256": "f541185fe0f4fdf97fef6877001a575c1e28d8f2b6761fa90eca34fa3cf64bef",
+      "report_md_sha256": "9b750e59a4b2d7710f709e784352681d2e3e3170234617f726e5667d4cc39145"
     }
   ]
 }
