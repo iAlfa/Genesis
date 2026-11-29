@@ -292,5 +292,16 @@ flowchart LR
 |---|---|---|---|---|---|
 | 2026-11-20 | Add | Stage 0 / V3-DEC-15 | Added `v3/shadow/` harness + synthetic injections (`ponytail-review` verified, `27 passed`) and logged Stage 0 Day 1/20 (`2026-11-19`, parity `1.11e-16`) | Owner authorized Stage 0 | None (`v2/`, `SPEC_v3.0.md`, `v3/*.py` untouched) |
 
+## r17 (2026-11-29) Track D: `SPEC_v4.0.md` frozen on `v4-design` before any `v4/` code or market data inspection
+
+- Branched `v4-design` off `origin/main` (`4cba6c8`, leaving frozen `v2/`, `v3/`, `SPEC_v3.0.md`, and active Stage 0 `v3/shadow/shadow_journal.json` completely untouched).
+- Completed 13-question structured `/grill-me` design interview (`V4-DEC-1`–`V4-DEC-13`) and drafted `SPEC_v4.0.md` following `spec-driven-development` and Genesis Track D `D6` governance.
+- **Frozen `SPEC_v4.0.md` SHA-256:** `5f074fef96c8a0bab2b6fad74f35d8300b901e1f6bb98df8f90d4b2b97b60ba0` (`V4-DEC-1`–`V4-DEC-13` locked: long-only monthly excess-over-`BIL` absolute trend with un-renormalized zero-mean RMS inverse-vol risk parity, 3×3 grid `L ∈ {126, 189, 252}` × `N ∈ {20, 40, 60}` centred at `(189d / 40d)`, main window `2008-06-02..2026-11-05` `T = 4,638` across Primary `TLT/GLD/DBC/BIL` + sealed OOS `LQD/VNQ/EEM/BIL`, binding matched-DD unmasked InvVol+`BIL` benchmark, `5 bps` base / `10 bps` + `fill_delay=2` binding stresses / `20 bps` crash diagnostic, Criterion 1 `<= 18%` Primary / `<= 25%` OOS, Criterion 2 `<= 1.00 pp` centre + `>= 7/9` plateau, Criterion 3 `corr(v4_primary, v3_SPY) <= 0.30`, cumulative `TRIAL_LEDGER.json` `M = 113`, Huang et al. 2020 expanding-mean diagnostic, 4-offset timing-luck check, pre-Lehman `SHY` diagnostic `2007-03-01..2026-11-05` `T = 4,954`, and parallel Stage 0 `>= 20` clean days + `>= 1` live month-end rebalance event).
+- Next: Gate 1A (`v4/` implementation under `test-driven-development`, 100% synthetic unit + causal-prefix + invariant + mutation tests, and `ponytail-review`), followed by Gate 1B (`supply-chain-risk-auditor`, data lock & `v4/data/MANIFEST.json`) and single-shot Gate 2 + independent read-only subagent audit.
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-29 | Add | Track D / D6 | Frozen `SPEC_v4.0.md` (`5f074fef96c8a0bab2b6fad74f35d8300b901e1f6bb98df8f90d4b2b97b60ba0`) committed on `v4-design` before any `v4/` code or ticker data download/inspection | Owner approved Q1–Q13 & freeze | Freezes `SPEC_v4.0.md`; `v2/`, `v3/`, `main` untouched |
+
 
 
