@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "spec_version": "SPEC_v5.0.md",
+  "files": {
+    "bil_daily_adj.csv": {
+      "sha256": "de5d3e3dff64532f66eeda165acca80cf30d82e580e3980974d4fc7aae3d4ded",
+      "row_count": 4907,
+      "first_date": "2007-05-30",
+      "last_date": "2026-11-27"
+    },
+    "cspx_l_daily_adj.csv": {
+      "sha256": "5d92a1fea2218279496b016a099a1a721214b32680159c15c6af6e63765f1de3",
+      "row_count": 1962,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "fred_dgs10.csv": {
+      "sha256": "a8c4b203eb78705ab0d8d14c7cf74550eb2d8b50745479b96c62c984dc583998",
+      "row_count": 11482,
+      "first_date": "1962-01-02",
+      "last_date": "2007-12-31"
+    },
+    "fred_dtb3.csv": {
+      "sha256": "dbbaf403ac4f95be4045470c9c87082ac0e49e3c0b240d0320f48618555b664e",
+      "row_count": 11483,
+      "first_date": "1962-01-02",
+      "last_date": "2007-12-31"
+    },
+    "gld_daily_adj.csv": {
+      "sha256": "12a46444f838c9a54dd9cbbd9cece4dea8161931d19005826a16b827011e18ab",
+      "row_count": 4907,
+      "first_date": "2007-05-30",
+      "last_date": "2026-11-27"
+    },
+    "ib01_l_daily_adj.csv": {
+      "sha256": "b8bde35dd947a5d97880380d856928c007f2ce2afcc96356da63fbd8e888f700",
+      "row_count": 1962,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "idtm_l_daily_adj.csv": {
+      "sha256": "ae232b7a95cd570c35376289cc7a34410b74ddfeee5dabef350fb563f6fbd970",
+      "row_count": 1962,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "ief_daily_adj.csv": {
+      "sha256": "e0844aa2f00efb79932fc35f540d4a78ffc96136b26bf99a7a822d41c150a72c",
+      "row_count": 4907,
+      "first_date": "2007-05-30",
+      "last_date": "2026-11-27"
+    },
+    "igln_l_daily_adj.csv": {
+      "sha256": "b0e3ab231cfcab09d56e705724653da865b82edf633e6193361a4803d225edec",
+      "row_count": 1962,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "kf_daily_factors.csv": {
+      "sha256": "b0f80a5add31f8f2bf50993ea00a5e06db579339c90acfaf7f029193ac388b42",
+      "row_count": 11579,
+      "first_date": "1962-01-02",
+      "last_date": "2007-12-31"
+    },
+    "ref_shy_daily_adj.csv": {
+      "sha256": "ae521e42ef054f462abe22cbdc5c8534551d0db16dc8cede61fa40da12804ab0",
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05"
+    },
+    "ref_spy_daily_adj.csv": {
+      "sha256": "1677615cea69692646410e1503aea23061dde4952906347a818f8089838710bd",
+      "row_count": 8501,
+      "first_date": "1993-01-29",
+      "last_date": "2026-11-05"
+    },
+    "sgov_daily_adj.csv": {
+      "sha256": "44b653673e8ccf69ac4df969fad01d3a7c68a3cef28af42afdb95cdf29e3fc74",
+      "row_count": 1633,
+      "first_date": "2020-06-01",
+      "last_date": "2026-11-27"
+    },
+    "shy_daily_adj.csv": {
+      "sha256": "c255e1075d6132a4eaa8224f811a88bc708faa352de018761c0742c97e798a0e",
+      "row_count": 4907,
+      "first_date": "2007-05-30",
+      "last_date": "2026-11-27"
+    },
+    "spy_daily_adj.csv": {
+      "sha256": "691495814bc9cb2f4f4ffd6ac38279b6b5caa19b82be6a8bd39d7e98090e2bd5",
+      "row_count": 4907,
+      "first_date": "2007-05-30",
+      "last_date": "2026-11-27"
+    }
+  },
+  "metadata_files": {
+    "tiingo_vs_yahoo_parity_summary.json": {
+      "sha256": "0764d705063c3a2e148c273f795bc110df1a218aea8758f3d9b24e513b30e3e8"
+    },
+    "ucits_alignment_summary.json": {
+      "sha256": "3ee2b03a685e36a7b498f60451d57766456fc1727ce1a9c144aa8c5f1fcf01e9"
+    }
+  }
+}
