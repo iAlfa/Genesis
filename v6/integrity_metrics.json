@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-11-29T19:54:49.159863+00:00",
+  "manifest_sha256": "332bc92e45627558b0bd11a1919b62b3c3017b8a40cdade32bd35af1336fc178",
+  "all_checks_passed": true,
+  "checks": {
+    "manifest_integrity": {
+      "passed": true,
+      "file_count": 18,
+      "v3_ref_spy_sha_ok": true,
+      "v3_ref_shy_sha_ok": true,
+      "errors": []
+    },
+    "main_and_oos_alignment": {
+      "passed": true,
+      "main_rows": 4907,
+      "main_warmup_sessions": 67,
+      "main_active_sessions": 4840,
+      "oos_intl_rows": 4867,
+      "oos_intl_warmup_sessions": 69,
+      "oos_intl_active_sessions": 4798,
+      "missing_xnys": [],
+      "extra_xnys": [],
+      "missing_oos_xnys": [],
+      "sgov_rows": 1633,
+      "sgov_subset_of_main": true
+    },
+    "ucits_alignment_and_calendar": {
+      "passed": true,
+      "total_rows": 1962,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27",
+      "warmup_sessions": 69,
+      "all_usd_currency": true,
+      "all_zero_dividends_acc": true,
+      "dividend_events_count": {
+        "CSPX.L": 0,
+        "CBU0.L": 0,
+        "IGLN.L": 0,
+        "IB01.L": 0
+      },
+      "dropped_vs_xlon_count": 2
+    },
+    "pre_etf_integrity": {
+      "passed": true,
+      "dgs10_rows": 11482,
+      "dtb3_rows": 11483,
+      "kf_rows": 11579,
+      "bond_warmup_sessions": 61,
+      "last_date_max": "2007-12-31"
+    },
+    "ohlc_sanity_and_adj_ratio": {
+      "passed": true,
+      "max_adj_raw_open_close_rel_diff": 6.656937531046173e-12,
+      "ucits_ohlc_envelope_warnings": [
+        {
+          "ticker": "CSPX.L",
+          "count": 3,
+          "max_hi_rel_diff": 0.0,
+          "max_lo_rel_diff": 0.047765,
+          "sample_dates": [
+            "2020-06-15",
+            "2024-05-02",
+            "2026-03-02"
+          ]
+        },
+        {
+          "ticker": "CBU0.L",
+          "count": 72,
+          "max_hi_rel_diff": 0.00305,
+          "max_lo_rel_diff": 0.003932,
+          "sample_dates": [
+            "2019-03-14",
+            "2019-03-27",
+            "2019-05-01",
+            "2019-05-17",
+            "2019-05-22"
+          ]
+        },
+        {
+          "ticker": "IGLN.L",
+          "count": 2,
+          "max_hi_rel_diff": 0.003636,
+          "max_lo_rel_diff": 0.0,
+          "sample_dates": [
+            "2019-02-20",
+            "2026-03-02"
+          ]
+        },
+        {
+          "ticker": "IB01.L",
+          "count": 49,
+          "max_hi_rel_diff": 0.000389,
+          "max_lo_rel_diff": 0.000548,
+          "sample_dates": [
+            "2019-02-28",
+            "2019-03-01",
+            "2019-03-06",
+            "2019-03-07",
+            "2019-03-08"
+          ]
+        }
+      ],
+      "errors": []
+    },
+    "zero_flatline_10d_windows": {
+      "passed": true,
+      "min_10d_ann_rms_vol": {
+        "SPY": 0.01926376,
+        "IEF": 0.01091791,
+        "GLD": 0.03658184,
+        "MAIN_BASKET_50_30_20": 0.01779826,
+        "VEA": 0.03125149,
+        "TIP": 0.00897174,
+        "IAU": 0.03353456,
+        "OOS_INTL_BASKET_50_30_20": 0.02152003,
+        "CSPX.L": 0.0381923,
+        "CBU0.L": 0.01485768,
+        "IGLN.L": 0.04169952,
+        "UCITS_BASKET_50_30_20": 0.02461737
+      }
+    },
+    "tiingo_vs_yahoo_parity": {
+      "passed": true,
+      "tickers": {
+        "SPY": {
+          "ticker": "SPY",
+          "common_rows": 4907,
+          "first_common_date": "2007-05-30",
+          "last_common_date": "2026-11-27",
+          "tiingo_only_dates": [],
+          "yahoo_only_dates": [],
+          "return_diff_p50_bps": 0.0013,
+          "return_diff_p95_bps": 0.0057,
+          "return_diff_p99_bps": 1.5527,
+          "return_diff_max_bps": 17.2332,
+          "return_diff_max_date": "2015-08-27",
+          "tiingo_dividend_events": 78,
+          "yahoo_dividend_events": 78,
+          "tiingo_only_dividend_dates": [],
+          "yahoo_only_dividend_dates": [],
+          "yahoo_currency": "USD"
+        },
+        "IEF": {
+          "ticker": "IEF",
+          "common_rows": 4907,
+          "first_common_date": "2007-05-30",
+          "last_common_date": "2026-11-27",
+          "tiingo_only_dates": [],
+          "yahoo_only_dates": [],
+          "return_diff_p50_bps": 0.0023,
+          "return_diff_p95_bps": 0.0214,
+          "return_diff_p99_bps": 0.3317,
+          "return_diff_max_bps": 13.6533,
+          "return_diff_max_date": "2007-06-21",
+          "tiingo_dividend_events": 234,
+          "yahoo_dividend_events": 234,
+          "tiingo_only_dividend_dates": [],
+          "yahoo_only_dividend_dates": [],
+          "yahoo_currency": "USD"
+        },
+        "GLD": {
+          "ticker": "GLD",
+          "common_rows": 4907,
+          "first_common_date": "2007-05-30",
+          "last_common_date": "2026-11-27",
+          "tiingo_only_dates": [],
+          "yahoo_only_dates": [],
+          "return_diff_p50_bps": 0.0002,
+          "return_diff_p95_bps": 0.0008,
+          "return_diff_p99_bps": 0.311,
+          "return_diff_max_bps": 50.6202,
+          "return_diff_max_date": "2007-06-21",
+          "tiingo_dividend_events": 0,
+          "yahoo_dividend_events": 0,
+          "tiingo_only_dividend_dates": [],
+          "yahoo_only_dividend_dates": [],
+          "yahoo_currency": "USD"
+        },
+        "BIL": {
+          "ticker": "BIL",
+          "common_rows": 4907,
+          "first_common_date": "2007-05-30",
+          "last_common_date": "2026-11-27",
+          "tiingo_only_dates": [],
+          "yahoo_only_dates": [],
+          "return_diff_p50_bps": 0.0007,
+          "return_diff_p95_bps": 0.3398,
+          "return_diff_p99_bps": 1.0933,
+          "return_diff_max_bps": 2.1872,
+          "return_diff_max_date": "2017-11-14",
+          "tiingo_dividend_events": 129,
+          "yahoo_dividend_events": 129,
+          "tiingo_only_dividend_dates": [],
+          "yahoo_only_dividend_dates": [],
+          "yahoo_currency": "USD"
+        },
+        "SHY": {
+          "ticker": "SHY",
+          "common_rows": 4907,
+          "first_common_date": "2007-05-30",
+          "last_common_date": "2026-11-27",
+          "tiingo_only_dates": [],
+          "yahoo_only_dates": [],
+          "return_diff_p50_bps": 0.0025,
+          "return_diff_p95_bps": 0.0391,
+          "return_diff_p99_bps": 0.6048,
+          "return_diff_max_bps": 19.7467,
+          "return_diff_max_date": "2007-09-14",
+          "tiingo_dividend_events": 234,
+          "yahoo_dividend_events": 233,
+          "tiingo_only_dividend_dates": [
+            "2012-11-01"
+          ],
+          "yahoo_only_dividend_dates": [],
+          "yahoo_currency": "USD"
+        },
+        "VEA": {
+          "ticker": "VEA",
+          "common_rows": 4867,
+          "first_common_date": "2007-07-26",
+          "last_common_date": "2026-11-27",
+          "tiingo_only_dates": [],
+          "yahoo_only_dates": [],
+          "return_diff_p50_bps": 0.0013,
+          "return_diff_p95_bps": 0.006,
+          "return_diff_p99_bps": 1.4715,
+          "return_diff_max_bps": 83.4116,
+          "return_diff_max_date": "2014-07-18",
+          "tiingo_dividend_events": 67,
+          "yahoo_dividend_events": 67,
+          "tiingo_only_dividend_dates": [],
+          "yahoo_only_dividend_dates": [],
+          "yahoo_currency": "USD"
+        },
+        "TIP": {
+          "ticker": "TIP",
+          "common_rows": 4867,
+          "first_common_date": "2007-07-26",
+          "last_common_date": "2026-11-27",
+          "tiingo_only_dates": [],
+          "yahoo_only_dates": [],
+          "return_diff_p50_bps": 0.0017,
+          "return_diff_p95_bps": 0.0182,
+          "return_diff_p99_bps": 0.4038,
+          "return_diff_max_bps": 58.6666,
+          "return_diff_max_date": "2008-04-03",
+          "tiingo_dividend_events": 168,
+          "yahoo_dividend_events": 169,
+          "tiingo_only_dividend_dates": [],
+          "yahoo_only_dividend_dates": [
+            "2008-04-03"
+          ],
+          "yahoo_currency": "USD"
+        },
+        "IAU": {
+          "ticker": "IAU",
+          "common_rows": 4867,
+          "first_common_date": "2007-07-26",
+          "last_common_date": "2026-11-27",
+          "tiingo_only_dates": [],
+          "yahoo_only_dates": [],
+          "return_diff_p50_bps": 0.0003,
+          "return_diff_p95_bps": 0.0009,
+          "return_diff_p99_bps": 3.2429,
+          "return_diff_max_bps": 71.5994,
+          "return_diff_max_date": "2014-07-17",
+          "tiingo_dividend_events": 0,
+          "yahoo_dividend_events": 0,
+          "tiingo_only_dividend_dates": [],
+          "yahoo_only_dividend_dates": [],
+          "yahoo_currency": "USD"
+        },
+        "SGOV": {
+          "ticker": "SGOV",
+          "common_rows": 1633,
+          "first_common_date": "2020-06-01",
+          "last_common_date": "2026-11-27",
+          "tiingo_only_dates": [],
+          "yahoo_only_dates": [],
+          "return_diff_p50_bps": 0.0008,
+          "return_diff_p95_bps": 0.0208,
+          "return_diff_p99_bps": 0.0513,
+          "return_diff_max_bps": 0.9998,
+          "return_diff_max_date": "2020-07-20",
+          "tiingo_dividend_events": 76,
+          "yahoo_dividend_events": 76,
+          "tiingo_only_dividend_dates": [],
+          "yahoo_only_dividend_dates": [],
+          "yahoo_currency": "USD"
+        }
+      },
+      "errors": []
+    }
+  }
+}

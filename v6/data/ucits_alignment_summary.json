@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "window": "2019-02-20..2026-11-27",
+  "xlon_expected_sessions": 1964,
+  "aligned_common_sessions": 1962,
+  "dropped_vs_xlon": [
+    "2025-10-24",
+    "2026-03-06"
+  ],
+  "extra_vs_xlon": [],
+  "currencies": {
+    "CSPX.L": "USD",
+    "CBU0.L": "USD",
+    "IGLN.L": "USD",
+    "IB01.L": "USD"
+  },
+  "dividend_events_count": {
+    "CSPX.L": 0,
+    "CBU0.L": 0,
+    "IGLN.L": 0,
+    "IB01.L": 0
+  },
+  "per_ticker_raw_rows": {
+    "CSPX.L": 1962,
+    "CBU0.L": 1962,
+    "IGLN.L": 1964,
+    "IB01.L": 1964
+  }
+}
