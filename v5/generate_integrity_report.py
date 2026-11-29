@@ -217,7 +217,9 @@ def verify_and_generate_report(
 
     # 5. OHLC sanity & adj_open/adj_close ratio check
     all_ohlcv = {**main_frames, "SGOV": sgov_df, **ucits_frames}
+    tiingo_tickers = set(MAIN_TICKERS) | {"SGOV"}
     ohlc_errors: list[str] = []
+    ucits_envelope_warnings: list[dict[str, Any]] = []
     max_rel_ratio_diff = 0.0
     for ticker, df in all_ohlcv.items():
         o = df["open"].to_numpy(dtype=float)
@@ -229,10 +231,31 @@ def verify_and_generate_report(
             continue
         if not ((o > 0.0).all() and (h > 0.0).all() and (l_arr > 0.0).all() and (c > 0.0).all()):
             ohlc_errors.append(f"{ticker}: non-positive OHLC")
-        if not (h * (1.0 + 1e-6) >= np.maximum(o, c)).all():
-            ohlc_errors.append(f"{ticker}: high < max(open, close)")
-        if not (np.minimum(o, c) * (1.0 + 1e-6) >= l_arr).all():
-            ohlc_errors.append(f"{ticker}: low > min(open, close)")
+
+        hi_viol = h * (1.0 + 1e-6) < np.maximum(o, c)
+        lo_viol = np.minimum(o, c) * (1.0 + 1e-6) < l_arr
+        if ticker in tiingo_tickers:
+            if hi_viol.any():
+                ohlc_errors.append(f"{ticker}: high < max(open, close)")
+            if lo_viol.any():
+                ohlc_errors.append(f"{ticker}: low > min(open, close)")
+        else:
+            # Yahoo LSE feeds occasionally exclude opening/closing auctions from intraday High/Low
+            bad_mask = hi_viol | lo_viol
+            if bad_mask.any():
+                rel_hi = float(np.max((np.maximum(o, c) - h) / np.maximum(1e-12, h)))
+                rel_lo = float(np.max((l_arr - np.minimum(o, c)) / np.maximum(1e-12, l_arr)))
+                ucits_envelope_warnings.append(
+                    {
+                        "ticker": ticker,
+                        "count": int(np.sum(bad_mask)),
+                        "max_hi_rel_diff": round(max(0.0, rel_hi), 6),
+                        "max_lo_rel_diff": round(max(0.0, rel_lo), 6),
+                        "sample_dates": [str(d) for d in df.index[bad_mask][:5]],
+                    }
+                )
+                if max(rel_hi, rel_lo) > 0.10:
+                    ohlc_errors.append(f"{ticker}: severe OHLC envelope anomaly > 10% (rel_hi={rel_hi:.4f}, rel_lo={rel_lo:.4f})")
 
         if "raw_open" in df.columns and "raw_close" in df.columns:
             ro = df["raw_open"].astype(float).to_numpy(dtype=float)
@@ -254,6 +277,7 @@ def verify_and_generate_report(
     checks["ohlc_sanity_and_adj_ratio"] = {
         "passed": len(ohlc_errors) == 0,
         "max_adj_raw_open_close_rel_diff": max_rel_ratio_diff,
+        "ucits_ohlc_envelope_warnings": ucits_envelope_warnings,
         "errors": ohlc_errors,
     }
 
