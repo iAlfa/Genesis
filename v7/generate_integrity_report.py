@@ -247,6 +247,10 @@ def main() -> None:
     rep = verify_and_generate_report(args.data_dir, args.output, enforce_xnys_calendar=True)
     print(f"Genesis v7 Gate 1B Integrity Passed: {rep['all_checks_passed']}")
     if not rep["all_checks_passed"]:
+        for name, detail in rep["checks"].items():
+            if not detail.get("passed", False):
+                summary = {k: v for k, v in detail.items() if k not in {"tickers", "min_40d_ann_rms_vol"}}
+                print(f"FAILED CHECK [{name}]: {json.dumps(summary)}")
         raise SystemExit(1)
 
 
