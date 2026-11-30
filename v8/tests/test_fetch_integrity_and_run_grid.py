@@ -144,7 +144,8 @@ def test_fetch_data_guards_and_disjoint_universes(tmp_path: Path, monkeypatch: p
                 _walk(v)
 
     for entry in ledger_raw["entries"]:
-        _walk(entry.get("markets"))
+        if entry.get("generation") != "v8":
+            _walk(entry.get("markets"))
 
     assert len(set(fetch_data.PRIMARY_TICKERS) & set(fetch_data.OOS_V8_TICKERS)) == 0
     assert len(spent & set(fetch_data.OOS_V8_TICKERS)) == 0, f"Spent tickers leaked into OOS_V8: {spent & set(fetch_data.OOS_V8_TICKERS)}"
@@ -214,9 +215,11 @@ def test_run_grid_e2e_synthetic_and_trial_ledger_guard(tmp_path: Path, monkeypat
     rep = gir.verify_and_generate_report(data_dir, integ_p, enforce_xnys_calendar=False)
     assert rep["all_checks_passed"] is True
 
-    # Copy REAL v8/TRIAL_LEDGER.json schema (generation + summed M == 142)
+    # Construct pre-Gate-2 ledger fixture from REAL v8/TRIAL_LEDGER.json schema (prior v1-v7 entries summing to M == 142)
+    real_ledger = json.loads(Path("v8/TRIAL_LEDGER.json").read_text(encoding="utf-8"))
+    real_ledger["entries"] = [e for e in real_ledger["entries"] if e.get("generation") != "v8"]
     ledger_p = tmp_path / "TRIAL_LEDGER.json"
-    ledger_p.write_text(Path("v8/TRIAL_LEDGER.json").read_text(encoding="utf-8"), encoding="utf-8")
+    ledger_p.write_text(json.dumps(real_ledger, indent=2), encoding="utf-8")
 
     ref_df = pd.read_csv(data_dir / "ref_spy_daily_adj.csv")
     active_end = str(ref_df["date"].iloc[-1])
