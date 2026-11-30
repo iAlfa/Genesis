@@ -207,6 +207,56 @@
       "manifest_sha256": "332bc92e45627558b0bd11a1919b62b3c3017b8a40cdade32bd35af1336fc178",
       "metrics_json_sha256": "8acfc303b5ef252b758da53e684e780d64324dc881ef677632a687050a705d50",
       "report_md_sha256": "24fbab73c232d6cbb230461231300d7af3b47c6c1d78d1788e0a4ab139265617"
+    },
+    {
+      "generation": "v7",
+      "strategy": "sleeve2_broad_multi_asset_continuous_ewmac_two_stage_rp_monthly_inertia",
+      "date": "2026-11-30T06:05:12.468856+00:00",
+      "markets": {
+        "primary": [
+          "SPY",
+          "VGK",
+          "EEM",
+          "IEF",
+          "TIP",
+          "MBB",
+          "HYG",
+          "LQD",
+          "VNQ",
+          "GLD",
+          "SLV",
+          "XLE",
+          "SHV"
+        ],
+        "oos_broad": [
+          "MDY",
+          "EWJ",
+          "EWC",
+          "FXI",
+          "IEI",
+          "BND",
+          "RWR",
+          "RWX",
+          "XLU",
+          "XME",
+          "GDX",
+          "XLB",
+          "SHV"
+        ],
+        "parity_substitute": [
+          "SGOV"
+        ]
+      },
+      "sample_window": "2008-05-01..2026-11-27",
+      "trial_count_added_to_M": 10,
+      "breakdown": {
+        "primary_grid": 9,
+        "oos_broad_centre": 1
+      },
+      "verdict": "FAIL \u2014 REJECT",
+      "manifest_sha256": "514036b9a3b4873b4816461c54ba5d37094d5887d9c937fcc8343cf5c5b20e24",
+      "metrics_json_sha256": "ffe811a81988d658b8fa25afbe4fd15837b2b5ad0b10d1f28d3dc2d1d5a1381f",
+      "report_md_sha256": "2624271573cc6129006251fb224e61373ac3d3e13a64bb82271869a64aeee26f"
     }
   ]
 }
