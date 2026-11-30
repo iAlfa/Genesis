@@ -76,6 +76,8 @@ def _build_synthetic_v7_bundle(tmp_path: Path, short_horizon: bool = False) -> t
         "schema_version": "1.0",
         "tickers": {
             t: {
+                "return_diff_p50_bps": 0.001,
+                "return_diff_p95_bps": 0.12,
                 "return_diff_p99_bps": 0.55,
                 "common_rows": len(sgov_dates) if t == fetch_data.SGOV_TICKER else len(main_dates),
             }
@@ -138,6 +140,8 @@ def test_integrity_passes_and_rejects_omitted_nan_and_truncated_overlap(
     p_path = data_dir / "tiingo_vs_yahoo_parity_summary.json"
     pj = json.loads(p_path.read_text(encoding="utf-8"))
     pj["tickers"]["VGK"]["return_diff_p99_bps"] = float("nan")
+    pj["tickers"]["EEM"]["return_diff_p95_bps"] = 5.5
+    pj["tickers"]["IEF"]["return_diff_p50_bps"] = 1.2
     pj["tickers"]["SPY"]["common_rows"] = 50
     p_path.write_text(json.dumps(pj, allow_nan=True), encoding="utf-8")
 
@@ -146,7 +150,10 @@ def test_integrity_passes_and_rejects_omitted_nan_and_truncated_overlap(
     assert rep2["all_checks_passed"] is False
     assert rep2["checks"]["manifest_integrity"]["passed"] is False
     assert rep2["checks"]["tiingo_vs_yahoo_parity"]["passed"] is False
-    assert any("Yahoo overlap" in err for err in rep2["checks"]["tiingo_vs_yahoo_parity"]["errors"])
+    errs = rep2["checks"]["tiingo_vs_yahoo_parity"]["errors"]
+    assert any("Yahoo overlap" in err for err in errs)
+    assert any("EEM P95 parity" in err for err in errs)
+    assert any("IEF P50 parity" in err for err in errs)
     # Output file must be strict RFC-8259 JSON (no bare NaN tokens)
     assert "NaN" not in integ_out.read_text(encoding="utf-8")
 

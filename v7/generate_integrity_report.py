@@ -196,7 +196,7 @@ def verify_and_generate_report(
         "min_40d_ann_rms_vol": {k: round(v, 8) for k, v in min_vols.items()},
     }
 
-    # 5. Tiingo-vs-Yahoo parity verification (P99 <= 5.0 bps AND >= 99% row overlap across all 26 US ETFs)
+    # 5. Tiingo-vs-Yahoo parity verification (V7-DEC-9a: P50 <= 1.0, P95 <= 5.0, P99 <= 50.0 bps & >= 99% overlap)
     parity_path = data_dir / "tiingo_vs_yahoo_parity_summary.json"
     parity_errors: list[str] = []
     tickers_parity: dict[str, Any] = {}
@@ -209,9 +209,17 @@ def verify_and_generate_report(
             if info is None:
                 parity_errors.append(f"Missing parity entry for {t}")
                 continue
-            p99 = float(info["return_diff_p99_bps"])
-            if not math.isfinite(p99) or p99 < 0.0 or p99 > 5.0:
-                parity_errors.append(f"{t} P99 parity {info['return_diff_p99_bps']} bps out of [0, 5.0]")
+            for key, label, cap in (
+                ("return_diff_p50_bps", "P50", 1.0),
+                ("return_diff_p95_bps", "P95", 5.0),
+                ("return_diff_p99_bps", "P99", 50.0),
+            ):
+                if key not in info:
+                    parity_errors.append(f"{t} missing {key}")
+                    continue
+                val = float(info[key])
+                if not math.isfinite(val) or val < 0.0 or val > cap:
+                    parity_errors.append(f"{t} {label} parity {info[key]} bps out of [0, {cap}]")
             csv_meta = files_meta.get(f"{t.lower()}_daily_adj.csv")
             if csv_meta is not None:
                 exp_rows = int(csv_meta["row_count"])

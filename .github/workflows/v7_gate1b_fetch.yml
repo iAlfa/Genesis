@@ -35,7 +35,7 @@ jobs:
 
       - name: Gate 1B — Fetch Tiingo/Yahoo 26 US ETFs & verify SHA-256 lock
         id: gate1b_fetch
-        if: ${{ hashFiles('v7/data/MANIFEST.json') == '' || github.event_name == 'workflow_dispatch' }}
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
         run: |
@@ -43,7 +43,7 @@ jobs:
           python -B -m v7.generate_integrity_report
 
       - name: Verify locked v7/data integrity report offline
-        if: ${{ steps.gate1b_fetch.outcome == 'skipped' }}
+        if: ${{ steps.gate1b_fetch.outcome == 'skipped' && hashFiles('v7/data/MANIFEST.json') != '' }}
         run: python -B -m v7.generate_integrity_report
 
       - name: Upload locked Gate 1B data bundle artifact
