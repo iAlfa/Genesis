@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "window": "2019-02-20..2026-11-27",
+  "tickers": {
+    "CSPX.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1962,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "IWDA.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1964,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "EIMI.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1964,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "CBU0.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1962,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "IDTP.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1962,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "DTLA.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1964,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "LQDA.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1964,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "IHYA.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1964,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "IGLN.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1964,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "ISLN.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1964,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "IUES.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1964,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    },
+    "IB01.L": {
+      "currency": "USD",
+      "dividend_events": 0,
+      "row_count": 1964,
+      "first_date": "2019-02-20",
+      "last_date": "2026-11-27"
+    }
+  }
+}
