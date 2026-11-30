@@ -385,6 +385,70 @@
       "manifest_sha256": "c2cbecad6ccb9ae1ceb4ee04df1b14e8ca4965062e3a70be464ce82b44176d2a",
       "metrics_json_sha256": "7a4803866ed3446e00240405c53ee852244415dc2637c2cf9777fab844d68eaa",
       "report_md_sha256": "6982d6359fcb4ecc14e5093146145e8200b7285548f7e452a48e8b7c20afa396"
+    },
+    {
+      "generation": "v10",
+      "strategy": "SPEC_v10.0.md Sleeve 2 Pure Symmetric Boyd L1 Turnover-Budget (tau=0.115, K=2, Zero Crash Valve) + 50/50 Blended Vol",
+      "date": "2026-11-30",
+      "markets": {
+        "primary": [
+          "SPY",
+          "VGK",
+          "EEM",
+          "IEF",
+          "TIP",
+          "MBB",
+          "HYG",
+          "LQD",
+          "VNQ",
+          "GLD",
+          "SLV",
+          "XLE",
+          "SHV"
+        ],
+        "oos_v10_global": [
+          "EWU",
+          "EWT",
+          "EWW",
+          "AGG",
+          "USIG",
+          "FXF",
+          "XLV",
+          "VPU",
+          "FXE",
+          "VDE",
+          "IYM",
+          "EXI",
+          "SHV"
+        ],
+        "ucits_mirror_non_binding": [
+          "CSPX.L",
+          "IWDA.L",
+          "EIMI.L",
+          "CBU0.L",
+          "IDTP.L",
+          "DTLA.L",
+          "LQDA.L",
+          "IHYA.L",
+          "IGLN.L",
+          "ISLN.L",
+          "IUES.L",
+          "IB01.L"
+        ],
+        "parity_substitute": [
+          "SGOV"
+        ]
+      },
+      "sample_window": "2008-05-01..2026-11-27",
+      "trial_count_added_to_M": 10,
+      "breakdown": {
+        "primary_grid": 9,
+        "oos_v10_global_centre": 1
+      },
+      "verdict": "FAIL \u2014 REJECT",
+      "manifest_sha256": "6a271e9b2534aa990d258a4b6402c502a3030a4aa620ef6235f751eff60c695f",
+      "metrics_json_sha256": "3346301dcd8170e982f1243f7fa33ebe8ef79fc7c1b71b229eaa6317fcc7b72d",
+      "report_md_sha256": "a335a47880cfc2e451e0e830e168212176084727626bf6ea38a40772cf88fda0"
     }
   ]
 }

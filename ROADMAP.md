@@ -497,6 +497,29 @@ flowchart LR
 |---|---|---|---|---|---|
 | 2026-11-30 | Add | Track D / Sleeve 2 / `SPEC_v10.0.md` | Frozen `SPEC_v10.0.md` (`6544b550bae2df4144cdd6ad92f4562d3aea5a21a99a1a65b2e0ca24fd7a02a7`) on `v10-design` prior to any `v10/` implementation or market data lock | Owner pre-approved `V10-DEC-1`–`V10-DEC-9` via `grill-me` | Freezes `SPEC_v10.0.md`; `v2/`–`v9/` & `main` untouched |
 
+## r30 (2026-11-30) Genesis v10 Gate 1A, Gate 1B, and Single-Shot Gate 2 Audit Complete (`FAIL — REJECT` on `C5` Corr `0.614` & `C6` OOS `18.36%` DD / `+0.09 pp`; `100%` of `PRIMARY` Gates `C1`–`C4b` & `9/9` Plateau Passed, `M = 172`)
+
+- **Gate 1A (`e53a22c`, first-pass `Verdict: Ship.`):** Self-contained `v10/` package (`zero` runtime imports from `v1/`–`v9/`/`data_foundation/`) + `15` 100%-synthetic unit & Hypothesis tests (`15 passed`), `ruff check --no-cache v10/` clean, `12/12` isolated mutations killed, `v10/requirements.txt` identical to audited `0/33`-advisory pins, and independent read-only `ponytail-review` confirming first-pass **`Verdict: Ship.`** (zero Must-Fix, zero Should-Fix, `v3_reference` verified to `3.64e-14` over `6,106` days).
+- **Gate 1B (`6aa49d6` via GitHub Actions `46459076685` ✓ in `1m 08s`):** Locked `40` CSVs + `2` metadata JSONs under `v10/data/MANIFEST.json` (`6a271e9b2534aa990d258a4b6402c502a3030a4aa620ef6235f751eff60c695f`) and offline `v10/integrity_metrics.json` (`2032a1495cf876b5e0514c2f65a06adb304e931b1af58bf974bf71690d8b43c7`, `all_checks_passed = true`): `26` Tiingo US ETFs (`12` `PRIMARY` + `12/12` untouched `OOS_V10_GLOBAL` `0/74` overlap + `SHV` + `SGOV`) clearing multi-quantile Yahoo parity + `100%` XNYS alignment (`4,941` sessions), `12/12` USD Accumulating LSE UCITS ETFs (`0` dividends across `23,562` rows), and frozen `v3` refs.
+- **Gate 2 Single-Shot Frozen Run & Independent Pure-Python-Stdlib Audit (`GATE 2 AUDIT: VERIFIED`, `788/788` checks [`614` JSON scalars + `174` file/ledger/UCITS checks], max float diff `6.661e-14`, zero `v10/` / `numpy` / `pandas` imports):**
+  - Artifacts archived at `v10/results/v10_grid_metrics.json` (`3346301dcd8170e982f1243f7fa33ebe8ef79fc7c1b71b229eaa6317fcc7b72d`), `v10/results/v10_baseline_report.md` (`a335a47880cfc2e451e0e830e168212176084727626bf6ea38a40772cf88fda0`), and append-only `v10/TRIAL_LEDGER.json` (`e98a0e91c72c9dd2dd770b337a322a30ef32de73590642239fb41e1d43f1fad3`, `M = 162 + 10 = 172`; `OOS_V10_GLOBAL` 12 ETFs permanently logged as spent -> `86` total spent symbols).
+  - **Binding Gate 2 Scorecard (`7 / 9` Passed — `100%` of `PRIMARY` Gates `C1`–`C4b` Swept):**
+    - `C1` (`PASS`): `PRIMARY` Centre `(8% / Canonical)` Max DD = **`11.97%`** (`<= 15.0%`; GFC `3.12%`, Rate Shock `5.73%`, COVID `11.97%`).
+    - `C2a` (`PASS`): CAGR **`3.68%`** vs DD-matched Static RP **`3.15%`** (`α* = 0.5693`, **`-0.54 pp` win!**); beats matched RP across GFC (`-0.80 pp`), ZIRP (`-0.80 pp`), Rate Shock (`-0.59 pp`), and ALL 3 LOCO slices (`-0.53 / -0.59 / -0.45 pp`).
+    - `C2b` (`PASS`): **`9 / 9` plateau** (`9/9` beat matched RP outright `< 0.00 pp`, gaps `-0.14 pp` to `-0.87 pp`!).
+    - `C3` (`PASS` — Theorem Verified): Two-way turnover **`136.78%/yr`** (`<= 150.0%`), ongoing legs **`35.4 / yr`** (`<= 45.0`), 21-offset median DD **`11.95%`** (`<= 16.0%`), CAGR IQR **`0.17 pp`** (`<= 1.00 pp`).
+    - `C4a` / `C4b` (`PASS`): Late-fill (`T+2`, `3 bps`) DD `12.09%`, gap **`-0.58 pp`**; Doubled-cost (`T+1`, `6 bps`) DD `11.97%`, gap **`-0.49 pp`**.
+    - **`C5` (`FAIL` on corr by `+0.014` only):** Daily corr **`0.6142`** (vs `< 0.60`), while `50/50` Combo still beat `v3` on BOTH Excess SR (`0.688` vs `0.659`) and Max DD (`11.59%` vs `13.84%`, `-2.25 pp`).
+    - **`C6` (`FAIL`, Sealed `12/12` Untouched `OOS_V10_GLOBAL`):** Excess SR `0.370 > 0`, TO `137.69%/yr`, Legs `35.7/yr`, BUT March 2020 5-week flash crash drove Max DD to **`18.36%`** (`+0.36%` over `18.0%`, vs `28.46%` static RP) and CAGR **`3.16%` vs `3.25%`** (`+0.087 pp` lag).
+    - `Tripwire` (`PASS`): All 4 series `CLEAR`.
+  - **Structural Synthesis Across `v7`–`v10` (`M = 172`):** Four audited generations empirically mapped the hard long-only ETF trend trilemma under retail turnover caps: fast exits (`v7`) breach turnover (`443%`); heavy banding (`v8`) starves buys (`+0.27/+0.99 pp`); tight L1 + hair-trigger valve (`v9`) trims DD/corr (`7.7%`, `0.543`) but breaches turnover (`157.8%`) and whipsaws OOS (`+0.07 pp`); pure L1 with zero valve (`v10`) sweeps `PRIMARY` (`9/9` beat RP, `136.8%` TO, `35.4` legs) but slows crash exits just enough to push `v3` corr to `0.614` and 5-week OOS crash DD to `18.36%`. With `M = 172` (`Sampling-Floor DSR = 0.364`) and `86` ETFs spent (exhausting clean pre-2007 US bond ETFs), continuing minor parameter tweaks on the same `PRIMARY` window risks data mining; **frozen `v3` (`SPEC_v3.0.md`, `100%` gates passed, `6.97%` CAGR, `13.84%` DD, `0.659` SR)** remains our sole verified live-shadow strategy unless a structurally different, genuinely uncorrelated Sleeve 2 asset/instrument class (e.g., managed-futures / long-short / carry) is later explored.
+- **Verdict:** **`FAIL — REJECT`** (strict pre-registered gate discipline honored — zero post-hoc editing of `v10`; `main` & active `v3` Stage 0 harness untouched).
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-30 | Add | Track D / Sleeve 2 / Gate 2 | Gate 1A (`e53a22c`, `Verdict: Ship.`), Gate 1B (`6aa49d6`, CI `46459076685`), and single-shot Gate 2 (`v10/results/`): `GATE 2 AUDIT: VERIFIED` (`788/788`, max diff `6.661e-14`; `FAIL — REJECT` on `C5` corr `0.6142` & `C6` `18.36%` DD / `+0.09 pp`; `100%` `PRIMARY` `C1`–`C4b` & `9/9` plateau passed; `M = 172` locked) | Independent Gate 1A & Pure-Stdlib Gate 2 Auditors | None (frozen `SPEC_v10.0.md` closed; `v2/`–`v9/` & `main` untouched) |
+
+
 
 
 
