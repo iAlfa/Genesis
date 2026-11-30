@@ -1,0 +1,390 @@
+{
+  "schema_version": "1.0",
+  "policy": "Append-only cumulative trial ledger per Bailey & Lopez de Prado (2014) Endnote 1 (the counter of trials cannot be turned back).",
+  "entries": [
+    {
+      "generation": "v1",
+      "strategy": "spy_mean_reversion_bot",
+      "commit": "d06091b",
+      "date": "2026-11-04",
+      "markets": [
+        "SPY"
+      ],
+      "sample_window": "2016-01-01..2026-11-03 (hourly SIP)",
+      "trial_count_added_to_M": 0,
+      "verdict": "FAIL / REJECT",
+      "note": "Different strategy family (hourly mean reversion, Sharpe -0.43 inside 30-seed null). Excluded from M by r11 owner decision and permanently disclosed as an ~11-year overlapping-sample caveat."
+    },
+    {
+      "generation": "v2",
+      "strategy": "vol_targeting_plus_21d_resetting_kill_switch",
+      "commit": "f9ccbcb",
+      "date": "2026-11-20",
+      "markets": [
+        "SPY"
+      ],
+      "sample_window": "2002-08-01..2026-11-05 (daily)",
+      "trial_count_added_to_M": 68,
+      "breakdown": {
+        "base_grid": 27,
+        "c1a_vol_only": 9,
+        "c1b_ks_only": 3,
+        "centre_stress": 2,
+        "c3_raw_shy_bound": 27
+      },
+      "verdict": "FAIL / REJECT",
+      "manifest_sha256": "e7a1e8de4a50da5e23c8d0e81399fb9100791f3c1ea4e71acc2c6ba666b5699a",
+      "note": "0/27 passed Criterion 1 (Max DD <= 10%). Centre (10%/40/8%) Max DD = 20.39%. Audit showed v2 DSR=0.9994 collapsed to 0.6619 once 1/(T-1) floor and SHY excess returns were applied."
+    },
+    {
+      "generation": "v3",
+      "strategy": "pure_zero_mean_rms_vol_targeting_no_kill_switch",
+      "date": "2026-11-20T17:29:40.015893+00:00",
+      "markets": [
+        "SPY",
+        "EFA",
+        "IWM"
+      ],
+      "sample_window": "2002-08-01..2026-11-05",
+      "trial_count_added_to_M": 27,
+      "breakdown": {
+        "spy_grid": 9,
+        "efa_grid": 9,
+        "iwm_grid": 9
+      },
+      "informational_stress_and_ablation_runs": {
+        "centre_stress_late_fill_and_6bps": 6,
+        "monthly_rebalance_ablation": 3,
+        "crash_spread_10bps": 3,
+        "raw_shy_bound": 3,
+        "spy_v2_demeaned_std_bridge": 1
+      },
+      "verdict": "PASS / DEPLOY TO PAPER TRADING",
+      "per_etf_outcomes": {
+        "SPY": "PASS",
+        "EFA": "PASS",
+        "IWM": "PASS"
+      },
+      "manifest_sha256": "5b4ceb69057bc983a85b2998cb8c170afa3c527687d24942cb5514849b1713aa",
+      "metrics_json_sha256": "d9f6a7948dae7a9e263a01c14fc45bbef939ebbdc1cf08566dcb7f84db72f518",
+      "report_md_sha256": "6a8e20226492161dfc70c51aa3ea64d49dbf68b23d445cedb928b456d7eaf8a2"
+    },
+    {
+      "generation": "v4",
+      "strategy": "multi_asset_excess_trend_unrenormalized_rms_invvol_monthly",
+      "date": "2026-11-29T08:47:17.279792+00:00",
+      "markets": {
+        "primary": [
+          "TLT",
+          "GLD",
+          "DBC",
+          "BIL"
+        ],
+        "oos": [
+          "LQD",
+          "VNQ",
+          "EEM",
+          "BIL"
+        ]
+      },
+      "sample_window": "2008-06-02..2026-11-05",
+      "trial_count_added_to_M": 18,
+      "breakdown": {
+        "primary_grid": 9,
+        "oos_grid": 9
+      },
+      "informational_stress_and_ablation_runs": {
+        "centre_stress_late_fill_and_10bps": 4,
+        "crash_spread_20bps": 2,
+        "four_offset_timing_luck": 8,
+        "raw_cash_bound": 2,
+        "huang_2020_expanding_mean_ablation": 2,
+        "pre_lehman_shy_diagnostic": 1
+      },
+      "verdict": "FAIL / REJECT",
+      "per_basket_outcomes": {
+        "PRIMARY": "FAIL",
+        "OOS": "PASS",
+        "C3_DIVERSIFICATION": "PASS"
+      },
+      "manifest_sha256": "5b0c572f0cd07bf730b51cc485064754df491ef920650c67509ea5a1865a08c5",
+      "metrics_json_sha256": "5d5e60874d0418ea1043723ed2ce40495a27f9bc3b91ca8728948590d38b6625",
+      "report_md_sha256": "0f2f42ca85e1a3eba98ad0746e8407d37e9d309e852e0a9bf72c1de88ac158ef"
+    },
+    {
+      "generation": "v5",
+      "strategy": "two_stage_multi_asset_vol_target_50_30_20_daily_ntz_edge",
+      "date": "2026-11-29T13:36:02.543551+00:00",
+      "markets": {
+        "main": [
+          "SPY",
+          "IEF",
+          "GLD",
+          "BIL"
+        ],
+        "pre_etf_oos": [
+          "EQ",
+          "BD10Y",
+          "TBILL3M"
+        ],
+        "ucits_mirror": [
+          "CSPX.L",
+          "IDTM.L",
+          "IGLN.L",
+          "IB01.L"
+        ],
+        "parity_substitutes": [
+          "SGOV",
+          "SHY"
+        ]
+      },
+      "sample_window": "2007-09-04..2026-11-27",
+      "trial_count_added_to_M": 9,
+      "breakdown": {
+        "main_grid": 9
+      },
+      "informational_stress_and_ablation_runs": {
+        "centre_stress_t2_6bps_10bps": 3,
+        "pre_etf_oos_c5": 2,
+        "rebalance_center_and_21offset_and_eom": 23,
+        "v3_overlap_and_sgov_shy_substitutes": 4,
+        "ucits_mirror": 2,
+        "static_and_spy_benchmarks": 2
+      },
+      "verdict": "FAIL \u2014 REJECT",
+      "manifest_sha256": "839841cb69d421758e5cb4960ae2778e0315cc4770f85c132c4d8ecbf12fc237",
+      "metrics_json_sha256": "f541185fe0f4fdf97fef6877001a575c1e28d8f2b6761fa90eca34fa3cf64bef",
+      "report_md_sha256": "9b750e59a4b2d7710f709e784352681d2e3e3170234617f726e5667d4cc39145"
+    },
+    {
+      "generation": "v6",
+      "strategy": "dual_horizon_max_rms_50_30_20_daily_center_buffer",
+      "date": "2026-11-29T19:57:24.042537+00:00",
+      "markets": {
+        "main": [
+          "SPY",
+          "IEF",
+          "GLD",
+          "BIL"
+        ],
+        "oos_intl": [
+          "VEA",
+          "TIP",
+          "IAU",
+          "BIL"
+        ],
+        "pre_etf_oos": [
+          "EQ",
+          "BD10Y",
+          "TBILL3M"
+        ],
+        "ucits_mirror_acc": [
+          "CSPX.L",
+          "CBU0.L",
+          "IGLN.L",
+          "IB01.L"
+        ],
+        "parity_substitutes": [
+          "SGOV",
+          "SHY"
+        ]
+      },
+      "sample_window": "2007-09-04..2026-11-27",
+      "trial_count_added_to_M": 10,
+      "breakdown": {
+        "main_grid": 9,
+        "oos_intl_centre": 1
+      },
+      "informational_stress_and_ablation_runs": {
+        "centre_stress_t2_6bps_10bps": 3,
+        "pre_etf_oos_c5": 2,
+        "rebalance_edge_and_21offset_and_eom": 23,
+        "v3_overlap_and_sgov_shy_substitutes": 4,
+        "ucits_mirror_acc": 2,
+        "static_and_spy_benchmarks": 3
+      },
+      "verdict": "FAIL \u2014 REJECT",
+      "manifest_sha256": "332bc92e45627558b0bd11a1919b62b3c3017b8a40cdade32bd35af1336fc178",
+      "metrics_json_sha256": "8acfc303b5ef252b758da53e684e780d64324dc881ef677632a687050a705d50",
+      "report_md_sha256": "24fbab73c232d6cbb230461231300d7af3b47c6c1d78d1788e0a4ab139265617"
+    },
+    {
+      "generation": "v7",
+      "strategy": "sleeve2_broad_multi_asset_continuous_ewmac_two_stage_rp_monthly_inertia",
+      "date": "2026-11-30T06:05:12.468856+00:00",
+      "markets": {
+        "primary": [
+          "SPY",
+          "VGK",
+          "EEM",
+          "IEF",
+          "TIP",
+          "MBB",
+          "HYG",
+          "LQD",
+          "VNQ",
+          "GLD",
+          "SLV",
+          "XLE",
+          "SHV"
+        ],
+        "oos_broad": [
+          "MDY",
+          "EWJ",
+          "EWC",
+          "FXI",
+          "IEI",
+          "BND",
+          "RWR",
+          "RWX",
+          "XLU",
+          "XME",
+          "GDX",
+          "XLB",
+          "SHV"
+        ],
+        "parity_substitute": [
+          "SGOV"
+        ]
+      },
+      "sample_window": "2008-05-01..2026-11-27",
+      "trial_count_added_to_M": 10,
+      "breakdown": {
+        "primary_grid": 9,
+        "oos_broad_centre": 1
+      },
+      "verdict": "FAIL \u2014 REJECT",
+      "manifest_sha256": "514036b9a3b4873b4816461c54ba5d37094d5887d9c937fcc8343cf5c5b20e24",
+      "metrics_json_sha256": "ffe811a81988d658b8fa25afbe4fd15837b2b5ad0b10d1f28d3dc2d1d5a1381f",
+      "report_md_sha256": "2624271573cc6129006251fb224e61373ac3d3e13a64bb82271869a64aeee26f"
+    },
+    {
+      "generation": "v8",
+      "strategy": "SPEC_v8.0.md Sleeve 2 Low-Turnover Broad Multi-Asset Continuous EWMAC + Asymmetric Two-Stage RP + Carver Prop-Edge",
+      "date": "2026-11-30",
+      "markets": {
+        "primary": [
+          "SPY",
+          "VGK",
+          "EEM",
+          "IEF",
+          "TIP",
+          "MBB",
+          "HYG",
+          "LQD",
+          "VNQ",
+          "GLD",
+          "SLV",
+          "XLE",
+          "SHV"
+        ],
+        "oos_v8_global": [
+          "IJR",
+          "EWL",
+          "EWY",
+          "TLH",
+          "BLV",
+          "BIV",
+          "IGIB",
+          "PFF",
+          "IYR",
+          "IXC",
+          "MXI",
+          "PHO",
+          "SHV"
+        ],
+        "ucits_mirror_non_binding": [
+          "CSPX.L",
+          "IWDA.L",
+          "EIMI.L",
+          "CBU0.L",
+          "IDTP.L",
+          "DTLA.L",
+          "LQDA.L",
+          "IHYA.L",
+          "IGLN.L",
+          "ISLN.L",
+          "IUES.L",
+          "IB01.L"
+        ],
+        "parity_substitute": [
+          "SGOV"
+        ]
+      },
+      "sample_window": "2008-05-01..2026-11-27",
+      "trial_count_added_to_M": 10,
+      "breakdown": {
+        "primary_grid": 9,
+        "oos_v8_global_centre": 1
+      },
+      "verdict": "FAIL \u2014 REJECT",
+      "manifest_sha256": "0294e2443160652098af28c0ecb3034e5eb35a90f11c9556a6a0e9b83cdbc2a3",
+      "metrics_json_sha256": "5fda0a8eb1a67bbaac58543d419518e39e739782f131da8efe44730bae48c35a",
+      "report_md_sha256": "d87704f56f2bf21e9ed6f79fff3146e31c303a74a5e9ee3266bec89c61ebcf89"
+    },
+    {
+      "generation": "v9",
+      "strategy": "SPEC_v9.0.md Sleeve 2 Symmetric Boyd L1 Turnover-Budget + Top-K + Systemic Crash Valve + 50/50 Blended Vol",
+      "date": "2026-11-30",
+      "markets": {
+        "primary": [
+          "SPY",
+          "VGK",
+          "EEM",
+          "IEF",
+          "TIP",
+          "MBB",
+          "HYG",
+          "LQD",
+          "VNQ",
+          "GLD",
+          "SLV",
+          "XLE",
+          "SHV"
+        ],
+        "oos_v9_global": [
+          "EWA",
+          "EWG",
+          "EWZ",
+          "GVI",
+          "BSV",
+          "IGSB",
+          "ICF",
+          "XLP",
+          "FXY",
+          "IGE",
+          "VAW",
+          "SLX",
+          "SHV"
+        ],
+        "ucits_mirror_non_binding": [
+          "CSPX.L",
+          "IWDA.L",
+          "EIMI.L",
+          "CBU0.L",
+          "IDTP.L",
+          "DTLA.L",
+          "LQDA.L",
+          "IHYA.L",
+          "IGLN.L",
+          "ISLN.L",
+          "IUES.L",
+          "IB01.L"
+        ],
+        "parity_substitute": [
+          "SGOV"
+        ]
+      },
+      "sample_window": "2008-05-01..2026-11-27",
+      "trial_count_added_to_M": 10,
+      "breakdown": {
+        "primary_grid": 9,
+        "oos_v9_global_centre": 1
+      },
+      "verdict": "FAIL \u2014 REJECT",
+      "manifest_sha256": "c2cbecad6ccb9ae1ceb4ee04df1b14e8ca4965062e3a70be464ce82b44176d2a",
+      "metrics_json_sha256": "7a4803866ed3446e00240405c53ee852244415dc2637c2cf9777fab844d68eaa",
+      "report_md_sha256": "6982d6359fcb4ecc14e5093146145e8200b7285548f7e452a48e8b7c20afa396"
+    }
+  ]
+}
