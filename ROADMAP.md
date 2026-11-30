@@ -458,5 +458,31 @@ flowchart LR
 |---|---|---|---|---|---|
 | 2026-11-30 | Add | Track D / Sleeve 2 / `SPEC_v9.0.md` | Frozen `SPEC_v9.0.md` (`8911043ad3a516485f512256eebcd24db0527b747937e8db478c06250e324312`) on `v9-design` prior to any `v9/` implementation or market data lock | Owner `yes approve` on `V9-DEC-1`–`V9-DEC-9` | Freezes `SPEC_v9.0.md`; `v2/`–`v8/` & `main` untouched |
 
+## r28 (2026-11-30) Genesis v9 Gate 1A, Gate 1B, and Single-Shot Gate 2 Audit Complete (`FAIL — REJECT` on Razor-Thin `C3`/`C6` Hair-Trigger Crash Valve; `7/9` Gates Passed, `C2a` & `9/9` Plateau Restored, `M = 162`)
+
+- **Gate 1A (`0a4e6a9`, `Verdict: Ship.`):** Self-contained `v9/` package (`zero` runtime imports from `v2/`–`v8/`/`data_foundation/`) + `16` 100%-synthetic unit & Hypothesis tests (`16 passed`), `ruff check --no-cache v9/` clean, `12/12` isolated mutations killed, `supply-chain-risk-auditor` (`0/33` advisories), and independent read-only `ponytail-review` + re-review catching & fixing `5` Must/Should findings (+ `2` Nice-to-Have: `tau == 0.0` strict_min guard, simplex & positive OHLC checks in `portfolio_engine.py`, `compute_static_rp_weights` input guards, full-CSV UCITS `div_cash != 0` & fail-closed manifest check, expanded branch tests, `statistics.NormalDist`, and `V_0 = 1.0` peak anchor in `episodes.py`) -> **`Verdict: Ship.`**.
+- **Gate 1B (`850dc52` via GitHub Actions `46420769019` ✓ in `1m 07s`):** Locked `40` CSVs + `2` metadata JSONs under `v9/data/MANIFEST.json` (`c2cbecad6ccb9ae1ceb4ee04df1b14e8ca4965062e3a70be464ce82b44176d2a`) and offline `v9/integrity_metrics.json` (`4f441409f35de9726f9054ab9abec41d1a6c9d11729b3da021ca988dac3e2784`, `all_checks_passed = true`): `26` Tiingo US ETFs (`12` `PRIMARY` + `12/12` untouched `OOS_V9_GLOBAL` + `SHV` + `SGOV`) clearing `V9-DEC-9` multi-quantile Yahoo parity + `100%` XNYS alignment (`4,941` sessions), `12/12` USD Accumulating LSE UCITS ETFs (`0` dividends verified), and frozen `v3` refs.
+- **Gate 2 Single-Shot Frozen Run & Independent Pure-Python-Stdlib Audit (`GATE 2 AUDIT: VERIFIED`, `802/802` scalars & cryptographic digests matched, max float diff `1.998e-13`, zero `v9/` / `numpy` / `pandas` imports):**
+  - Artifacts archived at `v9/results/v9_grid_metrics.json` (`7a4803866ed3446e00240405c53ee852244415dc2637c2cf9777fab844d68eaa`), `v9/results/v9_baseline_report.md` (`6982d6359fcb4ecc14e5093146145e8200b7285548f7e452a48e8b7c20afa396`), and append-only `v9/TRIAL_LEDGER.json` (`dab2d40b2ff6d401b2219c6fdc49b5a1a967c67c2f0a3937de0a442e5b73b63c`, `M = 152 + 10 = 162`; `OOS_V9_GLOBAL` 12 ETFs permanently logged as spent).
+  - **Binding Gate 2 Scorecard (`7 / 9` Passed — Cured `v8` Buy-Starvation, Barely Missed `C3` by `+7.84%` TO & `C6` by `+0.066 pp`):**
+    - `C1` (`PASS`): `PRIMARY` Centre `(8% / Canonical)` Max DD = **`7.74%`** (`<= 15.0%`; GFC `3.06%`, Rate Shock `4.57%`, COVID `7.74%`).
+    - `C2a` (`PASS` — Major Fix over `v8`): CAGR **`3.08%`** vs DD-matched Static RP **`2.58%`** (`α* = 0.3789`, **`-0.51 pp` win!**); beats matched RP across GFC (`-0.59 pp`), ZIRP (`-1.08 pp`), Rate Shock (`-0.56 pp`), and ALL 3 LOCO slices (`-0.51 / -0.61 / -0.39 pp`).
+    - `C2b` (`PASS`): **`9 / 9` plateau** (`>= 7/9`, `8/9` beat matched RP outright `< 0.00 pp`, all DD `7.59%–12.03%`).
+    - **`C3` (`FAIL` by `+7.84%/yr` TO only):** Ongoing legs **`40.4 / yr`** (`<= 45.0` ✓), 21-offset median DD **`8.34%`** (`<= 16.0%` ✓), 21-offset CAGR IQR **`0.22 pp`** (`<= 1.00 pp` ✓), BUT two-way turnover = **`157.84%/yr`** vs `150.0%` cap.
+    - `C4a` / `C4b` (`PASS`): Late-fill (`T+2`, `3 bps`) DD `7.97%`, gap **`-0.40 pp`**; Doubled-cost (`T+1`, `6 bps`) DD `7.74%`, gap **`-0.46 pp`**.
+    - `C5` (`PASS`): Daily corr **`0.5429`** (`< 0.60`); standalone `v3` (`6.97%` CAGR, `13.84%` DD, `0.659` SR) -> **50/50 Combo** (`5.09%` CAGR, **`9.33%` DD (`-4.51 pp`)**, **`0.692` SR (`+0.034`)**).
+    - **`C6` (`FAIL` by `+0.066 pp` = `6.6 bps`, Sealed `12/12` Untouched `OOS_V9_GLOBAL`):** Max DD **`9.75%`** (`<= 18%` ✓, vs `18.82%` static RP), Excess SR **`0.301`** (`> 0` ✓, JKM `ΔSR = +0.026`), TO **`149.17%/yr`** (`<= 150%` ✓), Legs **`40.0/yr`** (`<= 45` ✓), BUT CAGR **`2.07%` vs `2.14%`** (`α* = 0.5293`, **`+0.066 pp` lag**).
+    - `Tripwire` (`PASS`): All 4 series `CLEAR`.
+  - **Root-Cause Proof (`V9_D3_ablations` & `crash_valve_count`):**
+    - The Systemic Crash Valve (`derisk_need >= 0.25`) was **too hair-trigger** on real multi-asset data: it fired **`23×`** on `PRIMARY` and **`21×`** on `OOS_V9_GLOBAL` (`> 1.2×/yr`, vs `8×` in synthetic stress tests), adding `~37%/yr` extra turnover (pushing `C3` from `~120%` to `157.84%`) AND whipsawing out of routine pullbacks (shaving `-0.60 pp/yr` off CAGR).
+    - **Proof (`plain_l1_no_valve` ablation, `τ = 0.115, K = 2`, zero crash valve):** Delivered **`3.68%` CAGR** (`+60 bps/yr` higher!), **`11.97%` Max DD** (`<= 15%` ✓), **`136.78%/yr` turnover** (`<= 150%` ✓), and **`35.4` legs/yr** (`<= 45` ✓) — confirming symmetric Boyd L1 + Top-2 works cleanly when not interrupted by a hair-trigger crash valve.
+    - **UCITS Mirror (`V9-D7`, `2020-03-02..2026-11-27`, `5 bps`/side):** `3.74%` CAGR (vs `3.52%` US `PRIMARY` same-window), `14.86%` DD, `42.3` legs/yr, `11×` crash valve; Track F IBKR LSE UCITS total drag `0.942%/yr` at `$10k`, `0.481%/yr` at `$25k`, `0.302%/yr` at `$60k`.
+- **Verdict:** **`FAIL — REJECT`** (strict pre-registered gate discipline honored — zero post-hoc editing of `v9`; `main` & active `v3` Stage 0 harness untouched).
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-11-30 | Add | Track D / Sleeve 2 / Gate 2 | Gate 1A (`0a4e6a9`, `Verdict: Ship.`), Gate 1B (`850dc52`, CI `46420769019`), and single-shot Gate 2 (`v9/results/`): `GATE 2 AUDIT: VERIFIED` (`802/802`, max diff `1.998e-13`; `FAIL — REJECT` on razor-thin `C3` `157.84%` & `C6` `+0.066 pp` from `23x` hair-trigger crash valve; `7/9` pass incl. `C2a` `-0.51 pp`, `9/9` plateau, `C5` SR `0.692`/DD `9.33%`; `M = 162` locked) | Independent Gate 1A & Pure-Stdlib Gate 2 Auditors | None (frozen `SPEC_v9.0.md` closed; `v2/`–`v8/` & `main` untouched) |
+
+
 
 
