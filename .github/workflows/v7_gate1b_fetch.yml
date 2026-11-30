@@ -55,3 +55,14 @@ jobs:
             v7/data/
             v7/integrity_metrics.json
           retention-days: 14
+
+      - name: Upload metadata-only integrity diagnostics on failure
+        if: ${{ failure() && hashFiles('v7/integrity_metrics.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: v7-integrity-diagnostics
+          path: |
+            v7/integrity_metrics.json
+            v7/data/MANIFEST.json
+            v7/data/tiingo_vs_yahoo_parity_summary.json
+          retention-days: 3
