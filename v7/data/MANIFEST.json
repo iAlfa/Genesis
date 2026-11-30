@@ -1,0 +1,181 @@
+{
+  "schema_version": "1.0",
+  "spec_version": "SPEC_v7.0.md",
+  "start_date": "2007-04-11",
+  "end_date": "2026-11-27",
+  "files": {
+    "bnd_daily_adj.csv": {
+      "sha256": "d8409fe703335432669748a27a6499cea6db10707b97f44bb725b60d5930cc32",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "eem_daily_adj.csv": {
+      "sha256": "5e72694c14b7522e34b33458b75debd4b33498fc0281b5f8182d792006800866",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "ewc_daily_adj.csv": {
+      "sha256": "f56c3f598c58fdaa3a06bff508be3ecccce47356c2e117adcbd99b3b50361014",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "ewj_daily_adj.csv": {
+      "sha256": "6fe05c2df4683fc11b80534d66202fad48b7f16edf1e587790e76e763f0bc182",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "fxi_daily_adj.csv": {
+      "sha256": "ad83976c27c2b07147642eb61a4ce47901e2a5886ed5c18bd6ac8d5ef02f53a1",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "gdx_daily_adj.csv": {
+      "sha256": "8ce7adc1968e839e014e1e8b7f7f16267fdde58ee8b8249255f2620cee1fbc1e",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "gld_daily_adj.csv": {
+      "sha256": "8cec5e5cf24db966f56df7b23cf727667c6560cea5cb7b33d9ccb00dbe8f0faf",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "hyg_daily_adj.csv": {
+      "sha256": "5b2d64ee1e613e17cc645c149f052e0c202e84772a438296806bfa9e5bcb23c1",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "ief_daily_adj.csv": {
+      "sha256": "c45ef71f2c6669bfb16af2ab4e20a15b9efa6b8fc0c9fa62527665f0baa0f4ed",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "iei_daily_adj.csv": {
+      "sha256": "06980210579c536f51d9b28b1c1575ec66503eef74f5a9413756726e3a5e826d",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "lqd_daily_adj.csv": {
+      "sha256": "1f5be973028febaa5b6fb0e0d3b76d32870a4d23cae6fa664989351f2e0c51a1",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "mbb_daily_adj.csv": {
+      "sha256": "8327c0a6c473e29a148ab75d3365feb6d41aaefc4291095d52e51edd54309232",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "mdy_daily_adj.csv": {
+      "sha256": "1d23410cb71144bb612d782670f693ff509a179797fc321865ee6a6fd5f93107",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "ref_shy_daily_adj.csv": {
+      "sha256": "ae521e42ef054f462abe22cbdc5c8534551d0db16dc8cede61fa40da12804ab0",
+      "row_count": 6108,
+      "first_date": "2002-07-30",
+      "last_date": "2026-11-05"
+    },
+    "ref_spy_daily_adj.csv": {
+      "sha256": "1677615cea69692646410e1503aea23061dde4952906347a818f8089838710bd",
+      "row_count": 8501,
+      "first_date": "1993-01-29",
+      "last_date": "2026-11-05"
+    },
+    "rwr_daily_adj.csv": {
+      "sha256": "a8465f531b8b67a573feed6ec1abfcac512c39115db2c415be395b0ae01684f0",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "rwx_daily_adj.csv": {
+      "sha256": "27879c306dcd720c67374c66ac017ee77e1a8bb133d8bff06ac836dcc9191ac8",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "sgov_daily_adj.csv": {
+      "sha256": "44b653673e8ccf69ac4df969fad01d3a7c68a3cef28af42afdb95cdf29e3fc74",
+      "row_count": 1633,
+      "first_date": "2020-06-01",
+      "last_date": "2026-11-27"
+    },
+    "shv_daily_adj.csv": {
+      "sha256": "dc6fcaf7d75adcde7f6127d4e2f66bed4d274c2b09a13ffbb334a634b2846748",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "slv_daily_adj.csv": {
+      "sha256": "3fd80c0a5ff72d727021d84074f786a551f943a37480f836201c49bb474d7cdb",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "spy_daily_adj.csv": {
+      "sha256": "ea4d6f9f70ad0a4efed49ed6e8d37ce1d7ac099dfce2d1bafa98af94921b1c9b",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "tip_daily_adj.csv": {
+      "sha256": "0bd5b791dfc7e424db6a5679123c005283aa050350384e77bf6be15e775da59c",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "vgk_daily_adj.csv": {
+      "sha256": "537e219a6059f0321645a05b2c817a467e0316a0afed7645be8d909366a82610",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "vnq_daily_adj.csv": {
+      "sha256": "d595249d660aa905e524364cb2f8236de433fce2300e9bd70fe32220046481cc",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "xlb_daily_adj.csv": {
+      "sha256": "32f5f5e0167466aa839981d4a2620f2632851f99ba552aa153a13e8b1439b3d8",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "xle_daily_adj.csv": {
+      "sha256": "2cb713cf70e35d46fa1bce5b741564b0152d02b9f1d4c0caec186eb6f9cf2e4e",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "xlu_daily_adj.csv": {
+      "sha256": "b3002fdee284405c6c1325d142a5da48b059a9e252a9799c8f1626a329716c7d",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    },
+    "xme_daily_adj.csv": {
+      "sha256": "cdb7929e8c22b233b7598f3892e5df038a57a66864a2eb50b69a09ff72ae05f9",
+      "row_count": 4941,
+      "first_date": "2007-04-11",
+      "last_date": "2026-11-27"
+    }
+  },
+  "metadata_files": {
+    "tiingo_vs_yahoo_parity_summary.json": {
+      "sha256": "e316803b68b1ef533def3fd8fa3cb5a4e2b1f3f76a148318b5a54dee9a187e6a"
+    }
+  }
+}
