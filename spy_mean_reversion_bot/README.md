@@ -101,7 +101,7 @@ spy_mean_reversion_bot/
 ### Step 1: Environment Setup
 
 ```bash
-cd /Users/jimmjaudian/.gemini/antigravity/scratch/spy_mean_reversion_bot
+cd spy_mean_reversion_bot
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt

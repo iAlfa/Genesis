@@ -1,9 +1,11 @@
 # Genesis
 
-> **Financial Data Engineering, Deterministic Backtesting & Automated Validation Pipeline**  
-> *Educational software engineering and empirical research repository. Not financial advice.*
+> **AI-Assisted Quantitative Research & Validation Project**  
+> *Educational project only. Not financial advice.*
 
-Genesis is a Python financial data engineering and quantitative validation system built with pre-registered specifications, SHA-256 dataset provenance, zero-lookahead daily simulation, cross-vendor data parity checks, append-only trial accounting, and an automated GitHub Actions shadow runner.
+Genesis is a financial strategy-validation and empirical research repository exploring whether systematic retail ETF strategies survive real-world transaction costs, out-of-sample testing, and small-account fee math.
+
+**Authorship & AI Disclosure:** The Python modules, test suites, and CI/CD workflows in this repository were **built using AI-assisted ("vibe-coded") agent workflows** rather than hand-written by a computer engineer. The repository owner directed the research questions, pre-registered specifications, risk limits, negative-result stop rules, and final accept/reject decisions (`172` trials across `v1`–`v10`), relying on AI tooling and automated `pytest` / parity checks for implementation.
 
 Rather than cherry-picking backtests, the repository documents **negative results with full auditability**—showing how transaction costs, multiple-testing penalties, and small-account fee structures eliminate apparent trading edges in real markets.
 
@@ -93,3 +95,4 @@ python -m track_stress_lab.run_all_tracks     # Outputs track_stress_lab/results
 - `SPEC_v3.0.md` / `SPEC_v7.0.md` / `SPEC_v2.1_DECISIONS.md` — Pre-registered specifications locked prior to code/OOS runs.
 - `v3/TRIAL_LEDGER.json` & `v7/TRIAL_LEDGER.json` — Append-only cumulative trial accounting.
 - `v3/shadow/shadow_journal.json` — Live Stage 0 shadow-run parity log.
+- `LICENSE` — MIT License (source code and documentation only; third-party market/academic datasets remain under their providers' terms).
