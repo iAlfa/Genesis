@@ -2,15 +2,16 @@
 
 > **Educational quantitative engineering and empirical validation log. Not financial advice.**
 
-## Executive Status Summary (2026-12-01, `r25`)
+## Executive Status Summary (2026-12-01, `r26`)
 
-- **Current Phase:** Winding down active strategy hunting cleanly after `172` logged trials (`v1`–`v10`) and empirical cross-track stress testing (`study1_factor_lab/`, `track_stress_lab/`).
+- **Current Phase:** Clean `main` repository state following wind-down of active strategy hunting (`172` logged trials across `v1`–`v10`) and empirical cross-track stress testing (`study1_factor_lab/`, `track_stress_lab/`).
 - **Active Automation (`v3` Stage 0):** `.github/workflows/v3_stage0_shadow.yml` remains active through **Day `20/20`** (`7/20` clean days logged) as an automated CI/CD and parity-verification milestone, after which the daily schedule will be disabled and `v3` frozen (no Stage 1 order bot, no live capital).
 - **Completed Research & Infrastructure (`main`):**
   - `data_foundation/`: 64-year FRED + Ken French macro regime atlas & Tiingo-vs-Yahoo parity auditor (`17` tests).
   - `study1_factor_lab/`: 63-year (`1963–2026`) Ken French 5-factor + Momentum + 2×3 long/short vs. long-only empirical study (`12` tests, zero trials burned).
   - `track_stress_lab/`: Cross-track empirical stress tests across Track A (`v3` vs. static & UCITS `CSPX.L`/`IB01.L`), Track B (TSMOM vs. `DBMF`), and Track C (`49` Industries & `9` Sector ETFs under `0–10 bps`/side + lag) (`4` tests, zero trials burned).
-- **Archived Specifications & Governance:** Historical design records (`r2`–`r24`) are preserved verbatim below; legacy handovers/plans moved to `docs/archive/`.
+  - `REFERENCES.md`: APA 7th edition academic bibliography and public market-data citations (educational non-distribution only).
+- **Archived Prototypes & Governance:** Earlier prototypes (`spy_mean_reversion_bot/`, `v2/`, `v7/`, `docs/archive/`, `SPEC_v2.1_DECISIONS.md`, `SPEC_v7.0.md`) were removed from `main` in `r26` and remain preserved on Git tags (`v1-mean-reversion-failed`, `archive/v2-design` through `archive/v10-design`); the append-only revision log (`r2`–`r26`) is preserved verbatim below.
 
 ---
 
@@ -435,3 +436,13 @@ flowchart LR
 | Date | Type | Section | Change | Approval | Frozen-spec impact |
 |---|---|---|---|---|---|
 | 2026-12-01 | Update | `README.md`, `ROADMAP.md`, `docs/archive/` | Merged `data_foundation`, `study1_factor_lab`, `track_stress_lab`; cleaned root clutter; locked decision to freeze `v3` after Stage 0 Day `20/20` | Owner Q1–Q5 decisions | None (`v3/` and `.github/workflows/v3_stage0_shadow.yml` untouched) |
+
+## r26 (2026-12-01) Main-Branch Archive Cleanup & APA Bibliography (`REFERENCES.md`)
+
+- **Tag Preservation & Removal from `main`:** Annotated and pushed Git tag `archive/v2-design` at `fc0c5f9` (alongside existing `v1-mean-reversion-failed` and `archive/v4-design`–`archive/v10-design`), then removed `spy_mean_reversion_bot/`, `v2/`, `v7/`, `docs/archive/`, `SPEC_v2.1_DECISIONS.md`, and `SPEC_v7.0.md` from `main` via `git rm`.
+- **Added `REFERENCES.md`:** Documented APA 7th edition academic literature citations and public market-data sources (`Kenneth French Data Library`, `FRED`, `Tiingo`, `Yahoo Finance`) with an explicit educational non-distribution notice (no full-text articles or PDFs committed).
+- **Updated `README.md` & `LICENSE`:** Synced repository architecture tree, empirical table, `LICENSE` third-party data paths, and offline test command (`61` active tests across `v3/tests`, `data_foundation/tests`, `study1_factor_lab/tests`, `track_stress_lab/tests`). `v3/` and `.github/workflows/v3_stage0_shadow.yml` remain untouched through Stage 0 Day `20/20`.
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-12-01 | Archive & Docs | `main` root, `REFERENCES.md`, `README.md`, `LICENSE` | Tagged `archive/v2-design` (`fc0c5f9`); removed legacy `v1`/`v2`/`v7`/`docs/` from `main`; created `REFERENCES.md` (APA 7th) | Owner Q1–Q3 decisions | None (`v3/`, `SPEC_v3.0.md`, and Stage 0 workflow untouched) |

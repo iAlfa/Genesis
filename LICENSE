@@ -25,8 +25,8 @@ SOFTWARE.
 Third-Party Data Notice:
 The MIT License above applies strictly to original source code, test suites,
 and documentation authored in this repository. Cached historical datasets under
-`v2/data/`, `v3/data/`, `v7/data/`, `study1_factor_lab/data/`,
-`track_stress_lab/data/`, and `spy_mean_reversion_bot/data/` originate from
-third-party providers (including Kenneth R. French Data Library, Yahoo Finance,
-Tiingo, FRED, and Alpaca) and remain subject to their respective providers'
-copyright notices and terms for educational and non-commercial research use.
+`v3/data/`, `data_foundation/`, `study1_factor_lab/data/`, and
+`track_stress_lab/data/` originate from third-party providers (including
+Kenneth R. French Data Library, Yahoo Finance, Tiingo, and FRED) and remain
+subject to their respective providers' copyright notices and terms for
+educational and non-commercial research use.
