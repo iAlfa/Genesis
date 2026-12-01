@@ -5,7 +5,7 @@
 
 Genesis is a financial strategy-validation and empirical research repository exploring whether systematic retail ETF strategies survive real-world transaction costs, out-of-sample testing, and small-account fee math.
 
-**Authorship & AI Disclosure:** The Python modules, test suites, and CI/CD workflows in this repository were **built using AI-assisted ("vibe-coded") agent workflows** rather than hand-written by a computer engineer. The repository owner directed the research questions, pre-registered specifications, risk limits, negative-result stop rules, and final accept/reject decisions (`172` trials across `v1`–`v10`), relying on AI tooling and automated `pytest` / parity checks for implementation.
+**Authorship & AI Disclosure:** The Python modules, test suites, and CI/CD workflows in this repository were **built using AI-assisted agent workflows** rather than hand-written by a computer engineer. The repository owner directed the research questions, pre-registered specifications, risk limits, negative-result stop rules, and final accept/reject decisions (`172` trials across `v1`–`v10`), relying on AI tooling and automated `pytest` / parity checks for implementation.
 
 Rather than cherry-picking backtests, the repository documents **negative results with full auditability**—showing how transaction costs, multiple-testing penalties, and small-account fee structures eliminate apparent trading edges in real markets.
 
