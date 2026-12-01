@@ -29,7 +29,7 @@ Genesis `v3` tests a **risk-budgeting and drawdown-control sleeve** — pure lon
 3. **No rolling MVO blending** between vol-managed and static sleeves (proven to destroy out-of-sample CER in Cederburg et al. 2020, Tables 5–7).
 4. **No spanning regression alpha as a Gate 2 pass/fail criterion** (can pass even after a 30%+ Sharpe drop; Cederburg et al. 2020, Section 4.1).
 5. **No parameter retuning after inspecting `EFA` or `IWM`** — one-shot sealed out-of-sample test only.
-6. **No live capital, PH broker, UCITS, or tax structuring** in `SPEC_v3.0.md` — deferred until after Gate 2 `PASS` (`V3-DEC-4`).
+6. **No live capital, non-US broker, UCITS, or tax structuring** in `SPEC_v3.0.md` — deferred until after Gate 2 `PASS` (`V3-DEC-4`).
 7. **No copyrighted third-party research PDFs/extracts** in the GitHub repository (personal research stays strictly outside the repo).
 
 ---
@@ -43,7 +43,7 @@ All decisions below were confirmed by the owner prior to drafting this specifica
 | `V3-DEC-1` | Risk/Return Budget (Q1) | Relax Max DD cap to `<= 18.0%` on `SPY` and `<= 20.0%` on unseen `EFA` and `IWM` at centre (`8% / 40`). |
 | `V3-DEC-2` | Core Mechanism (Q2) | Pure volatility targeting only; remove kill switch completely (2 free parameters). |
 | `V3-DEC-3` | OOS Anti-Overfitting (Q3) | Require BOTH (a) unseen cross-market ETF validation (`EFA`, `IWM`) with identical frozen parameters and (b) forward paper trading (`V3-DEC-15` / `DEC-19`) before live capital. |
-| `V3-DEC-4` | Jurisdictional Scope (Q4) | US-ETF research & paper-trading spec first; defer PH broker/UCITS/tax structuring until after Gate 2 `PASS`. |
+| `V3-DEC-4` | Jurisdictional Scope (Q4) | US-ETF research & paper-trading spec first; defer non-US broker/UCITS/tax structuring until after Gate 2 `PASS`. |
 | `V3-DEC-5` | Repo Isolation (Q5) | Build `v3/` cleanly isolated on `v3-design`; never import from or edit frozen `v2/`. |
 | `V3-DEC-6` | Grid & Reading A (Q6) | 3×3 grid: `target_vol ∈ {6%, 8%, 10%}` × `N ∈ {20, 40, 60}` (9 variants/ETF). Sole shippable centre: **`8% / 40`**. |
 | `V3-DEC-7` | Unseen ETF Suite (Q7) | Freeze `EFA` (MSCI EAFE international developed) and `IWM` (Russell 2000 US small-cap) alongside `SPY` and `SHY`. |
@@ -235,7 +235,7 @@ Paper trading starts **only** if Gate 2 returns **`PASS`** on all three ETFs. Nu
 - **Stage 1 — Paper Orders (`3 months` / `63` trading days):**
   - Same decision path; **gates:** every order matches target within documented whole/fractional share rounding; zero missed trading days and zero unhandled errors; mean realized fill cost against assumed open price `<= 3 bps`/side over the stage; immediate stop and review if 20-fill rolling mean exceeds `6 bps`/side.
   - Failed Stage 1 stops immediately and is never rerun with loosened gates.
-- **Live Capital:** Blocked until Stage 0 `PASS` + Stage 1 `PASS` + Philippine-resident broker/UCITS/tax structuring check + explicit owner sign-off. No automatic promotion.
+- **Live Capital:** Blocked until Stage 0 `PASS` + Stage 1 `PASS` + non-US broker/UCITS/tax structuring check + explicit owner sign-off. No automatic promotion.
 
 ---
 

@@ -20,7 +20,7 @@ from v3.metrics import (
 from v3.portfolio_engine import run_portfolio_engine
 from v3.vol_signal import compute_vol_target_weights
 
-# Non-US / Philippine W-8BEN US-ETF withholding estimate:
+# Non-US W-8BEN US-ETF withholding estimate:
 # ~1.5% SPY yield * 25% + ~3.5% SHY yield * 25% blended across 60/40 weights -> ~0.60%/yr drag.
 # UCITS Irish-domiciled CSPX.L (~1.5% yield * 15% internal) + IB01.L (0% Treasury interest) -> ~0.15%/yr internal.
 US_ETF_BLENDED_WHT_DRAG = 0.0060
