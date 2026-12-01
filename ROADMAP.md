@@ -20,7 +20,7 @@
 
 1. **Specification-Before-Code Freeze:** Every strategy cycle locks its parameters, universe, cost assumptions, and pass/fail gates in a written specification (`SPEC_*.md`) before implementation or out-of-sample evaluation.
 2. **All-Fail Gate Discipline:** A strategy passes only if every pre-registered criterion passes; partial passes are logged as `FAIL — REJECT` with zero post-hoc retuning.
-3. **Cumulative Trial Accounting:** All backtested variants are logged append-only (`v3/TRIAL_LEDGER.json`, `M = 172` cumulative trials across `v1`–`v10`) and evaluated with excess-return Deflated Sharpe / Jobson–Korkie–Memmel diagnostics.
+3. **Cumulative Trial Accounting:** All backtested variants are logged append-only (`v3/TRIAL_LEDGER.json` records `M = 95` trials through `v3` on `main`; `M = 172` cumulative across `v1`–`v10` including archived tags `archive/v4-design`–`archive/v10-design`) and evaluated with excess-return Deflated Sharpe / Jobson–Korkie–Memmel diagnostics.
 4. **Zero Secrets Policy:** No API keys, tokens, proprietary PDFs, or paywalled articles are stored in the repository.
 
 ---

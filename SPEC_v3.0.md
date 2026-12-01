@@ -2,9 +2,9 @@
 
 > Educational analysis and research code only — not financial advice. A backtest is evidence, not proof, and nothing in this specification promises future profitability.
 
-- **Status:** `FROZEN — OWNER APPROVED (2026-11-20)` (frozen prior to any `v3/` code or `EFA`/`IWM` inspection; SHA-256 recorded in `ROADMAP.md` `r14`)
-- **Date:** 2026-11-20 (Manila)
-- **Branch:** `v3-design` (branched off frozen Track B close-out `v2-core-portfolio` at `f9ccbcb`)
+- **Status:** `FROZEN — OWNER APPROVED (2026-11-20)` (frozen prior to any `v3/` code or `EFA`/`IWM` inspection; `r14` SHA-256 audit record and `v2/` baseline preserved on Git tag `archive/v2-design`)
+- **Date:** 2026-11-20
+- **Branch:** `v3-design` (branched off frozen Track B close-out `v2-core-portfolio` at `f9ccbcb`; `v2/` archived at `archive/v2-design`)
 - **Governance:** Track D `D6` (freeze spec before code), Workflow `A-7` (separate Architect / Executor / read-only Auditor; never run frozen backtests or audits under Teamwork/Orchestrator), Verdict Policy (`DEPLOY TO PAPER TRADING` / `REVISE` / `REJECT` + top 3 risks; `FAIL` is a valid result and is never patched or rescued).
 
 ---
