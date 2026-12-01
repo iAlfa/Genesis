@@ -1,0 +1,75 @@
+name: Genesis Data Foundation — Tiingo Parity Audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: "Comma-separated ETF tickers to audit"
+        required: false
+        default: "SPY,SHY,SGOV,AGG,IEF,GLD,TLT,EFA,IWM"
+      start_date:
+        description: "Start date YYYY-MM-DD"
+        required: false
+        default: "2006-01-01"
+      end_date:
+        description: "End date YYYY-MM-DD (blank = latest)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - path1-data-foundation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: genesis-tiingo-parity-audit
+  cancel-in-progress: true
+
+jobs:
+  parity-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: data_foundation/requirements.txt
+
+      - name: Install pinned data_foundation dependencies
+        run: python -m pip install -r data_foundation/requirements.txt
+
+      - name: Run data_foundation unit tests
+        run: python -B -m pytest -q -p no:cacheprovider data_foundation/tests
+
+      - name: Run live Tiingo vs. Yahoo Finance parity audit (if secret configured)
+        env:
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          INPUT_TICKERS: ${{ github.event.inputs.tickers || 'SPY,SHY,SGOV,AGG,IEF,GLD,TLT,EFA,IWM' }}
+          INPUT_START: ${{ github.event.inputs.start_date || '2006-01-01' }}
+          INPUT_END: ${{ github.event.inputs.end_date || '' }}
+        run: |
+          if [ -z "$TIINGO_API_KEY" ]; then
+            echo "## Tiingo Parity Audit Skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Add repository secret \`TIINGO_API_KEY\` in **Settings -> Secrets and variables -> Actions**, then re-run this job." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          mkdir -p parity_out
+          CMD=(python -B -m data_foundation.tiingo_parity --tickers "$INPUT_TICKERS" --start-date "$INPUT_START" --out-dir parity_out)
+          if [ -n "$INPUT_END" ]; then
+            CMD+=(--end-date "$INPUT_END")
+          fi
+          "${CMD[@]}"
+          cat parity_out/tiingo_parity_report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload parity report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiingo-parity-report
+          path: parity_out/
+          if-no-files-found: ignore
