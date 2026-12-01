@@ -1,116 +1,95 @@
 # Genesis
 
-> Educational quantitative strategy research and backtesting repository. Not financial advice. A backtest is historical evidence, not proof of future performance.
+> **Financial Data Engineering, Deterministic Backtesting & Automated Validation Pipeline**  
+> *Educational software engineering and empirical research repository. Not financial advice.*
 
-Genesis tracks an iterative, pre-registered quantitative strategy research pipeline across three generations (`v1` -> `v2` -> `v3`), with frozen specifications, SHA-256 dataset manifests, append-only trial accounting (`v3/TRIAL_LEDGER.json`), automated synthetic test suites, and a zero-order GitHub Actions Stage 0 shadow runner for `v3`.
+Genesis is a Python financial data engineering and quantitative validation system built with pre-registered specifications, SHA-256 dataset provenance, zero-lookahead daily simulation, cross-vendor data parity checks, append-only trial accounting, and an automated GitHub Actions shadow runner.
 
----
-
-## Current Status Summary
-
-| Generation | Directory | Strategy | Validation Verdict | Deployment State |
-| :--- | :--- | :--- | :--- | :--- |
-| **v3 (Active)** | `v3/` | Daily long-only unlevered zero-mean RMS volatility targeting (`SPY`/`EFA`/`IWM` + `SHY` cash sleeve, no kill switch, centre `8%` target vol / `40`-day window) | **PASS** across `SPY`, `EFA`, `IWM` (`2002-08-01` to `2026-11-05`, `6,106` trading days) | **Stage 0 Shadow Run (Zero Orders) IN PROGRESS** via GitHub Actions (`6/20` clean days as of `2026-11-27`) |
-| **v2 (Frozen Archive)** | `v2/` | Daily `SPY` + `SHY` volatility targeting with a 21-day resetting drawdown kill switch (`27`-variant grid) | **FAIL / REJECT** (`0/27` passed `Max DD <= 10%`; centre `10%/40/8%` hit `20.39%` DD due to stacked resets) | Closed (frozen negative baseline; never deployed) |
-| **v1 (Archived)** | `spy_mean_reversion_bot/` | Hourly long-only `SPY` mean-reversion bot (RSI, Z-score, IBS, 200-bar SMA regime filter) + Alpaca paper client (`paper=True` lock) | **FAIL** (`2016-02-24` to `2024-11-01`, `bar_close_market`: `-4.61%` return, PF `0.94`, Sharpe `-0.12`, Max DD `17.40%` at `3 bps`) | Archived (failed walk-forward validation; `spy_mean_reversion_bot_backup/` preserves pre-fix snapshot) |
+Rather than cherry-picking backtests, the repository documents **negative results with full auditability**—showing how transaction costs, multiple-testing penalties, and small-account fee structures eliminate apparent trading edges in real markets.
 
 ---
 
-## Repository Layout
+## Engineering Highlights
+
+- **Zero-Lookahead Portfolio & Accounting Engine (`v3/`, `v7/`):** Causal signal-to-open execution (`t -> t+1` and `t+2` stress), two-step overnight/intraday equity accounting, `5 pp` rebalance buffers, and strict `<= 1e-6` engine parity gates.
+- **Multi-Source Data Ingestion & Vendor Parity (`data_foundation/`, `study1_factor_lab/`):** Reproducible ETL pipelines for FRED (`DGS10`, `DTB3`, `CPIAUCSL`), Kenneth French (`1963–2026` 5-factor, Momentum, 2x3 sorts, 49 Industries), Yahoo Finance, and Tiingo EOD (`P99 <= 5 bps` parity auditing) with SHA-256 manifests.
+- **Automated CI/CD Shadow Pipeline (`.github/workflows/v3_stage0_shadow.yml`):** Daily scheduled Mon–Fri GitHub Actions workflow fetching market closes, verifying `28` synthetic & injection tests, checking live-vs-engine parity, and committing atomic JSON ledger state (`7/20` clean days logged; scheduled through Day `20/20` before freeze).
+- **Pre-Registered Empirical Governance:** Append-only trial ledgers (`v3/TRIAL_LEDGER.json`, `v7/TRIAL_LEDGER.json`, `172` trials across `v1`–`v10`) and Deflated Sharpe / Jobson–Korkie–Memmel statistical diagnostics to guard against data mining.
+- **Offline Test Coverage (`178` core & research tests passing):** Unit, property-based (Hypothesis), and end-to-end integration tests across all active/archived engines (`+39` legacy `v1` tests with `alpaca-py`).
+
+---
+
+## Repository Architecture
 
 ```text
 Genesis/
-├── README.md                          # Repository overview (this file)
-├── ROADMAP.md                         # Append-only track ledger, audit log, and revision history (r2–r16)
-├── SPEC_v3.0.md                       # Frozen Genesis v3.0 specification (locked prior to v3 code & EFA/IWM data)
-├── SPEC_v2.1_DECISIONS.md             # Append-only decision record for frozen v2 (DEC-1 through DEC-19)
-├── phase2_design_plan_argon.txt       # Pre-code v2 design plan copy
-├── handover_Nov20_session4_v3.md      # v2 -> v3 transition handover
+├── README.md                          # Project overview, architecture, and verification guide
+├── ROADMAP.md                         # Executive summary + append-only engineering & audit log (r2–r25)
+├── SPEC_v3.0.md                       # Frozen v3 specification (locked prior to code & OOS evaluation)
+├── SPEC_v7.0.md                       # Frozen v7 multi-asset trend specification
+├── SPEC_v2.1_DECISIONS.md             # Frozen v2 decision record (DEC-1 through DEC-19)
 ├── .github/workflows/
-│   └── v3_stage0_shadow.yml           # Daily Mon–Fri 22:30 UTC zero-order Stage 0 shadow workflow
-├── v3/                                # Active isolated v3 package
-│   ├── data/                          # Frozen SPY/SHY/EFA/IWM daily CSVs + SHA-256 MANIFEST.json
-│   ├── results/                       # Single frozen Gate 2 report & metrics JSON
-│   ├── shadow/                        # Stage 0 zero-order shadow runner, synthetic injections & shadow_journal.json
-│   ├── tests/                         # 28 synthetic unit & Stage 0 tests
-│   ├── TRIAL_LEDGER.json              # Append-only cumulative trial ledger (v1/v2/v3)
-│   └── *.py                           # Loader, RMS vol signal, engine, benchmark, metrics, episodes, scorer, diagnostics, runner
-├── v2/                                # Frozen v2 archive (untouched after Track B close-out)
-│   ├── data/                          # Frozen SPY/SHY daily CSVs + MANIFEST.json
-│   ├── results/                       # Frozen 27-variant FAIL report & metrics JSON
-│   ├── tests/                         # 100 unit, data integrity & parity tests
-│   └── *.py                           # Engine, kill switch, parity check, benchmark, scorer, diagnostics, runner
-├── spy_mean_reversion_bot/            # Archived v1 hourly SPY bot + walk-forward validator (39 tests)
-└── spy_mean_reversion_bot_backup/     # Archived pre-fix v1 snapshot
+│   ├── v3_stage0_shadow.yml           # Daily zero-order Stage 0 CI shadow workflow (active through 20/20)
+│   └── tiingo_parity_audit.yml        # On-demand Tiingo vs. Yahoo Finance cross-vendor parity workflow
+├── data_foundation/                   # 64-year FRED + Ken French macro atlas & Tiingo parity auditor (17 tests)
+├── study1_factor_lab/                 # Empirical Ken French 5-factor + Momentum & 2x3 leg study (12 tests)
+├── track_stress_lab/                  # Cross-track stress suite: v3 break-test, TSMOM, XS stat-arb (4 tests)
+├── v3/                                # Daily SPY/SHY zero-mean RMS vol-target engine + Stage 0 shadow (28 tests)
+├── v7/                                # Multi-asset EWMAC + two-stage risk-parity research archive (17 tests)
+├── v2/                                # Frozen SPY/SHY kill-switch negative baseline (100 tests)
+├── spy_mean_reversion_bot/            # Archived v1 hourly SPY mean-reversion bot (39 tests)
+└── docs/archive/                      # Preserved historical handovers and design plans
 ```
 
 ---
 
-## Genesis v3: Scope, Results & Honest Caveats
+## Empirical & Validation Summary
 
-Full pre-registered rules are locked in `SPEC_v3.0.md`.
-
-### Core Mechanics
-- **Thesis (`V3-DEC-17`):** Risk-budgeting and drawdown-control sleeve (not a claim of guaranteed standalone Sharpe superiority over 100% buy-and-hold).
-- **Signal (`v3/vol_signal.py`):** Trailing $N$-day zero-mean RMS realized volatility (`sqrt(mean(r^2)) * sqrt(252)`), unlevered long-only weight `w_t = min(1.0, target_vol / rms_vol_t)`, remainder in `SHY`.
-- **Execution Accounting (`v3/portfolio_engine.py`):** Signal at close $t$, trade at open $t+1$ (`t+2` in late-fill stress), two-step overnight/intraday accounting, `5 pp` rebalance buffer (`> 0.05 + 1e-12`), `3 bps`/side transaction costs on both ETFs (`6 bps`/side in doubled-cost stress; `10 bps`/side informational crash-spread diagnostic).
-- **Pre-Designated Shippable Variant (`V3-DEC-6` Reading A):** Centre `target_vol = 8%`, `N = 40` (evaluated alongside a `3x3` plateau grid of `{6%, 8%, 10%} x {20, 40, 60}`).
-
-### Frozen Gate 2 Results (`2002-08-01` to `2026-11-05`, `6,106` Trading Days)
-
-Archived in `v3/results/v3_baseline_report.md` and `v3/results/v3_grid_metrics.json`:
-
-| ETF | Role | Centre CAGR | Matched Bench CAGR | CAGR Gap | Centre Max DD (Limit) | Plateau (`<= 1.00 pp`) | Late-Fill (`t+2`) Max DD | `6 bps` Max DD | Verdict |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SPY** | Seen in-sample | `7.16%` | `4.54%` | `-2.61 pp` | `14.38%` (`<= 18%`) | `9/9` | `15.00%` | `14.43%` | **PASS** |
-| **EFA** | Unseen OOS (now burned) | `4.98%` | `3.80%` | `-1.18 pp` | `18.45%` (`<= 20%`) | `9/9` | `18.31%` | `18.53%` | **PASS** |
-| **IWM** | Unseen OOS (now burned) | `4.75%` | `4.56%` | `-0.19 pp` | `16.91%` (`<= 20%`) | `9/9` | `16.72%` | `16.97%` | **PASS** |
-
-### Disclosed Limitations & Diagnostics (`V3-D1`–`V3-D5`)
-- **No statistically significant Sharpe lift:** Jobson–Korkie–Memmel two-sided `ΔSR` tests are insignificant on all three ETFs (`p = 0.42–0.81`); on `IWM`, strategy Excess Sharpe trailed both Buy-and-Hold (`-0.0717`) and the matched benchmark (`-0.0578`).
-- **Crisis concentration:** `2002–2009` (GFC) was the only sub-period where strategy Excess Sharpe beat the matched benchmark; removing the GFC turns `ΔSR` negative on all three ETFs.
-- **Cash-sleeve duration risk (`SHY`):** Worst 24-year drawdowns on both unseen ETFs occurred in `2021–2023` (`EFA 18.45%`, `IWM 16.91%`) when `SHY` lost `-5.71%` during a rate-hike cycle.
-- **Cumulative multiple testing (`v3/TRIAL_LEDGER.json`):** `v2` (`68` trials) + `v3` (`27` base trials across 3 ETFs) = `95` logged trials. Under the `1/(T-1)` variance floor (`M = 95`), Excess DSR is `0.673` (`SPY`), `0.255` (`EFA`), `0.218` (`IWM`). `EFA` and `IWM` are permanently burned as OOS data.
-- **Unmodeled real-world factors:** Dividend withholding taxes, PHP/USD FX conversion, share-lot rounding, and variable crisis bid-ask spreads are not modeled in the historical simulator.
-
-### Promotion Pipeline (`V3-DEC-15` / `DEC-19`)
-1. **Stage 0 — Shadow Run (`>= 20` trading days, zero orders) [ACTIVE]:** Runs daily via `.github/workflows/v3_stage0_shadow.yml`, checking live decision weights against an independent `v3/portfolio_engine.py` recompute (`<= 1e-6` parity gate) plus synthetic vol-spike and 5 pp buffer injections. Any mismatch resets the 20-day counter.
-2. **Stage 1 — Paper Orders (`3 months` / `63` trading days) [NOT BUILT YET]:** Blocked until Stage 0 completes `20/20` clean days. Gates: zero missed sessions, zero unhandled errors, mean fill cost `<= 3 bps`/side, stop if 20-fill rolling mean `> 6 bps`/side.
-3. **Live Capital [NOT BUILT / BLOCKED]:** Blocked until Stage 0 `PASS`, Stage 1 `PASS`, broker/UCITS/tax structuring check, and explicit owner sign-off.
+| Module | Scope / Dataset | Engineering & Validation Outcome | Status |
+| :--- | :--- | :--- | :--- |
+| **`v3/`** | `SPY`/`EFA`/`IWM` + `SHY` (`2002–2026`, `6,106` days) | Passed Gate 2 DD controls (`SPY` `14.38%`), **failed** post-2009 & UCITS `CSPX.L`/`IB01.L` break-test vs. static `45/55` (`0.60` vs. `0.70` Sharpe) | **Stage 0 CI Active (`7/20` -> freeze at `20/20`)** |
+| **`data_foundation/`** | FRED (`1962–2026`) + Tiingo vs. Yahoo EOD | Exposed positive stock–bond correlation in inflation eras (`1962–1981`, `2022–2026`) and missing Yahoo dividend records | **Complete (Merged)** |
+| **`study1_factor_lab/`** | Ken French `FF5` + `Mom` + `2x3` legs (`1963–2026`, `15,918` days) | `4F L/S` Sharpe decayed `1.69 -> 0.51` post-2000 (`0.20` after `2%/yr` drag); long-only tilts suffer full market crashes (`-54%` to `-67%`) | **Complete (Zero trials burned)** |
+| **`track_stress_lab/`** | Track A (`v3` + UCITS), Track B (TSMOM vs. `DBMF`), Track C (`49` Ind / `9` Sector ETFs) | Daily stat-arb (`15,337%–16,185%/yr` turnover) collapses to `-4%` to `-14%/yr` at `5–10 bps`; TSMOM crisis alpha requires futures leverage | **Complete (Zero trials burned)** |
+| **`v7/`** | `12` Primary + `12` OOS US ETFs + `UCITS` mirror (`2008–2026`) | `8/9` Gate 2 checks passed (`9.20%` Max DD, OOS pass), rejected on turnover (`443.47%/yr > 150%`) | **Archived (`M = 142`; `v8`–`v10` on git tags)** |
+| **`v2/`** | `SPY` + `SHY` with 21d resetting kill switch (`27`-variant grid) | `0/27` passed (`20.39%` DD from stacked resets) | **Archived (Negative Baseline)** |
+| **`spy_mean_reversion_bot/`** | Hourly `SPY` RSI/Z-score/IBS (`2016–2024`) | Failed walk-forward validation (`-4.61%`, Sharpe `-0.12` at `3 bps`) | **Archived (`v1`)** |
 
 ---
 
 ## Running Automated Tests
 
-All tests use `pytest` and run offline against synthetic fixtures (plus frozen manifest checks in `v2/tests/`).
+All core and research suites run completely offline against deterministic fixtures and cached datasets:
 
-### v3 Suite (`28` tests — synthetic engine, metrics, scorer, diagnostics, and Stage 0 shadow harness)
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r v3/requirements.txt
-python -B -m pytest -q -p no:cacheprovider v3/tests
+pip install -r v3/requirements.txt -r data_foundation/requirements.txt hypothesis
+
+# Run 178 core, data-integrity, and research tests
+python -B -m pytest -q -p no:cacheprovider --import-mode=importlib \
+  v3/tests \
+  data_foundation/tests \
+  study1_factor_lab/tests \
+  track_stress_lab/tests \
+  v2/tests \
+  v7/tests
 ```
 
-### v2 Suite (`100` tests — frozen data integrity, adjusted-open check, parity mocks, engine, kill switch, scorer, diagnostics)
-```bash
-pip install -r v2/requirements.txt
-python -B -m pytest -q v2/tests
-```
+*(Legacy `v1` suite: `pip install -r spy_mean_reversion_bot/requirements.txt && PYTHONPATH=spy_mean_reversion_bot python -B -m pytest -q spy_mean_reversion_bot/tests` — `39` unit/backtest tests; Alpaca live client untested.)*
 
-### v1 Suite (`39` tests — indicators, risk engine, walk-forward backtest engine)
+### Reproducing Empirical Reports
+
 ```bash
-pip install -r spy_mean_reversion_bot/requirements.txt
-PYTHONPATH=spy_mean_reversion_bot python -B -m pytest -q spy_mean_reversion_bot/tests
+python -m study1_factor_lab.run_study1        # Outputs study1_factor_lab/results/study1_report.{md,json}
+python -m track_stress_lab.run_all_tracks     # Outputs track_stress_lab/results/all_tracks_stress.{md,json}
 ```
-*(Note: v1's Alpaca execution client in `spy_mean_reversion_bot/core/execution.py` and `main.py` are not covered by automated unit tests.)*
 
 ---
 
-## Governance & Reference Documents
+## Governance & Key Artifacts
 
-- `ROADMAP.md` — Track status, SHA-256 provenance records, audit findings, and revision log (`r2`–`r16`).
-- `SPEC_v3.0.md` — Frozen v3 specification (`V3-DEC-1`–`V3-DEC-17`, Gate 2 criteria, diagnostics, and paper-trading stages).
-- `SPEC_v2.1_DECISIONS.md` — Frozen v2 decision record (`DEC-1`–`DEC-19`).
-- `v3/TRIAL_LEDGER.json` — Append-only cumulative trial counter across `v1`, `v2`, and `v3`.
-- `v3/shadow/shadow_journal.json` — Live Stage 0 shadow-run state and daily parity records.
+- `ROADMAP.md` — Executive summary, SHA-256 provenance records, audit findings, and revision log (`r2`–`r25`).
+- `SPEC_v3.0.md` / `SPEC_v7.0.md` / `SPEC_v2.1_DECISIONS.md` — Pre-registered specifications locked prior to code/OOS runs.
+- `v3/TRIAL_LEDGER.json` & `v7/TRIAL_LEDGER.json` — Append-only cumulative trial accounting.
+- `v3/shadow/shadow_journal.json` — Live Stage 0 shadow-run parity log.

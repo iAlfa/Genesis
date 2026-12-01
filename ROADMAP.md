@@ -1,4 +1,20 @@
-# Genesis v2 Roadmap
+# Genesis Engineering & Research Roadmap
+
+> **Educational quantitative engineering and empirical validation log. Not financial advice.**
+
+## Executive Status Summary (2026-12-01, `r25`)
+
+- **Current Phase:** Winding down active strategy hunting cleanly after `172` logged trials (`v1`–`v10`) and empirical cross-track stress testing (`study1_factor_lab/`, `track_stress_lab/`).
+- **Active Automation (`v3` Stage 0):** `.github/workflows/v3_stage0_shadow.yml` remains active through **Day `20/20`** (`7/20` clean days logged) as an automated CI/CD and parity-verification milestone, after which the daily schedule will be disabled and `v3` frozen (no Stage 1 order bot, no live capital).
+- **Completed Research & Infrastructure (`main`):**
+  - `data_foundation/`: 64-year FRED + Ken French macro regime atlas & Tiingo-vs-Yahoo parity auditor (`17` tests).
+  - `study1_factor_lab/`: 63-year (`1963–2026`) Ken French 5-factor + Momentum + 2×3 long/short vs. long-only empirical study (`12` tests, zero trials burned).
+  - `track_stress_lab/`: Cross-track empirical stress tests across Track A (`v3` vs. static & UCITS `CSPX.L`/`IB01.L`), Track B (TSMOM vs. `DBMF`), and Track C (`49` Industries & `9` Sector ETFs under `0–10 bps`/side + lag) (`4` tests, zero trials burned).
+- **Archived Specifications & Governance:** Historical design records (`r2`–`r24`) are preserved verbatim below; legacy handovers/plans moved to `docs/archive/`.
+
+---
+
+## Legacy v2–v7 Append-Only Track Ledger (Historical Record)
 
 Roadmap revision: r3, 2026-11-09. Educational analysis only, not financial advice.
 
@@ -403,3 +419,19 @@ flowchart LR
 | Date | Type | Section | Change | Approval | Frozen-spec impact |
 |---|---|---|---|---|---|
 | 2026-11-30 | Add | Track D / Sleeve 2 / Gate 2 | Pre-Lock `V7-DEC-9a` (`ea24a481...`), Gate 1A (`41a5958`->`3adf368`), Gate 1B (`6aef27e`, CI `46363449398`), and single-shot Gate 2 (`v7/results/`): `GATE 2 AUDIT: VERIFIED` (`FAIL — REJECT` on `C3` turnover only; `8/9` gates passed; `M = 142` locked) | Independent Gate 1A & Pure-Stdlib Gate 2 Auditors | None (frozen `SPEC_v7.0.md` closed; `v2/`–`v6/` & `main` untouched) |
+
+## r25 (2026-12-01) Data Foundation, Empirical Factor Lab, Cross-Track Stress Tests & Repo Polish (`v3` Stage 0 -> Freeze at `20/20`)
+
+- **Merged `data_foundation/` (`eec9b07`):** 64-year FRED + Ken French macro regime atlas (`1962–2026`) and Tiingo-vs-Yahoo parity auditor (`17` tests passing).
+- **Completed Study No. 1 (`study1_factor_lab/`, PR #4 -> `fdf1f90`, `12` tests passing, zero trial burn):** 63-year (`1963–2026`, `15,918` trading days) Ken French 5-factor + Momentum + 2×3 long/short vs. long-only benchmark. Confirmed post-2000 factor Sharpe decay (`4F L/S` `1.69 -> 0.51`, collapsing to `0.20` under `2.0%/yr` drag) and full crash correlation (`0.83–0.95`) in long-only factor tilts.
+- **Completed Cross-Track Stress Suite (`track_stress_lab/`, PR #5 -> `92672bf`, `4` tests passing, zero trial burn):**
+  - **Track A (`v3` break-test):** `v3` (`8%` RMS-40) trailed static `45/55` post-2009 (`0.71` vs. `0.76` SR) and on the UCITS `CSPX.L`/`IB01.L` mirror (`0.60` vs. `0.70` SR, `2019–2026`).
+  - **Track B (Cross-Asset TSMOM):** `L/S` delivered crisis alpha (`-0.14` SPY corr), but unlevered ETF execution eroded under `20 bps + 0.75% TER` (`-0.08` SR vs. futures-levered `DBMF` `0.61` SR).
+  - **Track C (XS Stat-Arb):** `5d` reversal (`15,337%–16,185%/yr` turnover) collapsed to `-4%` to `-14%/yr` at `5–10 bps`/side.
+- **Lifecycle Decision & Repository Polish:**
+  - Leave `v3` Stage 0 GitHub Actions shadow run active through **Day `20/20`** as a clean engineering verification milestone, then disable the cron schedule and freeze `v3` (no Stage 1 order bot, no live capital).
+  - Cleaned root directory (`.DS_Store` removed/gitignored, redundant `spy_mean_reversion_bot_backup/` removed as already preserved on `v1-mean-reversion-failed`, `handover_Nov20_session4_v3.md` & `phase2_design_plan_argon.txt` moved to `docs/archive/`), and refreshed `README.md` + `ROADMAP.md`. Verified `178` core/research tests (`v2/tests` 100, `v3/tests` 28, `v7/tests` 17, `data_foundation/tests` 17, `study1_factor_lab/tests` 12, `track_stress_lab/tests` 4) passing offline.
+
+| Date | Type | Section | Change | Approval | Frozen-spec impact |
+|---|---|---|---|---|---|
+| 2026-12-01 | Update | `README.md`, `ROADMAP.md`, `docs/archive/` | Merged `data_foundation`, `study1_factor_lab`, `track_stress_lab`; cleaned root clutter; locked decision to freeze `v3` after Stage 0 Day `20/20` | Owner Q1–Q5 decisions | None (`v3/` and `.github/workflows/v3_stage0_shadow.yml` untouched) |
