@@ -26,7 +26,7 @@ Rather than cherry-picking backtests, the repository documents **negative result
 ```text
 Genesis/
 ├── README.md                          # Project overview, architecture, and verification guide
-├── ROADMAP.md                         # Executive summary + append-only engineering & audit log (r2–r26)
+├── ROADMAP.md                         # Executive summary, v1–v10 research lifecycle & changelog (r25–r26)
 ├── REFERENCES.md                      # APA 7th edition academic bibliography & data sources
 ├── SPEC_v3.0.md                       # Frozen v3 specification (locked prior to code & OOS evaluation)
 ├── LICENSE                            # MIT License (code & docs) + third-party data notice
@@ -80,7 +80,7 @@ python -m track_stress_lab.run_all_tracks     # Outputs track_stress_lab/results
 
 ## Governance & Key Artifacts
 
-- `ROADMAP.md` — Executive summary, SHA-256 provenance records, audit findings, and revision log (`r2`–`r26`).
+- `ROADMAP.md` — Executive summary, pre-registered governance rules, `v1`–`v10` empirical lifecycle outcomes, and recent repository changelog (`r25`–`r26`; raw `r2`–`r25` audit log preserved on tag `archive/v2-design`).
 - `REFERENCES.md` — Verified APA 7th edition academic literature and market-data bibliography (non-distributable educational study references).
 - `SPEC_v3.0.md` — Pre-registered `v3` specification locked prior to code and out-of-sample evaluation.
 - `v3/TRIAL_LEDGER.json` — Append-only cumulative trial accounting (`M = 172` historical trials logged across `v1`–`v10`).
