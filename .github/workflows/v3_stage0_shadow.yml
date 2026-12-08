@@ -2,8 +2,8 @@ name: Genesis v3 Stage 0 Shadow Run (Zero Orders)
 
 on:
   schedule:
-    # 22:30 UTC Mon-Fri = 5:30 PM EST / 6:30 PM EDT (safely after 4:00 PM ET NYSE close)
-    - cron: "30 22 * * 1-5"
+    # 22:17 UTC Mon-Fri = 5:17 PM EST / 6:17 PM EDT (off :00/:30 peak, safely after 4:00 PM ET NYSE close)
+    - cron: "17 22 * * 1-5"
   workflow_dispatch:
     inputs:
       trade_date:
@@ -45,7 +45,7 @@ jobs:
           if [ -n "$TRADE_DATE" ]; then
             python -B -m v3.shadow.runner --step-live --skip-if-already-logged --trade-date "$TRADE_DATE"
           else
-            python -B -m v3.shadow.runner --step-live --skip-if-already-logged
+            python -B -m v3.shadow.runner --step-live --catch-up --skip-if-already-logged
           fi
 
       - name: Commit and push updated Stage 0 shadow journal

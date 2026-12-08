@@ -39,7 +39,7 @@ from v3.shadow.decision import (
     evaluate_live_day,
 )
 from v3.shadow.injections import run_all_stage0_injections
-from v3.validation import normalize_price_df
+from v3.validation import assert_exact_date_alignment, normalize_price_df
 from v3.vol_signal import compute_vol_target_weights
 
 DEFAULT_JOURNAL_PATH = Path(__file__).resolve().parent / "shadow_journal.json"
@@ -427,6 +427,74 @@ def run_stage0_step(
     return journal
 
 
+def run_stage0_catchup(
+    journal_path: Path,
+    eq_df: pd.DataFrame,
+    shy_df: pd.DataFrame,
+    ticker: str = "SPY",
+    run_injections_if_missing: bool = False,
+    skip_if_already_logged: bool = False,
+) -> tuple[dict[str, Any], list[str]]:
+    """Log all unlogged completed NYSE sessions chronologically after `last_date`."""
+    journal = load_or_init_journal(journal_path, ticker=ticker)
+    if journal["status"] == "HALTED_MISMATCH":
+        raise RuntimeError(
+            "Stage 0 is HALTED_MISMATCH. Investigate the parity failure and call "
+            "reset_stage0_after_fix() to restart the 20-day counter."
+        )
+
+    eq_norm = normalize_price_df(eq_df, f"{ticker}_df")
+    shy_norm = normalize_price_df(shy_df, "shy_df")
+
+    eq_dates = list(eq_norm.index.astype(str))
+    shy_dates = list(shy_norm.index.astype(str))
+    common_end = min(eq_dates[-1], shy_dates[-1])
+    if common_end not in eq_norm.index or common_end not in shy_norm.index:
+        raise ValueError(
+            f"Latest common date '{common_end}' missing from {ticker}/SHY data"
+        )
+
+    eq_trimmed = eq_norm.loc[:common_end]
+    shy_trimmed = shy_norm.loc[:common_end]
+
+    prior_state = ShadowState.from_dict(journal["state"]) if journal["state"] is not None else None
+    if prior_state is None:
+        pending_dates = [common_end]
+    else:
+        if common_end == prior_state.last_date:
+            if skip_if_already_logged:
+                return journal, []
+            raise ValueError(f"trade_date '{common_end}' was already logged in this Stage 0 streak")
+        if common_end < prior_state.last_date:
+            raise ValueError(
+                f"Latest common date '{common_end}' precedes last logged date '{prior_state.last_date}'"
+            )
+        if prior_state.last_date not in eq_trimmed.index:
+            raise ValueError(
+                f"Last logged date '{prior_state.last_date}' not found in {ticker} data"
+            )
+        eq_tail = list(eq_trimmed.loc[prior_state.last_date:].index.astype(str))
+        assert_exact_date_alignment(eq_tail, shy_trimmed, prior_state.last_date)
+        pending_dates = eq_tail[1:]
+
+    logged_dates: list[str] = []
+    for trade_date in pending_dates:
+        journal = run_stage0_step(
+            journal_path,
+            eq_df=eq_trimmed.loc[:trade_date],
+            shy_df=shy_trimmed.loc[:trade_date],
+            trade_date=trade_date,
+            ticker=ticker,
+            run_injections_if_missing=run_injections_if_missing,
+            skip_if_already_logged=False,
+        )
+        logged_dates.append(trade_date)
+        if journal["status"] == "HALTED_MISMATCH" or not journal["last_parity_check"]["passed"]:
+            break
+
+    return journal, logged_dates
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Genesis v3 Stage 0 Shadow-Run CLI (zero orders)")
     parser.add_argument("--journal", type=Path, default=DEFAULT_JOURNAL_PATH)
@@ -436,6 +504,11 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument(
         "--step-live", action="store_true", help="Fetch latest completed Yahoo bars and log 1 shadow day"
+    )
+    parser.add_argument(
+        "--catch-up",
+        action="store_true",
+        help="Log all unlogged completed NYSE sessions chronologically after last_date",
     )
     parser.add_argument(
         "--trade-date", type=str, default=None, help="Optional YYYY-MM-DD completed session to log"
@@ -455,6 +528,10 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("Provide at least one action: --run-injections, --step-live, or --reset-after-fix")
     if args.trade_date is not None and not args.step_live:
         parser.error("--trade-date requires --step-live")
+    if args.catch_up and not args.step_live:
+        parser.error("--catch-up requires --step-live")
+    if args.catch_up and args.trade_date is not None:
+        parser.error("--catch-up cannot be combined with --trade-date")
     if args.skip_if_already_logged and not args.step_live:
         parser.error("--skip-if-already-logged requires --step-live")
     if has_reset and (args.run_injections or args.step_live):
@@ -480,32 +557,62 @@ def main(argv: list[str] | None = None) -> None:
         )
         eq_df = fetch_latest_completed_adj_bars(args.ticker)
         shy_df = fetch_latest_completed_adj_bars("SHY")
-        j = run_stage0_step(
-            args.journal,
-            eq_df=eq_df,
-            shy_df=shy_df,
-            trade_date=args.trade_date,
-            ticker=args.ticker,
-            run_injections_if_missing=True,
-            skip_if_already_logged=args.skip_if_already_logged,
-        )
-        if args.skip_if_already_logged and int(j["clean_day_count"]) == prior_days and j["status"] != "HALTED_MISMATCH":
-            print(
-                f"No new completed NYSE session (latest='{j['state']['last_date']}' already logged; "
-                f"status={j['status']}, clean_days={j['clean_day_count']}/{STAGE0_REQUIRED_DAYS})."
+        if args.catch_up:
+            j, logged_dates = run_stage0_catchup(
+                args.journal,
+                eq_df=eq_df,
+                shy_df=shy_df,
+                ticker=args.ticker,
+                run_injections_if_missing=True,
+                skip_if_already_logged=args.skip_if_already_logged,
             )
-            return
+            if not logged_dates:
+                print(
+                    f"No new completed NYSE session (latest='{j['state']['last_date']}' already logged; "
+                    f"status={j['status']}, clean_days={j['clean_day_count']}/{STAGE0_REQUIRED_DAYS})."
+                )
+                return
+        else:
+            j = run_stage0_step(
+                args.journal,
+                eq_df=eq_df,
+                shy_df=shy_df,
+                trade_date=args.trade_date,
+                ticker=args.ticker,
+                run_injections_if_missing=True,
+                skip_if_already_logged=args.skip_if_already_logged,
+            )
+            if (
+                args.skip_if_already_logged
+                and int(j["clean_day_count"]) == prior_days
+                and j["status"] != "HALTED_MISMATCH"
+            ):
+                print(
+                    f"No new completed NYSE session (latest='{j['state']['last_date']}' already logged; "
+                    f"status={j['status']}, clean_days={j['clean_day_count']}/{STAGE0_REQUIRED_DAYS})."
+                )
+                return
+            logged_dates = [j["state"]["last_date"]]
+
         p = j["last_parity_check"]
         inj_passed = bool(
             j["synthetic_injections"] is not None
             and j["synthetic_injections"].get("all_passed") is True
         )
-        print(
-            f"Stage 0 day logged: date={j['state']['last_date']}, status={j['status']}, "
-            f"clean_days={j['clean_day_count']}/{STAGE0_REQUIRED_DAYS}, "
-            f"max_weight_diff={p['max_weight_diff']:.3e}, parity_passed={p['passed']}, "
-            f"injections_passed={inj_passed}"
-        )
+        if len(logged_dates) > 1:
+            print(
+                f"Stage 0 catch-up logged {len(logged_dates)} days ({logged_dates[0]}..{logged_dates[-1]}): "
+                f"status={j['status']}, clean_days={j['clean_day_count']}/{STAGE0_REQUIRED_DAYS}, "
+                f"max_weight_diff={p['max_weight_diff']:.3e}, parity_passed={p['passed']}, "
+                f"injections_passed={inj_passed}"
+            )
+        else:
+            print(
+                f"Stage 0 day logged: date={j['state']['last_date']}, status={j['status']}, "
+                f"clean_days={j['clean_day_count']}/{STAGE0_REQUIRED_DAYS}, "
+                f"max_weight_diff={p['max_weight_diff']:.3e}, parity_passed={p['passed']}, "
+                f"injections_passed={inj_passed}"
+            )
         if not p["passed"]:
             raise SystemExit(2)
         if not inj_passed:

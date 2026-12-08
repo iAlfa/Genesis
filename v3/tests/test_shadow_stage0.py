@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from v3.shadow.decision import PARITY_TOL, STAGE0_REQUIRED_DAYS
+from v3.shadow.decision import PARITY_TOL, STAGE0_REQUIRED_DAYS, compute_live_target_weight
 from v3.shadow.injections import run_all_stage0_injections
 from v3.shadow.runner import (
     drop_incomplete_nyse_bar,
@@ -18,6 +18,7 @@ from v3.shadow.runner import (
     main as shadow_cli_main,
     record_stage0_injections,
     reset_stage0_after_fix,
+    run_stage0_catchup,
     run_stage0_step,
 )
 from v3.tests.conftest import make_synthetic_ohlc
@@ -295,3 +296,254 @@ def test_skip_if_already_logged_is_holiday_safe_noop(tmp_path: Path) -> None:
     )
     assert j2["clean_day_count"] == j1["clean_day_count"] == 1
     assert journal_path.read_text(encoding="utf-8") == before_text
+
+
+def test_catchup_logs_multiple_missed_sessions_chronologically_with_exact_parity(
+    tmp_path: Path,
+) -> None:
+    rng = np.random.default_rng(42)
+    eq_df = make_synthetic_ohlc(
+        rng.normal(0.0005, 0.012, 55), start_date="2026-01-02", initial_close=500.0
+    )
+    shy_df = make_synthetic_ohlc(
+        np.full(55, 0.00015), start_date="2026-01-02", initial_close=82.0
+    )
+    dates = eq_df["date"].tolist()
+
+    journal_path = tmp_path / "shadow_journal.json"
+    j1 = run_stage0_step(journal_path, eq_df.iloc[:46], shy_df.iloc[:46], trade_date=dates[45])
+    assert j1["clean_day_count"] == 1
+
+    # Retroactive ex-dividend rescaling across rows 0..45 + 4 unlogged completed sessions (46..49)
+    eq_day5 = eq_df.iloc[:50].copy()
+    shy_day5 = shy_df.iloc[:50].copy()
+    for col in ("open", "high", "low", "close"):
+        eq_day5.loc[eq_day5.index[:46], col] = eq_day5.loc[eq_day5.index[:46], col] * 0.9965
+        shy_day5.loc[shy_day5.index[:46], col] = shy_day5.loc[shy_day5.index[:46], col] * 0.9970
+
+    j, logged = run_stage0_catchup(
+        journal_path,
+        eq_df=eq_day5,
+        shy_df=shy_day5,
+        skip_if_already_logged=True,
+    )
+    assert logged == dates[46:50]
+    assert j["clean_day_count"] == 5
+    assert j["state"]["last_date"] == dates[49]
+    assert j["last_parity_check"]["passed"] is True
+    assert j["last_parity_check"]["max_weight_diff"] <= 1e-12
+    assert j["last_parity_check"]["max_equity_diff"] <= 1e-12
+
+    records = j["active_streak_records"]
+    assert len(records) == 5
+    for k in range(1, len(records)):
+        assert records[k]["signal_date"] == records[k - 1]["date"]
+
+    # Re-calling with no new sessions is a clean no-op when skip_if_already_logged=True
+    snapshot = journal_path.read_text(encoding="utf-8")
+    j_noop, logged_noop = run_stage0_catchup(
+        journal_path,
+        eq_df=eq_day5,
+        shy_df=shy_day5,
+        skip_if_already_logged=True,
+    )
+    assert logged_noop == []
+    assert j_noop["clean_day_count"] == 5
+    assert journal_path.read_text(encoding="utf-8") == snapshot
+
+    # Re-calling with skip_if_already_logged=False rejects duplicate logging
+    with pytest.raises(ValueError, match="already logged"):
+        run_stage0_catchup(
+            journal_path,
+            eq_df=eq_day5,
+            shy_df=shy_day5,
+            skip_if_already_logged=False,
+        )
+    assert journal_path.read_text(encoding="utf-8") == snapshot
+
+
+def test_catchup_caps_at_latest_common_date_and_rejects_stale_or_interior_gap(
+    tmp_path: Path,
+) -> None:
+    rng = np.random.default_rng(99)
+    eq_df = make_synthetic_ohlc(rng.normal(0.0004, 0.01, 55), start_date="2026-01-02")
+    shy_df = make_synthetic_ohlc(np.full(55, 0.0001), start_date="2026-01-02", initial_close=82.0)
+    dates = eq_df["date"].tolist()
+
+    journal_path = tmp_path / "shadow_journal.json"
+    run_stage0_step(journal_path, eq_df.iloc[:46], shy_df.iloc[:46], trade_date=dates[45])
+
+    # SPY ahead of SHY by 1 bar -> cap at dates[47]
+    j_cap, logged_cap = run_stage0_catchup(
+        journal_path,
+        eq_df=eq_df.iloc[:49],
+        shy_df=shy_df.iloc[:48],
+        skip_if_already_logged=True,
+    )
+    assert logged_cap == [dates[46], dates[47]]
+    assert j_cap["clean_day_count"] == 3
+    assert j_cap["state"]["last_date"] == dates[47]
+
+    # SHY ahead of SPY by 1 bar while SPY is still at dates[47] -> no-op
+    snapshot_at_47 = journal_path.read_text(encoding="utf-8")
+    j_shy_ahead, logged_shy_ahead = run_stage0_catchup(
+        journal_path,
+        eq_df=eq_df.iloc[:48],
+        shy_df=shy_df.iloc[:49],
+        skip_if_already_logged=True,
+    )
+    assert logged_shy_ahead == []
+    assert j_shy_ahead["clean_day_count"] == 3
+    assert journal_path.read_text(encoding="utf-8") == snapshot_at_47
+
+    # Stale data (common_end < last_date) -> raises ValueError without modifying journal
+    with pytest.raises(ValueError, match="precedes last logged date"):
+        run_stage0_catchup(
+            journal_path,
+            eq_df=eq_df.iloc[:47],
+            shy_df=shy_df.iloc[:47],
+            skip_if_already_logged=True,
+        )
+    assert journal_path.read_text(encoding="utf-8") == snapshot_at_47
+
+    # Interior missing bar in SHY (drop dates[48] while keeping dates[49]) -> fails before any write
+    shy_with_gap = shy_df.iloc[:50].drop(index=48).reset_index(drop=True)
+    with pytest.raises(ValueError, match="misalignment"):
+        run_stage0_catchup(
+            journal_path,
+            eq_df=eq_df.iloc[:50],
+            shy_df=shy_with_gap,
+            skip_if_already_logged=True,
+        )
+    assert journal_path.read_text(encoding="utf-8") == snapshot_at_47
+
+
+def test_catchup_first_day_on_new_journal_logs_only_latest_common_session(
+    tmp_path: Path,
+) -> None:
+    rng = np.random.default_rng(17)
+    eq_df = make_synthetic_ohlc(rng.normal(0.0004, 0.01, 54), start_date="2026-01-02")
+    shy_df = make_synthetic_ohlc(np.full(54, 0.0001), start_date="2026-01-02", initial_close=82.0)
+    dates = eq_df["date"].tolist()
+    assert len(dates) == 55
+
+    journal_path = tmp_path / "fresh_shadow_journal.json"
+    j, logged = run_stage0_catchup(journal_path, eq_df=eq_df, shy_df=shy_df)
+    assert logged == [dates[54]]
+    assert j["clean_day_count"] == 1
+    assert j["state"]["last_date"] == dates[54]
+    assert j["status"] == "IN_PROGRESS"
+
+
+def test_catchup_halts_immediately_on_mid_streak_parity_mismatch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rng = np.random.default_rng(77)
+    eq_df = make_synthetic_ohlc(rng.normal(0.0004, 0.01, 55), start_date="2026-01-02")
+    shy_df = make_synthetic_ohlc(np.full(55, 0.0001), start_date="2026-01-02", initial_close=82.0)
+    dates = eq_df["date"].tolist()
+
+    journal_path = tmp_path / "shadow_journal.json"
+    run_stage0_step(journal_path, eq_df.iloc[:46], shy_df.iloc[:46], trade_date=dates[45])
+
+    def _corrupt_on_signal_46(
+        eq_closes: pd.Series,
+        signal_date: str,
+        **kwargs: object,
+    ) -> dict[str, float | str]:
+        if str(signal_date) == dates[46]:
+            return {
+                "signal_date": str(signal_date),
+                "realized_vol": 0.16,
+                "target_eq_weight": 0.123456,
+                "target_shy_weight": 1.0 - 0.123456,
+            }
+        return compute_live_target_weight(eq_closes, signal_date=signal_date, **kwargs)
+
+    monkeypatch.setattr("v3.shadow.runner.compute_live_target_weight", _corrupt_on_signal_46)
+
+    j, logged = run_stage0_catchup(journal_path, eq_df=eq_df.iloc[:49], shy_df=shy_df.iloc[:49])
+    assert logged == [dates[46], dates[47]]
+    assert j["status"] == "HALTED_MISMATCH"
+    assert j["clean_day_count"] == 0
+    assert j["last_parity_check"]["passed"] is False
+    assert j["state"]["last_date"] == dates[47]
+
+    with pytest.raises(RuntimeError, match="HALTED_MISMATCH"):
+        run_stage0_catchup(journal_path, eq_df=eq_df.iloc[:49], shy_df=shy_df.iloc[:49])
+
+
+def test_catchup_cli_flags_and_workflow_invocation(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with pytest.raises(SystemExit):
+        shadow_cli_main(["--journal", str(tmp_path / "j.json"), "--catch-up"])
+    with pytest.raises(SystemExit):
+        shadow_cli_main(
+            ["--journal", str(tmp_path / "j.json"), "--step-live", "--catch-up", "--trade-date", "2026-11-20"]
+        )
+
+    rng = np.random.default_rng(123)
+    eq_df = make_synthetic_ohlc(rng.normal(0.0005, 0.01, 55), start_date="2026-01-02")
+    shy_df = make_synthetic_ohlc(np.full(55, 0.0001), start_date="2026-01-02", initial_close=82.0)
+    dates = eq_df["date"].tolist()
+
+    journal_path = tmp_path / "cli_shadow_journal.json"
+    run_stage0_step(
+        journal_path,
+        eq_df.iloc[:46],
+        shy_df.iloc[:46],
+        trade_date=dates[45],
+        run_injections_if_missing=True,
+    )
+
+    def _mock_fetch(ticker: str, **kwargs: object) -> pd.DataFrame:
+        return eq_df.iloc[:49].copy() if ticker == "SPY" else shy_df.iloc[:49].copy()
+
+    monkeypatch.setattr("v3.shadow.runner.fetch_latest_completed_adj_bars", _mock_fetch)
+
+    shadow_cli_main(
+        ["--journal", str(journal_path), "--step-live", "--catch-up", "--skip-if-already-logged"]
+    )
+    after_catchup = json.loads(journal_path.read_text(encoding="utf-8"))
+    assert after_catchup["clean_day_count"] == 4
+    assert after_catchup["state"]["last_date"] == dates[48]
+    assert after_catchup["last_parity_check"]["passed"] is True
+
+    # Duplicate CLI invocation with --skip-if-already-logged is a clean no-op
+    snapshot = journal_path.read_text(encoding="utf-8")
+    shadow_cli_main(
+        ["--journal", str(journal_path), "--step-live", "--catch-up", "--skip-if-already-logged"]
+    )
+    assert journal_path.read_text(encoding="utf-8") == snapshot
+
+    # Mid-catch-up parity failure via CLI exits with code 2
+    def _mock_fetch_more(ticker: str, **kwargs: object) -> pd.DataFrame:
+        return eq_df.iloc[:51].copy() if ticker == "SPY" else shy_df.iloc[:51].copy()
+
+    def _corrupt_on_signal_49(
+        eq_closes: pd.Series,
+        signal_date: str,
+        **kwargs: object,
+    ) -> dict[str, float | str]:
+        if str(signal_date) == dates[49]:
+            return {
+                "signal_date": str(signal_date),
+                "realized_vol": 0.16,
+                "target_eq_weight": 0.234567,
+                "target_shy_weight": 1.0 - 0.234567,
+            }
+        return compute_live_target_weight(eq_closes, signal_date=signal_date, **kwargs)
+
+    monkeypatch.setattr("v3.shadow.runner.fetch_latest_completed_adj_bars", _mock_fetch_more)
+    monkeypatch.setattr("v3.shadow.runner.compute_live_target_weight", _corrupt_on_signal_49)
+
+    with pytest.raises(SystemExit) as exc_info:
+        shadow_cli_main(["--journal", str(journal_path), "--step-live", "--catch-up"])
+    assert exc_info.value.code == 2
+    halted = json.loads(journal_path.read_text(encoding="utf-8"))
+    assert halted["status"] == "HALTED_MISMATCH"
+    assert halted["state"]["last_date"] == dates[50]
+
