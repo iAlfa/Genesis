@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import time
 from typing import Any
 
 import pandas as pd
@@ -86,39 +87,68 @@ def drop_incomplete_nyse_bar(
     return df
 
 
+def _format_nan_summary(df: pd.DataFrame, max_rows: int = 5) -> str:
+    """Format up to `max_rows` offending date/column pairs containing NaN values."""
+    bad = df[df.isna().any(axis=1)]
+    parts: list[str] = []
+    for _, row in bad.head(max_rows).iterrows():
+        bad_cols = [c for c in df.columns if c != "date" and pd.isna(row[c])]
+        parts.append(f"{row['date']}:{bad_cols}")
+    suffix = f" (+{len(bad) - max_rows} more)" if len(bad) > max_rows else ""
+    return ", ".join(parts) + suffix
+
+
 def fetch_latest_completed_adj_bars(
     ticker: str,
     lookback_period: str = "1y",
     now_ny: pd.Timestamp | None = None,
+    max_retries: int = 3,
+    retry_delay_sec: float = 2.0,
 ) -> pd.DataFrame:
     """Fetch recent total-return adjusted daily OHLCV bars from Yahoo Finance, completed sessions only."""
-    hist = yf.Ticker(ticker).history(period=lookback_period, auto_adjust=True, actions=False)
-    if hist is None or hist.empty:
-        raise RuntimeError(f"Empty Yahoo Finance adjusted history for {ticker}")
-    out = hist.copy()
-    out.index = pd.to_datetime(out.index).tz_localize(None).strftime("%Y-%m-%d")
-    out.index.name = "date"
-    out = out.reset_index().rename(
-        columns={
-            "Open": "open",
-            "High": "high",
-            "Low": "low",
-            "Close": "close",
-            "Volume": "volume",
-        }
-    )
+    if max_retries < 1:
+        raise ValueError(f"max_retries must be >= 1, got {max_retries}")
+
+    last_exc: Exception | None = None
     cols = ["date", "open", "high", "low", "close", "volume"]
-    missing = [c for c in cols if c not in out.columns]
-    if missing:
-        raise KeyError(f"{ticker} missing columns: {missing}")
-    out = out[cols].sort_values("date").reset_index(drop=True)
-    # Drop incomplete intraday bar BEFORE validating NaNs (Finding 5).
-    out = drop_incomplete_nyse_bar(out, now_ny=now_ny)
-    if out.empty:
-        raise RuntimeError(f"No completed NYSE bars available for {ticker}")
-    if out.isna().any().any():
-        raise ValueError(f"{ticker} completed adjusted bars contain NaN values")
-    return out
+    for attempt in range(1, max_retries + 1):
+        hist = yf.Ticker(ticker).history(period=lookback_period, auto_adjust=True, actions=False)
+        if hist is None or hist.empty:
+            last_exc = RuntimeError(f"Empty Yahoo Finance adjusted history for {ticker}")
+        else:
+            out = hist.copy()
+            out.index = pd.to_datetime(out.index).tz_localize(None).strftime("%Y-%m-%d")
+            out.index.name = "date"
+            out = out.reset_index().rename(
+                columns={
+                    "Open": "open",
+                    "High": "high",
+                    "Low": "low",
+                    "Close": "close",
+                    "Volume": "volume",
+                }
+            )
+            missing = [c for c in cols if c not in out.columns]
+            if missing:
+                raise KeyError(f"{ticker} missing columns: {missing}")
+            out = out[cols].sort_values("date").reset_index(drop=True)
+            # Drop incomplete intraday bar BEFORE validating NaNs (Finding 5).
+            out = drop_incomplete_nyse_bar(out, now_ny=now_ny)
+            if out.empty:
+                last_exc = RuntimeError(f"No completed NYSE bars available for {ticker}")
+            elif out.isna().any().any():
+                nan_summary = _format_nan_summary(out)
+                last_exc = ValueError(
+                    f"{ticker} completed adjusted bars contain NaN values at [{nan_summary}]"
+                )
+            else:
+                return out
+
+        if attempt < max_retries and retry_delay_sec > 0.0:
+            time.sleep(retry_delay_sec)
+
+    assert last_exc is not None
+    raise last_exc
 
 
 def verify_parity_against_engine(

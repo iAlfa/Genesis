@@ -547,3 +547,76 @@ def test_catchup_cli_flags_and_workflow_invocation(
     assert halted["status"] == "HALTED_MISMATCH"
     assert halted["state"]["last_date"] == dates[50]
 
+
+def test_fetch_retries_transient_nan_and_empty_history() -> None:
+    nan_hist = pd.DataFrame(
+        {
+            "Open": [100.0, float("nan")],
+            "High": [101.0, 102.0],
+            "Low": [99.0, 100.0],
+            "Close": [100.5, float("nan")],
+            "Volume": [1000, 1200],
+        },
+        index=pd.to_datetime(["2026-12-17", "2026-12-18"]),
+    )
+    clean_hist = pd.DataFrame(
+        {
+            "Open": [100.0, 101.0],
+            "High": [101.0, 102.0],
+            "Low": [99.0, 100.0],
+            "Close": [100.5, 101.5],
+            "Volume": [1000, 1200],
+        },
+        index=pd.to_datetime(["2026-12-17", "2026-12-18"]),
+    )
+    after_close = pd.Timestamp("2026-12-19 01:00:00", tz="America/New_York")
+
+    responses = [pd.DataFrame(), nan_hist, clean_hist]
+    calls = {"count": 0}
+
+    class _FlakyTk:
+        def history(self, **kwargs):
+            idx = calls["count"]
+            calls["count"] += 1
+            return responses[idx]
+
+    with patch("v3.shadow.runner.yf.Ticker", return_value=_FlakyTk()):
+        fetched = fetch_latest_completed_adj_bars(
+            "SPY",
+            now_ny=after_close,
+            max_retries=3,
+            retry_delay_sec=0.0,
+        )
+    assert calls["count"] == 3
+    assert fetched["date"].tolist() == ["2026-12-17", "2026-12-18"]
+    assert not fetched.isna().any().any()
+
+
+def test_fetch_reports_exact_nan_dates_and_columns_after_retries_exhausted() -> None:
+    nan_hist = pd.DataFrame(
+        {
+            "Open": [100.0, float("nan")],
+            "High": [101.0, 102.0],
+            "Low": [99.0, 100.0],
+            "Close": [100.5, float("nan")],
+            "Volume": [1000, 1200],
+        },
+        index=pd.to_datetime(["2026-12-17", "2026-12-18"]),
+    )
+    after_close = pd.Timestamp("2026-12-19 01:00:00", tz="America/New_York")
+    calls = {"count": 0}
+
+    class _BrokenTk:
+        def history(self, **kwargs):
+            calls["count"] += 1
+            return nan_hist
+
+    with patch("v3.shadow.runner.yf.Ticker", return_value=_BrokenTk()):
+        with pytest.raises(ValueError, match=r"2026-12-18.*open.*close"):
+            fetch_latest_completed_adj_bars(
+                "SPY",
+                now_ny=after_close,
+                max_retries=2,
+                retry_delay_sec=0.0,
+            )
+    assert calls["count"] == 2
