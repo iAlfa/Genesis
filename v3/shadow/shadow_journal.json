@@ -13,12 +13,66 @@
     "parity_tol": 1e-06,
     "required_clean_days": 20
   },
-  "status": "NOT_STARTED",
-  "clean_day_count": 0,
+  "status": "IN_PROGRESS",
+  "clean_day_count": 1,
   "restart_count": 1,
-  "state": null,
-  "synthetic_injections": null,
-  "active_streak_records": [],
+  "state": {
+    "last_date": "2026-12-18",
+    "close_eq_val": 0.3063946433125279,
+    "close_shy_val": 0.6977805839085142,
+    "close_equity": 1.004175227221042
+  },
+  "synthetic_injections": {
+    "all_passed": true,
+    "tests": {
+      "vol_spike_next_open_derisking": {
+        "name": "vol_spike_next_open_derisking",
+        "passed": true,
+        "spike_date": "2026-03-16",
+        "derisk_open_date": "2026-03-17",
+        "pre_spike_weight": 1.0,
+        "expected_derisk_weight": 0.3936409215102048,
+        "actual_derisk_weight": 0.393640921510205,
+        "derisk_traded": true,
+        "max_weight_parity_diff": 0.0,
+        "max_equity_parity_diff": 0.0,
+        "trade_flags_match": true
+      },
+      "rebalance_buffer_5pp_bracket": {
+        "name": "rebalance_buffer_5pp_bracket",
+        "passed": true,
+        "hold_0499_ok": true,
+        "hold_0500_ok": true,
+        "trade_0501_ok": true,
+        "max_weight_parity_diff": 0.0,
+        "max_equity_parity_diff": 0.0,
+        "trade_flags_match": true
+      }
+    },
+    "run_at_utc": "2026-12-19T13:16:47.032268+00:00"
+  },
+  "active_streak_records": [
+    {
+      "date": "2026-12-18",
+      "signal_date": "2026-12-17",
+      "target_eq_weight": 0.30209609221796413,
+      "open_pre_equity": 1.0,
+      "drifted_open_eq_weight": null,
+      "traded": true,
+      "traded_notional": 1.0,
+      "trade_cost": 0.0003,
+      "open_post_equity": 0.9997,
+      "open_post_eq_weight": 0.30209609221796413,
+      "open_post_shy_weight": 0.6979039077820359,
+      "close_eq_val": 0.3063946433125279,
+      "close_shy_val": 0.6977805839085142,
+      "close_equity": 1.004175227221042,
+      "close_eq_weight": 0.3051206950807236,
+      "close_shy_weight": 0.6948793049192764,
+      "live_realized_vol": 0.2648164013398741,
+      "logged_at_utc": "2026-12-19T13:16:47.024023+00:00"
+    }
+  ],
   "archived_halted_streaks": [
     {
       "archived_at_utc": "2026-12-19T13:16:03.413405+00:00",
@@ -296,6 +350,13 @@
       }
     }
   ],
-  "last_parity_check": null,
-  "updated_at_utc": "2026-12-19T13:16:03.413453+00:00"
+  "last_parity_check": {
+    "passed": true,
+    "days_checked": 1,
+    "max_weight_diff": 0.0,
+    "max_equity_diff": 0.0,
+    "parity_tol": 1e-06,
+    "mismatches": []
+  },
+  "updated_at_utc": "2026-12-19T13:16:47.032294+00:00"
 }
