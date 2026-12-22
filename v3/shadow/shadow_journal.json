@@ -14,13 +14,13 @@
     "required_clean_days": 20
   },
   "status": "PASS_READY_FOR_STAGE1",
-  "clean_day_count": 21,
+  "clean_day_count": 22,
   "restart_count": 0,
   "state": {
-    "last_date": "2026-12-18",
-    "close_eq_val": 0.348023153405297,
-    "close_shy_val": 0.6476211782866002,
-    "close_equity": 0.9956443316918971
+    "last_date": "2026-12-21",
+    "close_eq_val": 0.34998001667457485,
+    "close_shy_val": 0.647142128979506,
+    "close_equity": 0.9971221456540809
   },
   "synthetic_injections": {
     "all_passed": true,
@@ -471,16 +471,36 @@
       "close_shy_weight": 0.6504543416483859,
       "live_realized_vol": 0.2648164013398741,
       "logged_at_utc": "2026-12-19T13:29:18.336391+00:00"
+    },
+    {
+      "date": "2026-12-21",
+      "signal_date": "2026-12-18",
+      "target_eq_weight": 0.30103414806429096,
+      "open_pre_equity": 0.9971349851334732,
+      "drifted_open_eq_weight": 0.35091844176654985,
+      "traded": false,
+      "traded_notional": 0.0,
+      "trade_cost": 0.0,
+      "open_post_equity": 0.9971349851334732,
+      "open_post_eq_weight": 0.35091844176654985,
+      "open_post_shy_weight": 0.6490815582334502,
+      "close_eq_val": 0.34998001667457485,
+      "close_shy_val": 0.647142128979506,
+      "close_equity": 0.9971221456540809,
+      "close_eq_weight": 0.3509901151026978,
+      "close_shy_weight": 0.6490098848973022,
+      "live_realized_vol": 0.26575058183404043,
+      "logged_at_utc": "2026-12-22T03:20:46.497646+00:00"
     }
   ],
   "archived_halted_streaks": [],
   "last_parity_check": {
     "passed": true,
-    "days_checked": 21,
+    "days_checked": 22,
     "max_weight_diff": 2.220446049250313e-16,
     "max_equity_diff": 4.440892098500626e-16,
     "parity_tol": 1e-06,
     "mismatches": []
   },
-  "updated_at_utc": "2026-12-19T13:29:18.348255+00:00"
+  "updated_at_utc": "2026-12-22T03:20:46.501586+00:00"
 }
